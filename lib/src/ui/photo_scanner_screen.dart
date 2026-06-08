@@ -96,65 +96,100 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Photo scanner')),
+      appBar: AppBar(title: const Text('Scan Label')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Step 1: Capture ingredient label',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Take or select a photo of the ingredients section. The app then runs OCR + LLM extraction into main and trace ingredients.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 14),
-                  if (widget.enableImagePicker) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _pickImage(ImageSource.camera),
-                            icon: const Icon(Icons.photo_camera),
-                            label: const Text('Take photo'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _pickImage(ImageSource.gallery),
-                            icon: const Icon(Icons.photo_library),
-                            label: const Text('Choose photo'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_selectedImage != null) ...[
-                      const SizedBox(height: 10),
-                      Text('Selected: ${_selectedImage!.name}'),
-                    ],
-                  ] else ...[
-                    TextField(
-                      controller: _manualTextController,
-                      minLines: 3,
-                      maxLines: 6,
-                      decoration: const InputDecoration(
-                        labelText: 'Demo OCR output text',
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+          Text(
+            'Capture ingredients or select a photo from gallery to run OCR + LLM extraction.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF6B7280)),
           ),
           const SizedBox(height: 16),
+          Container(
+            height: 280,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0E1B17),
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      margin: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white24, width: 2),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.document_scanner_outlined,
+                          size: 48,
+                          color: Colors.white.withOpacity(0.8),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.24),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(26),
+                      bottomRight: Radius.circular(26),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: widget.enableImagePicker
+                              ? () => _pickImage(ImageSource.camera)
+                              : null,
+                          icon: const Icon(Icons.photo_camera_outlined),
+                          label: const Text('Open camera'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                          ),
+                          onPressed: widget.enableImagePicker
+                              ? () => _pickImage(ImageSource.gallery)
+                              : null,
+                          icon: const Icon(Icons.photo_library_outlined),
+                          label: const Text('Select from Gallery'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (widget.enableImagePicker && _selectedImage != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Selected image: ${_selectedImage!.name}',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+          if (!widget.enableImagePicker) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _manualTextController,
+              minLines: 3,
+              maxLines: 6,
+              decoration: const InputDecoration(labelText: 'Demo OCR output text'),
+            ),
+          ],
+          const SizedBox(height: 18),
           ElevatedButton.icon(
             onPressed: _isProcessing
                 ? null
