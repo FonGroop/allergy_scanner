@@ -4,7 +4,7 @@ import '../services/app_services.dart';
 import 'barcode_scanner_screen.dart';
 import 'photo_scanner_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.services,
@@ -16,12 +16,35 @@ class HomeScreen extends StatelessWidget {
   final bool enableLiveScanner;
   final bool enableImagePicker;
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _didAutoOpenPrimaryScan = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didAutoOpenPrimaryScan) {
+      return;
+    }
+
+    _didAutoOpenPrimaryScan = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _openBarcodeScanner(context);
+      }
+    });
+  }
+
   void _openBarcodeScanner(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BarcodeScannerScreen(
-          services: services,
-          enableLiveScanner: enableLiveScanner,
+          services: widget.services,
+          enableLiveScanner: widget.enableLiveScanner,
+          enableImagePicker: widget.enableImagePicker,
         ),
       ),
     );
@@ -31,56 +54,15 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PhotoScannerScreen(
-          services: services,
-          enableImagePicker: enableImagePicker,
+          services: widget.services,
+          enableImagePicker: widget.enableImagePicker,
         ),
       ),
     );
   }
 
   Future<void> _openPrimaryScan(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Start scan',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    _openBarcodeScanner(context);
-                  },
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: const Text('Scan Barcode'),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    _openPhotoScanner(context);
-                  },
-                  icon: const Icon(Icons.document_scanner_outlined),
-                  label: const Text('Scan Label'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    _openBarcodeScanner(context);
   }
 
   @override
@@ -124,8 +106,9 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Good morning, Sarah',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -310,9 +293,9 @@ class _QuickActionTile extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),

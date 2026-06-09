@@ -1,17 +1,29 @@
 # allergy_scanner
 
-A new Flutter project.
+Flutter allergy scanning app with barcode-first product lookup and ingredient-label fallback.
 
-## Getting Started
+## What was added
 
-This project is a starting point for a Flutter application.
+- Barcode scanning flow for EAN-13 / UPC products using `mobile_scanner`
+- Open Food Facts barcode lookup with graceful fallback when a product is not found
+- Ingredient scanner flow with camera/gallery capture guidance, crop-before-OCR, and manual ingredient entry fallback
+- OCR request wiring that can send the selected image path plus base64 payload to an OCR backend
+- LLM ingredient structuring that returns `main_ingredients` and `trace_ingredients`, with an OpenAI-compatible option and a local fallback parser
 
-A few resources to get you started if this is your first Flutter project:
+## Runtime configuration
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The app can run with demo fallbacks, or with real backends configured through Dart defines:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run \
+  --dart-define=PADDLE_OCR_ENDPOINT=https://your-ocr-endpoint \
+  --dart-define=LLM_EXTRACTION_ENDPOINT=https://your-llm-endpoint \
+  --dart-define=OPENAI_API_KEY=your-key \
+  --dart-define=LLM_MODEL=gpt-4.1
+```
+
+## Notes
+
+- Barcode lookup uses the Open Food Facts product API.
+- OCR/LLM integration is adapted into the app service layer so barcode and ingredient scans both end in the same result flow.
+- If OCR text quality is poor, the app prompts the user to retake the photo or use manual ingredient entry.
