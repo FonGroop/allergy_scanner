@@ -12,18 +12,21 @@ Flutter allergy scanning app with barcode-first product lookup and ingredient-la
 
 ## Runtime configuration
 
-The app can run with demo fallbacks, or with real backends configured through Dart defines:
+Configure OCR and LLM backends through Dart defines:
 
 ```bash
 flutter run \
-  --dart-define=PADDLE_OCR_ENDPOINT=https://your-ocr-endpoint \
-  --dart-define=LLM_EXTRACTION_ENDPOINT=https://your-llm-endpoint \
-  --dart-define=OPENAI_API_KEY=your-key \
+  --dart-define=PADDLE_OCR_ENDPOINT=https://your-ocr-endpoint/layout-parsing \
+  --dart-define=PADDLE_OCR_API_KEY=your-paddle-token \
+  --dart-define=LLM_API_URL=https://api.openai.com/v1/chat/completions \
+  --dart-define=LLM_API_KEY=your-openai-key \
   --dart-define=LLM_MODEL=gpt-4.1
 ```
 
 ## Notes
 
 - Barcode lookup uses the Open Food Facts product API.
-- OCR/LLM integration is adapted into the app service layer so barcode and ingredient scans both end in the same result flow.
+- OCR uses Paddle layout-parsing API payload parsing (`layoutParsingResults`, `ocrResults`, markdown cleanup).
+- LLM extraction uses strict JSON schema output with `main_ingredients` and `trace_ingredients`.
+- `OPENAI_API_KEY` is also accepted as a fallback if `LLM_API_KEY` is not provided.
 - If OCR text quality is poor, the app prompts the user to retake the photo or use manual ingredient entry.
