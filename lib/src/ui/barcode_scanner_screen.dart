@@ -113,6 +113,21 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   }
 
   Future<void> _openIngredientFallback() async {
+    // Stop the barcode scanner camera before launching the photo-based
+    // ingredient scanner to prevent Android camera resource conflicts.
+    // When both are alive simultaneously, MobileScannerController tries to
+    // reinitialize ML Kit / TFLite on app-resume, causing frame drops and
+    // camera session churn ("Skipped N frames" / camera availability logs).
+    try {
+      await _scannerController.stop();
+    } catch (_) {
+      // Best-effort: proceed even if stop() throws.
+    }
+
+    if (!mounted) {
+      return;
+    }
+
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PhotoScannerScreen(
@@ -121,6 +136,15 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         ),
       ),
     );
+
+    // Restart the scanner when the user returns from ingredient scanning.
+    if (mounted) {
+      try {
+        await _scannerController.start();
+      } catch (_) {
+        // Best-effort: the user can still use the manual barcode field.
+      }
+    }
   }
 
   @override

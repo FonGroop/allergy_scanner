@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -92,15 +93,23 @@ class PaddleOcrVlService implements OcrService {
       'Accept': 'application/json',
       if (_resolvedToken.isNotEmpty) 'Authorization': 'token $_resolvedToken',
     };
-    final body = jsonEncode({
-      'file': base64Encode(imageBytes),
-      'fileType': 1,
-      'useDocOrientationClassify': true,
-      'useDocUnwarping': false,
-      'useLayoutDetection': false,
-      'useChartRecognition': false,
-      'repetitionPenalty': 1.05,
-    });
+
+    // Encode the image bytes and build the request body in a background
+    // isolate so that base64 encoding and JSON serialization of a large
+    // camera image do not block the UI thread and cause frame drops.
+    // The body is built once outside the retry loop since it is constant
+    // across retries.
+    final body = await Isolate.run<String>(
+      () => jsonEncode({
+        'file': base64Encode(imageBytes),
+        'fileType': 1,
+        'useDocOrientationClassify': true,
+        'useDocUnwarping': false,
+        'useLayoutDetection': false,
+        'useChartRecognition': false,
+        'repetitionPenalty': 1.05,
+      }),
+    );
 
     const maxRetries = 3;
     Object? lastError;
