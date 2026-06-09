@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/scan_models.dart';
 import '../services/app_services.dart';
 import '../services/ingredient_structuring_service.dart';
+import '../services/ocr_service.dart';
 import 'result_screen.dart';
 
 class PhotoScannerScreen extends StatefulWidget {
@@ -118,7 +119,23 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
           ),
         ),
       );
+    } on OcrServiceException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      setState(() => _isProcessing = false);
     } on UnreadableIngredientsException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      setState(() => _isProcessing = false);
+    } on LlmException catch (error) {
       if (!mounted) {
         return;
       }

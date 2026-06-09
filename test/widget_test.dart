@@ -1,12 +1,73 @@
 import 'package:allergy_scanner/src/app.dart';
+import 'package:allergy_scanner/src/models/scan_models.dart';
+import 'package:allergy_scanner/src/services/app_services.dart';
+import 'package:allergy_scanner/src/services/barcode_lookup_service.dart';
+import 'package:allergy_scanner/src/services/ingredient_structuring_service.dart';
+import 'package:allergy_scanner/src/services/ocr_service.dart';
+import 'package:allergy_scanner/src/services/safety_evaluation_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _FakeBarcodeLookupService implements BarcodeLookupService {
+  @override
+  Future<BarcodeLookupResult> lookupByBarcode(String barcode) async {
+    final normalized = barcode.trim();
+    if (normalized == '5900820000011') {
+      return const BarcodeLookupResult(
+        barcode: '5900820000011',
+        status: BarcodeLookupStatus.found,
+        productName: 'Łaciate Milk 3.2%',
+        extraction: IngredientExtraction(
+          mainIngredients: ['milk'],
+          traceIngredients: [],
+        ),
+        message: 'Product found in Open Food Facts.',
+      );
+    }
+    return const BarcodeLookupResult(
+      barcode: 'unknown',
+      status: BarcodeLookupStatus.notFound,
+      extraction: IngredientExtraction(mainIngredients: [], traceIngredients: []),
+      message: 'Product not found in Open Food Facts. Continue with ingredient scanning.',
+    );
+  }
+}
+
+class _FakeOcrService implements OcrService {
+  @override
+  Future<String> extractText(String imagePath) async {
+    return 'Ingredients: oats, sunflower oil, salt. May contain milk and peanuts.';
+  }
+}
+
+class _FakeIngredientStructuringService implements IngredientStructuringService {
+  @override
+  Future<IngredientExtraction> structure(String rawText) async {
+    return const IngredientExtraction(
+      mainIngredients: ['oats', 'sunflower oil', 'salt'],
+      traceIngredients: ['milk', 'peanuts'],
+    );
+  }
+}
+
+AppServices _testServices() {
+  return AppServices(
+    barcodeLookupService: _FakeBarcodeLookupService(),
+    ocrService: _FakeOcrService(),
+    ingredientStructuringService: _FakeIngredientStructuringService(),
+    safetyEvaluationService: SafetyEvaluationService(),
+  );
+}
 
 void main() {
   testWidgets('app defaults to the barcode scanner flow', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const AllergyScannerApp(enableLiveScanner: false, enableImagePicker: false),
+      AllergyScannerApp(
+        services: _testServices(),
+        enableLiveScanner: false,
+        enableImagePicker: false,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -19,7 +80,11 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const AllergyScannerApp(enableLiveScanner: false, enableImagePicker: false),
+      AllergyScannerApp(
+        services: _testServices(),
+        enableLiveScanner: false,
+        enableImagePicker: false,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -36,7 +101,11 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const AllergyScannerApp(enableLiveScanner: false, enableImagePicker: false),
+      AllergyScannerApp(
+        services: _testServices(),
+        enableLiveScanner: false,
+        enableImagePicker: false,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -57,7 +126,11 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      const AllergyScannerApp(enableLiveScanner: false, enableImagePicker: false),
+      AllergyScannerApp(
+        services: _testServices(),
+        enableLiveScanner: false,
+        enableImagePicker: false,
+      ),
     );
     await tester.pumpAndSettle();
 

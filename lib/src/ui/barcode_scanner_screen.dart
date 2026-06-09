@@ -63,7 +63,21 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       _lastLookup = null;
     });
 
-    final lookup = await widget.services.barcodeLookupService.lookupByBarcode(trimmed);
+    BarcodeLookupResult lookup;
+    try {
+      lookup = await widget.services.barcodeLookupService.lookupByBarcode(trimmed);
+    } catch (_) {
+      lookup = BarcodeLookupResult(
+        barcode: trimmed,
+        status: BarcodeLookupStatus.failed,
+        extraction: const IngredientExtraction(
+          mainIngredients: [],
+          traceIngredients: [],
+        ),
+        message:
+            'Barcode lookup failed. Continue with ingredient scanning instead.',
+      );
+    }
     if (!mounted) {
       return;
     }
