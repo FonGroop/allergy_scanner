@@ -46,6 +46,9 @@ class IdempotencyCache:
         self._maximum_entries = maximum_entries
         self._entries: dict[tuple[str, str], tuple[float, ScanResult]] = {}
 
+    def delete_user(self, uid: str) -> None:
+        self._entries = {key: value for key, value in self._entries.items() if key[0] != uid}
+
     def get(self, uid: str, key: str) -> ScanResult | None:
         entry = self._entries.get((uid, key))
         if entry is None:

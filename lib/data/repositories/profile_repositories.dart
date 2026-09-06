@@ -1,11 +1,10 @@
 import 'dart:convert';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/allergy_models.dart';
 import '../../domain/repositories/repositories.dart';
-import '../services/firestore_json.dart';
+import '../services/backend_client.dart';
 
 class LocalProfileRepository implements ProfileRepository {
   static const _profileKey = 'primary_profile_v1';
@@ -49,50 +48,44 @@ class LocalProfileRepository implements ProfileRepository {
   }
 }
 
-class FirestoreProfileRepository implements ProfileRepository {
-  FirestoreProfileRepository({required this.uid, FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+class RemoteProfileRepository implements ProfileRepository {
+  RemoteProfileRepository({required this.client});
 
-  final String uid;
-  final FirebaseFirestore _firestore;
-
-  DocumentReference<Map<String, dynamic>> get _profile =>
-      _firestore.doc('users/$uid/profiles/primary');
-  DocumentReference<Map<String, dynamic>> get _consent =>
-      _firestore.doc('users/$uid/consents/2026-08');
+  static const consentVersion = '2026-08';
+  final BackendClient client;
 
   @override
   Future<SafetyProfile?> loadPrimaryProfile() async {
-    final snapshot = await _profile.get();
-    return snapshot.data() == null
+    final data = await client.request('GET', '/v1/profile');
+    return data == null
         ? null
-        : SafetyProfile.fromJson(firestoreJson(snapshot.data()!));
+        : SafetyProfile.fromJson(data as Map<String, Object?>);
   }
 
   @override
-  Future<void> savePrimaryProfile(SafetyProfile profile) {
-    final data = profile.toJson();
-    if (profile.updatedAt != null) {
-      data['updatedAt'] = Timestamp.fromDate(profile.updatedAt!);
-    }
-    return _profile.set(data);
+  Future<void> savePrimaryProfile(SafetyProfile profile) async {
+    await client.request('PUT', '/v1/profile', body: profile.toJson());
   }
 
   @override
-  Future<void> deletePrimaryProfile() => _profile.delete();
+  Future<void> deletePrimaryProfile() async {
+    await client.request('DELETE', '/v1/profile');
+  }
 
   @override
   Future<ConsentRecord?> loadConsent() async {
-    final snapshot = await _consent.get();
-    return snapshot.data() == null
+    final data = await client.request('GET', '/v1/consents/$consentVersion');
+    return data == null
         ? null
-        : ConsentRecord.fromJson(firestoreJson(snapshot.data()!));
+        : ConsentRecord.fromJson(data as Map<String, Object?>);
   }
 
   @override
-  Future<void> saveConsent(ConsentRecord consent) {
-    final data = consent.toJson();
-    data['acceptedAt'] = Timestamp.fromDate(consent.acceptedAt);
-    return _consent.set(data);
+  Future<void> saveConsent(ConsentRecord consent) async {
+    await client.request(
+      'PUT',
+      '/v1/consents/${Uri.encodeComponent(consent.version)}',
+      body: consent.toJson(),
+    );
   }
 }

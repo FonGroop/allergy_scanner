@@ -221,3 +221,62 @@ def test_inline_profile_is_rejected_outside_local_development() -> None:
     )
 
     assert response.status_code == 404
+
+
+def test_profiles_and_consents_are_owned_and_validated() -> None:
+    client, storage = configured_client()
+    response = client.put(
+        "/v1/profile",
+        headers=post_headers(),
+        json={
+            "id": "other-user",
+            "subjectType": "self",
+            "alias": "Not primary",
+        },
+    )
+    assert response.status_code == 422
+    response = client.put(
+        "/v1/consents/2026-08",
+        headers=post_headers(),
+        json={
+            "version": "2026-08",
+            "acceptedAt": "2026-09-06T00:00:00Z",
+            "adultConfirmed": True,
+            "healthDataConsent": False,
+        },
+    )
+    assert response.status_code == 422
+    assert storage.consents == {}
+    assert client.get("/v1/profile", headers=post_headers()).json()["alias"] == "Me"
+
+
+def test_hosted_backend_requires_database() -> None:
+    import pytest
+
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        create_app(settings=Settings(_env_file=None, environment="production", database_url=""))
+
+
+def test_new_data_routes_require_authentication() -> None:
+    app = create_app(
+        settings=Settings(
+            _env_file=None, environment="test", firebase_project_id="", allow_unauthenticated=False
+        )
+    )
+    client = TestClient(app)
+    for route in ("/v1/profile", "/v1/consents/2026-08", "/v1/scans"):
+        assert client.get(route, headers=post_headers()).status_code == 503
+
+
+def test_account_deletion_clears_data_and_calls_firebase(monkeypatch: Any) -> None:
+    client, storage = configured_client()
+    deleted: list[str] = []
+
+    async def delete_user(uid: str) -> None:
+        deleted.append(uid)
+
+    monkeypatch.setattr("app.main.delete_firebase_user", delete_user)
+    response = client.delete("/v1/account", headers=post_headers())
+    assert response.status_code == 204
+    assert storage.profiles == {}
+    assert deleted == ["user-1"]

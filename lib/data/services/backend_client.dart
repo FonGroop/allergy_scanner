@@ -1,0 +1,67 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:uuid/uuid.dart';
+
+import '../../domain/models/scan_failure.dart';
+import '../../domain/repositories/repositories.dart';
+
+/// Authenticated transport for server-owned profile, consent, and history data.
+class BackendClient {
+  BackendClient({
+    required String baseUrl,
+    required this.authRepository,
+    http.Client? client,
+    this.timeout = const Duration(seconds: 15),
+  }) : _baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
+       _client = client ?? http.Client();
+
+  final String _baseUrl;
+  final AuthRepository authRepository;
+  final http.Client _client;
+  final Duration timeout;
+
+  Future<Object?> request(
+    String method,
+    String path, {
+    Object? body,
+    String locale = 'pl',
+  }) async {
+    var active = true;
+    Future<Object?> send() async {
+      final token = await authRepository.idToken();
+      final appCheck = await authRepository.appCheckToken();
+      if (!active) throw TimeoutException('Backend request deadline');
+      final request = http.Request(method, Uri.parse('$_baseUrl$path'));
+      request.headers.addAll({
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Accept-Language': locale,
+        'X-Client-Request-Id': const Uuid().v4(),
+        'Authorization': ?(token == null ? null : 'Bearer $token'),
+        'X-Firebase-AppCheck': ?appCheck,
+      });
+      if (body != null) request.body = jsonEncode(body);
+      final response = await http.Response.fromStream(
+        await _client.send(request),
+      );
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw ScanFailure(
+          response.statusCode == 401 || response.statusCode == 403
+              ? ScanFailureKind.authenticationFailed
+              : response.statusCode >= 500
+              ? ScanFailureKind.networkUnavailable
+              : ScanFailureKind.unexpectedFailure,
+        );
+      }
+      return response.body.isEmpty ? null : jsonDecode(response.body);
+    }
+
+    try {
+      return await send().timeout(timeout);
+    } finally {
+      active = false;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # Miscellaneous
 *.class
 *.log
+firepit-log.txt
 *.pyc
 *.swp
 .DS_Store
@@ -47,6 +48,8 @@ node_modules/
 .env
 .env.*
 !.env.example
+/backend/deploy/secrets/
+/backend/deploy/backups/
 
 # Machine-specific agent hooks
 /.codex/hooks.json

@@ -39,6 +39,19 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: allergy_scanner_test
+          POSTGRES_PASSWORD: ci-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d allergy_scanner_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:ci-test-only@localhost:5432/allergy_scanner_test
     defaults:
       run:
         working-directory: backend
@@ -48,27 +61,31 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: backend/pyproject.toml
       - run: pip install -e '.[dev]'
       - run: ruff format --check .
       - run: ruff check .
       - run: mypy app scripts
       - run: pytest -q
 
-  firestore-rules:
+  backend-container:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: firebase-tests
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: firebase-tests/package-lock.json
-      - run: npm ci
-      - run: npm test
+      - name: Validate server configuration
+        run: docker compose --env-file backend/deploy/.env.example -f backend/deploy/compose.yaml config --quiet
+      - name: Build backend image
+        run: docker build -t allergy-scanner-api:test backend
+      - name: Verify startup, custom port, and graceful shutdown
+        run: |
+          docker network create allergy-smoke
+          trap 'docker logs api-smoke || true; docker rm -f api-smoke pg-smoke; docker network rm allergy-smoke' EXIT
+          docker run -d --name pg-smoke --network allergy-smoke -e POSTGRES_PASSWORD=ci-test-only -e POSTGRES_DB=allergy_scanner postgres:17-bookworm
+          for attempt in $(seq 1 30); do
+            docker exec pg-smoke pg_isready -U postgres -d allergy_scanner && break
+            sleep 1
+          done
+          docker run -d --name api-smoke --network allergy-smoke -e PORT=9090 -e DATABASE_URL=postgresql://postgres:ci-test-only@pg-smoke:5432/allergy_scanner -p 127.0.0.1:18080:9090 allergy-scanner-api:test
+          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:18080/health
+          docker stop --time 10 api-smoke
+          test "$(docker inspect --format '{{.State.ExitCode}}' api-smoke)" = 0

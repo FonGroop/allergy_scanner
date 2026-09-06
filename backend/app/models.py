@@ -71,10 +71,18 @@ class Restriction(ApiModel):
 class SafetyProfile(ApiModel):
     id: str = "primary"
     subject_type: ProfileSubjectType
-    alias: str
-    restrictions: list[Restriction] = Field(default_factory=list)
+    alias: str = Field(max_length=32)
+    restrictions: list[Restriction] = Field(default_factory=list, max_length=40)
     version: int = 1
     updated_at: datetime | None = None
+
+
+class ConsentRecord(ApiModel):
+    version: str = Field(min_length=1, max_length=64)
+    accepted_at: datetime
+    adult_confirmed: bool
+    health_data_consent: bool
+    guardian_confirmed: bool = False
 
 
 class IngredientEvidence(ApiModel):

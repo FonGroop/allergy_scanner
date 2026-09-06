@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "755697336560",
+    "project_id": "allergyscanner-20608",
+    "storage_bucket": "allergyscanner-20608.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:755697336560:android:7cadc7b79482bdaf2cc235",
+        "android_client_info": {
+          "package_name": "com.example.allergy_scanner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDv3gZYoIWdasBHO3GMGuoOuizs9_TALXY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -3,6 +3,7 @@ import '../data/repositories/profile_repositories.dart';
 import '../data/repositories/scan_repositories.dart';
 import '../data/services/app_environment.dart';
 import '../data/services/account_service.dart';
+import '../data/services/backend_client.dart';
 import '../data/services/firebase_bootstrap.dart';
 import '../data/services/native_ocr_service.dart';
 import '../data/services/restriction_resolver.dart';
@@ -29,15 +30,28 @@ class AppDependencies {
 
   static Future<AppDependencies> create({AppEnvironment? environment}) async {
     final resolvedEnvironment = environment ?? AppEnvironment.fromDefines();
+    if (!{'development', 'test'}.contains(resolvedEnvironment.name) &&
+        (resolvedEnvironment.apiBaseUrl.isEmpty ||
+            !resolvedEnvironment.firebaseEnabled)) {
+      throw StateError(
+        'Hosted mode requires API_BASE_URL and Firebase sign-in configuration.',
+      );
+    }
     final firebaseReady = await FirebaseBootstrap.initialize(
       resolvedEnvironment,
     );
     final authRepository = firebaseReady
         ? FirebaseAuthRepository()
         : LocalAuthRepository();
-    final uid = await authRepository.ensureAnonymousSession();
-    final profileRepository = firebaseReady
-        ? FirestoreProfileRepository(uid: uid)
+    await authRepository.ensureAnonymousSession();
+    final backendClient = BackendClient(
+      baseUrl: resolvedEnvironment.apiBaseUrl,
+      authRepository: authRepository,
+    );
+    final serverData =
+        firebaseReady && resolvedEnvironment.apiBaseUrl.isNotEmpty;
+    final profileRepository = serverData
+        ? RemoteProfileRepository(client: backendClient)
         : LocalProfileRepository();
     final localScanRepository = LocalScanRepository();
     final scanRepository = resolvedEnvironment.apiBaseUrl.isEmpty
@@ -45,8 +59,8 @@ class AppDependencies {
         : RemoteScanRepository(
             baseUrl: resolvedEnvironment.apiBaseUrl,
             authRepository: authRepository,
-            historyStore: firebaseReady
-                ? FirestoreScanResultStore(uid: uid)
+            historyStore: serverData
+                ? RemoteScanResultStore(client: backendClient)
                 : localScanRepository,
             includeProfileInRequest: !firebaseReady,
           );

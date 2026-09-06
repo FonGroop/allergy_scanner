@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,6 +8,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     environment: str = "development"
+    database_url: str = ""
+    database_pool_size: int = Field(default=5, ge=1, le=20)
     firebase_project_id: str = ""
     allow_unauthenticated: bool = False
     enforce_app_check: bool = True

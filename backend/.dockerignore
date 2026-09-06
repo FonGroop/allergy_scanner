@@ -1,0 +1,9 @@
+# Only application source and its package definition belong in the image build.
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!app/
+!app/**
+app/**/__pycache__/
+app/**/*.pyc

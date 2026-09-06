@@ -143,6 +143,7 @@ class AppViewModel extends ChangeNotifier {
       await dependencies.profileRepository.deletePrimaryProfile();
     }
     await dependencies.authRepository.deleteAccount();
+    _consent = null;
     _profile = null;
     _historyRequest++;
     _recentResults.clear();

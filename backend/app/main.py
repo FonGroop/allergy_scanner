@@ -1,15 +1,19 @@
+import asyncio
+import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
+from datetime import UTC, datetime
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from starlette.middleware.base import RequestResponseEndpoint
 
-from .auth import Principal, authenticated_principal
+from .auth import Principal, authenticated_principal, delete_firebase_user
 from .catalog import EU_ALLERGENS
 from .evaluator import evaluate, normalize
 from .models import (
     BarcodeScanRequest,
+    ConsentRecord,
     DataQuality,
     DataQualityReason,
     FeedbackRequest,
@@ -24,6 +28,7 @@ from .models import (
 )
 from .off_client import OpenFoodFactsClient
 from .parser import OpenAIIngredientParser, parse_deterministically
+from .postgres_storage import PostgresStorage
 from .request_controls import (
     ClientRequestContext,
     IdempotencyCache,
@@ -31,7 +36,7 @@ from .request_controls import (
     client_request_context,
 )
 from .settings import Settings, get_settings
-from .storage import FirestoreStorage, InMemoryStorage, Storage
+from .storage import InMemoryStorage, Storage
 
 
 def create_app(
@@ -41,23 +46,50 @@ def create_app(
     off_client: OpenFoodFactsClient | None = None,
 ) -> FastAPI:
     resolved_settings = settings or get_settings()
-    resolved_storage = storage or (
-        FirestoreStorage() if resolved_settings.firebase_project_id else InMemoryStorage()
-    )
+    if storage is not None:
+        resolved_storage = storage
+    elif resolved_settings.database_url:
+        resolved_storage = PostgresStorage(
+            resolved_settings.database_url, resolved_settings.database_pool_size
+        )
+    elif resolved_settings.environment in {"development", "test"}:
+        resolved_storage = InMemoryStorage()
+    else:
+        raise RuntimeError("DATABASE_URL is required outside development/test")
     resolved_off_client = off_client or OpenFoodFactsClient(resolved_settings)
     llm_parser = OpenAIIngredientParser(resolved_settings)
     idempotency_cache = IdempotencyCache(resolved_settings.idempotency_ttl_seconds)
     rate_limiter = SlidingWindowRateLimiter(resolved_settings.requests_per_minute)
 
+    async def retention_loop() -> None:
+        while True:
+            try:
+                await resolved_storage.purge_expired()
+            except Exception:
+                # Do not log query parameters, credentials, or user data.
+                logging.getLogger(__name__).error("Scan retention cleanup failed; will retry")
+            await asyncio.sleep(3600)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        yield
+        try:
+            await resolved_storage.open()
+            cleanup = asyncio.create_task(retention_loop())
+            try:
+                yield
+            finally:
+                cleanup.cancel()
+                with suppress(asyncio.CancelledError):
+                    await cleanup
+        finally:
+            await resolved_storage.close()
 
     app = FastAPI(
         title="Allergy Scanner API",
         version="1.0.0",
         lifespan=lifespan,
     )
+    app.dependency_overrides[get_settings] = lambda: resolved_settings
 
     @app.middleware("http")
     async def enforce_payload_limit(
@@ -71,7 +103,88 @@ def create_app(
 
     @app.get("/health")
     async def health() -> dict[str, str]:
+        try:
+            await resolved_storage.check()
+        except Exception as error:
+            raise HTTPException(status_code=503, detail="Database unavailable") from error
         return {"status": "ok", "environment": resolved_settings.environment}
+
+    @app.get("/v1/profile", response_model=SafetyProfile | None)
+    async def get_profile(
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> SafetyProfile | None:
+        rate_limiter.check(principal.uid)
+        try:
+            return await resolved_storage.load_profile(principal.uid, "primary")
+        except LookupError:
+            return None
+
+    @app.put("/v1/profile", response_model=SafetyProfile)
+    async def put_profile(
+        profile: SafetyProfile,
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> SafetyProfile:
+        rate_limiter.check(principal.uid)
+        if profile.id != "primary":
+            raise HTTPException(status_code=422, detail="Only the primary profile is supported")
+        profile.updated_at = datetime.now(UTC)
+        await resolved_storage.save_profile(principal.uid, profile)
+        return profile
+
+    @app.delete("/v1/profile", status_code=204)
+    async def delete_profile(
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> Response:
+        rate_limiter.check(principal.uid)
+        await resolved_storage.delete_profile(principal.uid, "primary")
+        return Response(status_code=204)
+
+    @app.get("/v1/consents/{version}", response_model=ConsentRecord | None)
+    async def get_consent(
+        version: str,
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> ConsentRecord | None:
+        rate_limiter.check(principal.uid)
+        return await resolved_storage.load_consent(principal.uid, version)
+
+    @app.put("/v1/consents/{version}", response_model=ConsentRecord)
+    async def put_consent(
+        version: str,
+        consent: ConsentRecord,
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> ConsentRecord:
+        rate_limiter.check(principal.uid)
+        if (
+            consent.version != version
+            or not consent.adult_confirmed
+            or not consent.health_data_consent
+        ):
+            raise HTTPException(status_code=422, detail="Valid explicit consent is required")
+        consent.accepted_at = datetime.now(UTC)
+        return await resolved_storage.save_consent(principal.uid, consent)
+
+    @app.get("/v1/scans", response_model=list[ScanResult])
+    async def get_history(
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> list[ScanResult]:
+        rate_limiter.check(principal.uid)
+        return await resolved_storage.load_history(principal.uid)
+
+    @app.delete("/v1/scans", status_code=204)
+    async def delete_history(
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> Response:
+        rate_limiter.check(principal.uid)
+        await resolved_storage.delete_all_scans(principal.uid)
+        idempotency_cache.delete_user(principal.uid)
+        return Response(status_code=204)
 
     @app.post("/v1/scans/barcode", response_model=ScanResult, response_model_by_alias=True)
     async def scan_barcode(
@@ -205,7 +318,10 @@ def create_app(
         _: ClientRequestContext = Depends(client_request_context),
     ) -> Response:
         rate_limiter.check(principal.uid)
-        await resolved_storage.save_feedback(principal.uid, scan_id, request)
+        try:
+            await resolved_storage.save_feedback(principal.uid, scan_id, request)
+        except LookupError as error:
+            raise HTTPException(status_code=404, detail="Scan not found") from error
         return Response(status_code=204)
 
     @app.delete("/v1/scans/{scan_id}", status_code=204)
@@ -216,6 +332,7 @@ def create_app(
     ) -> Response:
         rate_limiter.check(principal.uid)
         await resolved_storage.delete_scan(principal.uid, scan_id)
+        idempotency_cache.delete_user(principal.uid)
         return Response(status_code=204)
 
     @app.get("/v1/account/export")
@@ -233,6 +350,9 @@ def create_app(
     ) -> Response:
         rate_limiter.check(principal.uid)
         await resolved_storage.delete_account(principal.uid)
+        idempotency_cache.delete_user(principal.uid)
+        if principal.uid != "local-development":
+            await delete_firebase_user(principal.uid)
         return Response(status_code=204)
 
     return app

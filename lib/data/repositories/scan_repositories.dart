@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -13,7 +12,7 @@ import '../../domain/models/scan_failure.dart';
 import '../../domain/repositories/repositories.dart';
 import '../../domain/use_cases/evaluate_scan.dart';
 import '../../domain/use_cases/parse_ingredient_text.dart';
-import '../services/firestore_json.dart';
+import '../services/backend_client.dart';
 
 class LocalScanRepository implements ScanRepository, ScanResultStore {
   LocalScanRepository({EvaluateScan? evaluator, ParseIngredientText? parser})
@@ -277,46 +276,33 @@ class RemoteScanRepository implements ScanRepository {
   });
 }
 
-class FirestoreScanResultStore implements ScanResultStore {
-  FirestoreScanResultStore({required this.uid, FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+class RemoteScanResultStore implements ScanResultStore {
+  RemoteScanResultStore({required BackendClient client}) : _client = client;
 
-  final String uid;
-  final FirebaseFirestore _firestore;
-
-  CollectionReference<Map<String, dynamic>> get _collection =>
-      _firestore.collection('users/$uid/scans');
+  final BackendClient _client;
 
   @override
   Future<void> saveResult(ScanResult result) async {
-    // The API response already confirms the server-owned write.
-    // A redundant Firestore read must not block displaying that result.
+    // Analysis returns only after PostgreSQL commits the server-owned result.
+    // Do not upload a client-editable copy or delay displaying it with a read.
   }
 
   @override
   Future<List<ScanResult>> loadHistory() async {
-    final snapshot = await _collection
-        .orderBy('createdAt', descending: true)
-        .limit(200)
-        .get();
-    final now = DateTime.now().toUtc();
-    return snapshot.docs
-        .map((document) => ScanResult.fromJson(firestoreJson(document.data())))
-        .where((scan) => scan.expiresAt.isAfter(now))
+    final data = await _client.request('GET', '/v1/scans') as List<Object?>;
+    return data
+        .map((value) => ScanResult.fromJson(value as Map<String, Object?>))
         .toList(growable: false);
   }
 
   @override
-  Future<void> deleteScan(String scanId) => _collection.doc(scanId).delete();
+  Future<void> deleteScan(String scanId) async {
+    await _client.request('DELETE', '/v1/scans/${Uri.encodeComponent(scanId)}');
+  }
 
   @override
   Future<void> deleteAllScans() async {
-    final documents = await _collection.limit(400).get();
-    final batch = _firestore.batch();
-    for (final document in documents.docs) {
-      batch.delete(document.reference);
-    }
-    await batch.commit();
+    await _client.request('DELETE', '/v1/scans');
   }
 }
 

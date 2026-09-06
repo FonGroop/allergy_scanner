@@ -4,18 +4,18 @@
 
 - [ ] `flutter analyze`, Flutter unit/widget tests, and the iOS integration flow pass.
 - [ ] Android debug/release and iOS no-codesign builds pass at API 26 / iOS 15 minimums.
-- [ ] Ruff, strict MyPy, Pytest, and Firestore emulator rule tests pass.
+- [ ] Ruff, strict MyPy, Pytest, and real PostgreSQL integration tests pass.
 - [ ] Fixture suite demonstrates zero green results for incomplete evidence and complete detection of approved EU-14 deterministic cases.
 - [ ] OpenAPI and OFF adapter contract fixtures are reviewed after dependency upgrades.
 
 ## Cloud activation (owner credentials required)
 
-- [ ] Create separate dev, staging, and production Firebase/GCP projects.
+- [ ] Configure separate development, staging, and production databases and Firebase sign-in environments.
 - [ ] Register iOS/Android applications and configure anonymous, email, Google, and Apple sign-in.
-- [ ] Deploy Firestore rules/indexes and verify TTL on collection group `scans.expiresAt`.
-- [ ] Create Artifact Registry, Cloud Run, Secret Manager, taxonomy bucket, daily Scheduler job, budgets, uptime checks, and alert policies.
+- [ ] Deploy PostgreSQL migrations; verify UID isolation, persistence, expiry cleanup, backups, and a restore drill.
+- [ ] Provision the VPS Docker stack, protected credentials, TLS/DNS, off-server backups, uptime checks, and alerts.
 - [ ] Run App Check in monitoring mode, validate real devices, then enforce it in production.
-- [ ] Replace the placeholder OFF `User-Agent` support address and configure OpenAI only in Secret Manager.
+- [ ] Replace the placeholder OFF `User-Agent` support address and configure OpenAI only in protected server settings.
 
 ## Device and accessibility gate
 
@@ -36,4 +36,4 @@
 - [ ] Internal QA, TestFlight, and Play internal tracks pass.
 - [ ] Limited Polish beta reaches at least 99.5% crash-free sessions.
 - [ ] Cached barcode p95 is under 2.5 seconds; uncached/parser timings are measured and cancellable.
-- [ ] Stage production rollout with rollback-ready backend image, taxonomy pointer, rule version, and LLM feature flag.
+- [ ] Stage production rollout with rollback-ready backend image, taxonomy pointer, database schema/backup, and LLM feature flag.

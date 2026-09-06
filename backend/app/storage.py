@@ -1,82 +1,53 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Protocol
 
-from firebase_admin import auth  # type: ignore[import-untyped]
-from google.cloud import firestore
-
-from .auth import initialize_firebase
-from .models import FeedbackRequest, SafetyProfile, ScanResult
+from .models import ConsentRecord, FeedbackRequest, SafetyProfile, ScanResult
 
 
 class Storage(Protocol):
+    async def open(self) -> None: ...
+    async def close(self) -> None: ...
+    async def check(self) -> None: ...
+    async def purge_expired(self) -> None: ...
     async def load_profile(self, uid: str, profile_id: str) -> SafetyProfile: ...
+    async def save_profile(self, uid: str, profile: SafetyProfile) -> None: ...
+    async def delete_profile(self, uid: str, profile_id: str) -> None: ...
+    async def load_consent(self, uid: str, version: str) -> ConsentRecord | None: ...
+    async def save_consent(self, uid: str, consent: ConsentRecord) -> ConsentRecord: ...
     async def save_scan(self, uid: str, result: ScanResult) -> None: ...
+    async def load_history(self, uid: str, limit: int = 200) -> list[ScanResult]: ...
     async def delete_scan(self, uid: str, scan_id: str) -> None: ...
+    async def delete_all_scans(self, uid: str) -> None: ...
     async def save_feedback(self, uid: str, scan_id: str, feedback: FeedbackRequest) -> None: ...
     async def export_account(self, uid: str) -> dict[str, object]: ...
     async def delete_account(self, uid: str) -> None: ...
 
 
-class FirestoreStorage:
-    def __init__(self, client: firestore.AsyncClient | None = None) -> None:
-        if client is None and not initialize_firebase():
-            raise RuntimeError("FIREBASE_PROJECT_ID is required")
-        self._client = client or firestore.AsyncClient()
-
-    async def load_profile(self, uid: str, profile_id: str) -> SafetyProfile:
-        snapshot = await self._client.document(f"users/{uid}/profiles/{profile_id}").get()
-        data = snapshot.to_dict()
-        if data is None:
-            raise LookupError("Profile not found")
-        return SafetyProfile.model_validate(data)
-
-    async def save_scan(self, uid: str, result: ScanResult) -> None:
-        await self._client.document(f"users/{uid}/scans/{result.id}").set(
-            result.model_dump(by_alias=True, mode="python")
-        )
-
-    async def delete_scan(self, uid: str, scan_id: str) -> None:
-        await self._client.document(f"users/{uid}/scans/{scan_id}").delete()
-
-    async def save_feedback(
-        self,
-        uid: str,
-        scan_id: str,
-        feedback: FeedbackRequest,
-    ) -> None:
-        await self._client.collection("feedback").add(
-            {"uid": uid, "scanId": scan_id, **feedback.model_dump(by_alias=True)}
-        )
-
-    async def export_account(self, uid: str) -> dict[str, object]:
-        user = (await self._client.document(f"users/{uid}").get()).to_dict() or {}
-        profiles = [
-            item.to_dict()
-            async for item in self._client.collection(f"users/{uid}/profiles").stream()
-        ]
-        consents = [
-            item.to_dict()
-            async for item in self._client.collection(f"users/{uid}/consents").stream()
-        ]
-        scans = [
-            item.to_dict() async for item in self._client.collection(f"users/{uid}/scans").stream()
-        ]
-        return {"user": user, "profiles": profiles, "consents": consents, "scans": scans}
-
-    async def delete_account(self, uid: str) -> None:
-        for collection in ("profiles", "consents", "scans"):
-            async for item in self._client.collection(f"users/{uid}/{collection}").stream():
-                await item.reference.delete()
-        await self._client.document(f"users/{uid}").delete()
-        auth.delete_user(uid)
-
-
 class InMemoryStorage:
+    """Explicit development/test storage; never selected for a hosted environment."""
+
     def __init__(self) -> None:
         self.profiles: dict[tuple[str, str], SafetyProfile] = {}
+        self.consents: dict[tuple[str, str], ConsentRecord] = {}
         self.scans: dict[tuple[str, str], ScanResult] = {}
         self.feedback: list[tuple[str, str, FeedbackRequest]] = []
+
+    async def open(self) -> None:
+        pass
+
+    async def close(self) -> None:
+        pass
+
+    async def check(self) -> None:
+        pass
+
+    async def purge_expired(self) -> None:
+        now = datetime.now(UTC)
+        expired = [key for key, value in self.scans.items() if value.expires_at <= now]
+        for uid, scan_id in expired:
+            await self.delete_scan(uid, scan_id)
 
     async def load_profile(self, uid: str, profile_id: str) -> SafetyProfile:
         try:
@@ -84,29 +55,67 @@ class InMemoryStorage:
         except KeyError as error:
             raise LookupError("Profile not found") from error
 
+    async def save_profile(self, uid: str, profile: SafetyProfile) -> None:
+        self.profiles[(uid, profile.id)] = profile
+
+    async def delete_profile(self, uid: str, profile_id: str) -> None:
+        self.profiles.pop((uid, profile_id), None)
+
+    async def load_consent(self, uid: str, version: str) -> ConsentRecord | None:
+        return self.consents.get((uid, version))
+
+    async def save_consent(self, uid: str, consent: ConsentRecord) -> ConsentRecord:
+        return self.consents.setdefault((uid, consent.version), consent)
+
     async def save_scan(self, uid: str, result: ScanResult) -> None:
         self.scans[(uid, result.id)] = result
 
+    async def load_history(self, uid: str, limit: int = 200) -> list[ScanResult]:
+        now = datetime.now(UTC)
+        values = [s for (owner, _), s in self.scans.items() if owner == uid and s.expires_at > now]
+        return sorted(values, key=lambda s: (s.created_at, s.id), reverse=True)[:limit]
+
     async def delete_scan(self, uid: str, scan_id: str) -> None:
         self.scans.pop((uid, scan_id), None)
+        self.feedback = [f for f in self.feedback if f[:2] != (uid, scan_id)]
+
+    async def delete_all_scans(self, uid: str) -> None:
+        self.scans = {key: value for key, value in self.scans.items() if key[0] != uid}
+        self.feedback = [f for f in self.feedback if f[0] != uid]
 
     async def save_feedback(self, uid: str, scan_id: str, feedback: FeedbackRequest) -> None:
+        scan = self.scans.get((uid, scan_id))
+        if scan is None or scan.expires_at <= datetime.now(UTC):
+            raise LookupError("Scan not found")
         self.feedback.append((uid, scan_id, feedback))
 
     async def export_account(self, uid: str) -> dict[str, object]:
         return {
+            "user": {"uid": uid},
             "profiles": [
-                profile.model_dump(by_alias=True, mode="json")
-                for (owner, _), profile in self.profiles.items()
+                p.model_dump(by_alias=True, mode="json")
+                for (owner, _), p in self.profiles.items()
+                if owner == uid
+            ],
+            "consents": [
+                c.model_dump(by_alias=True, mode="json")
+                for (owner, _), c in self.consents.items()
                 if owner == uid
             ],
             "scans": [
-                scan.model_dump(by_alias=True, mode="json")
-                for (owner, _), scan in self.scans.items()
+                s.model_dump(by_alias=True, mode="json")
+                for s in await self.load_history(uid, len(self.scans))
+            ],
+            "feedback": [
+                {"scanId": scan_id, **f.model_dump(by_alias=True, mode="json")}
+                for owner, scan_id, f in self.feedback
                 if owner == uid
+                and (owner, scan_id) in self.scans
+                and self.scans[(owner, scan_id)].expires_at > datetime.now(UTC)
             ],
         }
 
     async def delete_account(self, uid: str) -> None:
         self.profiles = {key: value for key, value in self.profiles.items() if key[0] != uid}
-        self.scans = {key: value for key, value in self.scans.items() if key[0] != uid}
+        self.consents = {key: value for key, value in self.consents.items() if key[0] != uid}
+        await self.delete_all_scans(uid)

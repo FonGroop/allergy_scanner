@@ -7,12 +7,12 @@ The app never calls a product “safe.” A green result means only: no conflict
 ## Repository layout
 
 - `lib/domain`: immutable models, EU-14 catalog, parsing, matching, and status policy.
-- `lib/data`: Firebase/local repositories, authenticated API client, and native OCR adapter.
+- `lib/data`: API/local repositories, authenticated API client, and native OCR adapter.
 - `lib/ui`: Polish/English Material 3 views and MVVM view models.
 - `ios/Runner/NativeOcrPlugin.swift`: offline Apple Vision OCR.
 - `android/app/src/main/kotlin`: bundled ML Kit Latin OCR.
-- `backend`: authenticated FastAPI service, OFF adapter, deterministic evaluator, optional OpenAI structuring, and Firestore storage.
-- `firestore.rules`, `firestore.indexes.json`, `storage.rules`: least-privilege data configuration and scan TTL.
+- `backend`: authenticated FastAPI service, OFF adapter, deterministic evaluator, optional OpenAI structuring, and PostgreSQL storage.
+- `backend/deploy`: PostgreSQL, FastAPI, HTTPS, and backups on one Linux VPS.
 - `docs`: architecture decisions, privacy boundaries, and release gates.
 
 ## Run locally without cloud services
@@ -43,13 +43,14 @@ Stop any existing backend with Ctrl-C in its terminal, then run:
 ```bash
 ENVIRONMENT=development \
 FIREBASE_PROJECT_ID= \
+DATABASE_URL= \
 TAXONOMY_BUCKET= \
 ALLOW_UNAUTHENTICATED=true \
 ENABLE_LLM_FALLBACK=false \
 .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-These command-level settings override an existing `.env` without editing it. This local mode requires neither Firebase nor an OpenAI key. The backend uses temporary in-memory storage; the app stores its profile and scan history locally. Barcode lookup still requires internet access to Open Food Facts. Use unauthenticated mode only on your trusted development network.
+These command-level settings override an existing `.env` without editing it. Leave `DATABASE_URL` empty for temporary storage, or point it to a local PostgreSQL instance and run `python -m app.migrate` first. This local mode requires neither Firebase nor an OpenAI key. The backend uses temporary in-memory storage; the app stores its profile and scan history locally. Barcode lookup still requires internet access to Open Food Facts. Use unauthenticated mode only on your trusted development network.
 
 1. Connect the Mac and iPhone to the same Wi-Fi. Find the Mac's current address in **System Settings → Wi-Fi → Details → TCP/IP**. Do not use `127.0.0.1` or `0.0.0.0` as the iPhone's server address.
 2. On iPhone Safari, open `http://<MAC_WIFI_IP>:8000/health`. It should return `{"status":"ok","environment":"development"}`. Check this before starting a barcode scan.
@@ -77,7 +78,7 @@ For a saved configuration, copy `config/local.example.json` to `config/local.jso
 - **Health works but the app fails:** check app local-network permission and the `API_BASE_URL` passed to this build. Stop and rerun Flutter after changing defines; hot reload does not change them.
 - **Photo reading fails:** retry with a clear cropped ingredients section or enter the text manually. OCR runs on-device and does not need the backend. Debug logs show only stage names and elapsed time; no images or label contents are logged.
 
-## Run with Firebase and the API
+## Run with Firebase sign-in and the PostgreSQL API
 
 Copy `config/dev.example.json` (or staging/production), replace all public Firebase placeholders and the API base URL, and run:
 
@@ -85,7 +86,7 @@ Copy `config/dev.example.json` (or staging/production), replace all public Fireb
 flutter run --dart-define-from-file=config/dev.json
 ```
 
-Use a configured authenticated backend with its Firebase project and server credentials. Do not reuse the unauthenticated local command for a hosted deployment. The mobile build accepts only public Firebase application configuration and the API base URL; OpenAI and OFF operational configuration remain on the server.
+Use a configured authenticated backend with PostgreSQL (`DATABASE_URL`) and Firebase credentials for sign-in verification. Profiles, consent, scan history, and feedback are accessed through the API; Firestore is not used. Do not reuse the unauthenticated local command for a hosted deployment. The mobile build accepts only public Firebase application configuration and the API base URL; OpenAI and OFF operational configuration remain on the server.
 
 ## Scan recovery and navigation
 
@@ -116,8 +117,10 @@ backend/.venv/bin/mypy backend/app backend/scripts
 backend/.venv/bin/pytest backend/tests
 ```
 
-Firebase rule tests run from `firebase-tests` with `npm test`.
+PostgreSQL integration tests run when `TEST_DATABASE_URL` points to a dedicated database ending in `_test`; CI provisions PostgreSQL 17 automatically.
 
 ## Deployment boundary
 
-Code and deployable configuration are included, but real Firebase/GCP projects, Apple/Google identity credentials, Secret Manager values, App Check enforcement, store signing, physical-device OCR validation, and legal/medical review require the owner’s cloud accounts, certificates, hardware, and approvals. See [release checklist](docs/release-checklist.md).
+For Linux VPS hosting with PostgreSQL, Docker, and HTTPS, plus Android/iOS build commands, follow [Server deployment and mobile builds](docs/deployment.md). See [the database migration review](docs/project-review.md) for findings, validation, and remaining release work.
+
+Code and deployable configuration are included, but a real VPS, Firebase sign-in configuration, Apple/Google identity credentials, server secrets, App Check enforcement, store signing, physical-device OCR validation, and legal/medical review require the owner’s cloud accounts, certificates, hardware, and approvals. See [release checklist](docs/release-checklist.md).
