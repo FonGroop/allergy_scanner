@@ -33,6 +33,18 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Python backend tooling
+**/__pycache__/
+**/*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+
+# Per-environment public app configuration (examples remain tracked)
+/config/*.json
+!/config/*.example.json
+
 # Symbolication related
 app.*.symbols
 

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'src/app.dart';
+import 'app/app_dependencies.dart';
+import 'ui/allergy_scanner_app.dart';
 
-void main() {
-  runApp(const AllergyScannerApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dependencies = await AppDependencies.create();
+  runApp(AllergyScannerApp(dependencies: dependencies));
 }

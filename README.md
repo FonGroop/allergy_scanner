@@ -1,32 +1,123 @@
-# allergy_scanner
+# Allergy Scanner
 
-Flutter allergy scanning app with barcode-first product lookup and ingredient-label fallback.
+Production-oriented Flutter and FastAPI foundation for checking Polish and English food labels against one adult-owned allergy profile. The app supports barcode scans, on-device OCR, manual entry, four evidence-based result states, anonymous Firebase accounts, and 12-month structured history.
 
-## What was added
+The app never calls a product “safe.” A green result means only: no conflicts were detected in available data that was confirmed complete. Missing or unconfirmed evidence is always inconclusive.
 
-- Barcode scanning flow for EAN-13 / UPC products using `mobile_scanner`
-- Open Food Facts barcode lookup with graceful fallback when a product is not found
-- Ingredient scanner flow with camera/gallery capture guidance, crop-before-OCR, and manual ingredient entry fallback
-- OCR request wiring that can send the selected image path plus base64 payload to an OCR backend
-- LLM ingredient structuring that returns `main_ingredients` and `trace_ingredients`, with an OpenAI-compatible option and a local fallback parser
+## Repository layout
 
-## Runtime configuration
+- `lib/domain`: immutable models, EU-14 catalog, parsing, matching, and status policy.
+- `lib/data`: Firebase/local repositories, authenticated API client, and native OCR adapter.
+- `lib/ui`: Polish/English Material 3 views and MVVM view models.
+- `ios/Runner/NativeOcrPlugin.swift`: offline Apple Vision OCR.
+- `android/app/src/main/kotlin`: bundled ML Kit Latin OCR.
+- `backend`: authenticated FastAPI service, OFF adapter, deterministic evaluator, optional OpenAI structuring, and Firestore storage.
+- `firestore.rules`, `firestore.indexes.json`, `storage.rules`: least-privilege data configuration and scan TTL.
+- `docs`: architecture decisions, privacy boundaries, and release gates.
 
-Configure OCR and LLM backends through Dart defines:
+## Run locally without cloud services
+
+Local mode creates an on-device anonymous ID, stores the profile/history locally, and uses the same deterministic evaluator as the backend:
 
 ```bash
-flutter run \
-  --dart-define=PADDLE_OCR_ENDPOINT=https://your-ocr-endpoint/layout-parsing \
-  --dart-define=PADDLE_OCR_API_KEY=your-paddle-token \
-  --dart-define=LLM_API_URL=https://api.openai.com/v1/chat/completions \
-  --dart-define=LLM_API_KEY=your-openai-key \
-  --dart-define=LLM_MODEL=gpt-4.1
+flutter pub get
+flutter run --dart-define=APP_ENV=development
 ```
 
-## Notes
+Barcode lookup needs the backend. Local OCR/manual entry continues offline.
 
-- Barcode lookup uses the Open Food Facts product API.
-- OCR uses Paddle layout-parsing API payload parsing (`layoutParsingResults`, `ocrResults`, markdown cleanup).
-- LLM extraction uses strict JSON schema output with `main_ingredients` and `trace_ingredients`.
-- `OPENAI_API_KEY` is also accepted as a fallback if `LLM_API_KEY` is not provided.
-- If OCR text quality is poor, the app prompts the user to retake the photo or use manual ingredient entry.
+## Run on an iPhone with the backend on your Mac
+
+Use Python 3.12+, the Flutter SDK required by `pubspec.yaml`, Xcode, and CocoaPods (the cropper currently uses CocoaPods).
+
+Prepare the backend once:
+
+```bash
+cd /Users/victorklovak/StudioProjects/allergy_scanner/backend
+python3.12 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+```
+
+Stop any existing backend with Ctrl-C in its terminal, then run:
+
+```bash
+ENVIRONMENT=development \
+FIREBASE_PROJECT_ID= \
+TAXONOMY_BUCKET= \
+ALLOW_UNAUTHENTICATED=true \
+ENABLE_LLM_FALLBACK=false \
+.venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+These command-level settings override an existing `.env` without editing it. This local mode requires neither Firebase nor an OpenAI key. The backend uses temporary in-memory storage; the app stores its profile and scan history locally. Barcode lookup still requires internet access to Open Food Facts. Use unauthenticated mode only on your trusted development network.
+
+1. Connect the Mac and iPhone to the same Wi-Fi. Find the Mac's current address in **System Settings → Wi-Fi → Details → TCP/IP**. Do not use `127.0.0.1` or `0.0.0.0` as the iPhone's server address.
+2. On iPhone Safari, open `http://<MAC_WIFI_IP>:8000/health`. It should return `{"status":"ok","environment":"development"}`. Check this before starting a barcode scan.
+3. Connect and trust the iPhone in Xcode, enable **Settings → Privacy & Security → Developer Mode** on the phone, and select your development team under Runner's **Signing & Capabilities** in `ios/Runner.xcworkspace` if signing is not yet configured.
+4. Run the app from a second terminal, substituting the device ID and Mac address:
+
+```bash
+cd /Users/victorklovak/StudioProjects/allergy_scanner
+flutter pub get
+flutter devices
+flutter run -d <IPHONE_DEVICE_ID> \
+  --dart-define=APP_ENV=development \
+  --dart-define=API_BASE_URL=http://<MAC_WIFI_IP>:8000
+```
+
+Grant camera, photo, and local-network access when requested. Review denied permissions under the app's entry in iPhone Settings and **Privacy & Security → Local Network**.
+
+For a saved configuration, copy `config/local.example.json` to `config/local.json`, replace its API address with the Mac's Wi-Fi address, and use `flutter run -d <IPHONE_DEVICE_ID> --dart-define-from-file=config/local.json`. This example deliberately omits Firebase values. The example's `127.0.0.1` works for the iOS simulator on the Mac; Android emulators use `10.0.2.2`.
+
+### Connection troubleshooting
+
+- **Connection refused:** confirm the backend terminal is running and the command includes `--host 0.0.0.0 --port 8000`. The default Uvicorn localhost binding cannot accept iPhone connections.
+- **Health page never opens:** verify the current Mac IP, allow the Python backend through the Mac firewall, and check that guest Wi-Fi/client isolation or a VPN is not separating the devices.
+- **Wireless Flutter install/debug cannot attach:** allow Codex or your terminal under **macOS System Settings → Privacy & Security → Local Network**, then retry. A USB connection avoids wireless discovery.
+- **Health works but the app fails:** check app local-network permission and the `API_BASE_URL` passed to this build. Stop and rerun Flutter after changing defines; hot reload does not change them.
+- **Photo reading fails:** retry with a clear cropped ingredients section or enter the text manually. OCR runs on-device and does not need the backend. Debug logs show only stage names and elapsed time; no images or label contents are logged.
+
+## Run with Firebase and the API
+
+Copy `config/dev.example.json` (or staging/production), replace all public Firebase placeholders and the API base URL, and run:
+
+```bash
+flutter run --dart-define-from-file=config/dev.json
+```
+
+Use a configured authenticated backend with its Firebase project and server credentials. Do not reuse the unauthenticated local command for a hosted deployment. The mobile build accepts only public Firebase application configuration and the API base URL; OpenAI and OFF operational configuration remain on the server.
+
+## Scan recovery and navigation
+
+Photo selection and cropping remain user-controlled. Before presenting the cropper, an iOS readiness check waits up to 3 seconds for the picker dismissal to finish; a failed handoff returns a recoverable error. OCR has a 30-second deadline, scan analysis has a 20-second overall deadline (including authentication), and HTTP requests have a 15-second deadline. OCR cancellation and timeouts ignore late native responses. iOS decoding runs off the main thread and limits the oriented image to 2,560 pixels per dimension.
+
+Completed results appear immediately while history synchronizes separately with a 5-second deadline. A history warning offers retry without replacing the current result. Home, History, and Profile retain state and crossfade over 180 ms; accessibility navigation uses an 80 ms fade and disabled animations switch immediately.
+
+### Physical-device acceptance checks
+
+- Scan a barcode with the backend running, stop the backend and retry, then restart it and retry again. Expect a localized recoverable error while it is unavailable.
+- Use camera and gallery photos, including a large rotated photo. Confirm cropping closes and recognized text appears or a recoverable error appears within 30 seconds of OCR starting.
+- Cancel photo selection, cropping, and OCR; deny camera access; retry with a readable photo. Existing text must remain intact on failure.
+- Turn on airplane mode: OCR/manual entry still works in offline mode; remote analysis fails recoverably. Restore connectivity and retry.
+- Leave during OCR/analysis and switch tabs rapidly. No late navigation, overwritten text, stuck spinner, or lost tab scroll position should occur.
+
+## Verification
+
+```bash
+flutter analyze
+flutter test
+flutter test integration_test/app_test.dart
+# Physical iPhone (including wireless):
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/native_ocr_test.dart -d <IPHONE_DEVICE_ID> --publish-port
+
+backend/.venv/bin/ruff check backend
+backend/.venv/bin/mypy backend/app backend/scripts
+backend/.venv/bin/pytest backend/tests
+```
+
+Firebase rule tests run from `firebase-tests` with `npm test`.
+
+## Deployment boundary
+
+Code and deployable configuration are included, but real Firebase/GCP projects, Apple/Google identity credentials, Secret Manager values, App Check enforcement, store signing, physical-device OCR validation, and legal/medical review require the owner’s cloud accounts, certificates, hardware, and approvals. See [release checklist](docs/release-checklist.md).

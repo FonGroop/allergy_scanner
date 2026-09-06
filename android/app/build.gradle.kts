@@ -19,7 +19,7 @@ android {
         applicationId = "com.example.allergy_scanner"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -42,4 +42,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Bundled model: ingredient OCR remains available without a network download.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
