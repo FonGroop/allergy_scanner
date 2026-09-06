@@ -1,0 +1,140 @@
+import 'package:allergy_scanner/app/app_dependencies.dart';
+import 'package:allergy_scanner/data/repositories/scan_repositories.dart';
+import 'package:allergy_scanner/data/services/app_environment.dart';
+import 'package:allergy_scanner/domain/models/allergy_models.dart';
+import 'package:allergy_scanner/domain/repositories/repositories.dart';
+import 'package:allergy_scanner/ui/allergy_scanner_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('adult can create a profile and detect milk in a manual label', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final dependencies = AppDependencies(
+      environment: const AppEnvironment(
+        name: 'test',
+        apiBaseUrl: '',
+        firebaseEnabled: false,
+      ),
+      authRepository: _FakeAuthRepository(),
+      profileRepository: _MemoryProfileRepository(),
+      scanRepository: LocalScanRepository(),
+      ocrService: _FakeOcrService(),
+    );
+
+    await tester.pumpWidget(AllergyScannerApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('adult-consent')));
+    await tester.tap(find.byKey(const ValueKey('adult-consent')));
+    await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('health-data-consent')),
+    );
+    await tester.tap(find.byKey(const ValueKey('health-data-consent')));
+    await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('continue-onboarding')),
+    );
+    await tester.tap(find.byKey(const ValueKey('continue-onboarding')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('profile-alias')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('profile-alias')), 'Ja');
+    await tester.ensureVisible(find.byKey(const ValueKey('allergen-en:milk')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('allergen-en:milk')));
+    await tester.ensureVisible(find.byKey(const ValueKey('save-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-profile')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Skaner Alergenów · Ja'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('scan-label-action')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('ingredient-text')),
+      'Składniki: woda, kazeina, sól.',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('complete-label-confirmation')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('complete-label-confirmation')));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('analyze-ingredients')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('analyze-ingredients')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('result-danger')), findsOneWidget);
+    expect(find.text('Wykryto konflikt'), findsOneWidget);
+    expect(find.textContaining('kazeina'), findsOneWidget);
+  });
+}
+
+class _MemoryProfileRepository implements ProfileRepository {
+  SafetyProfile? profile;
+  ConsentRecord? consent;
+
+  @override
+  Future<void> deletePrimaryProfile() async => profile = null;
+
+  @override
+  Future<SafetyProfile?> loadPrimaryProfile() async => profile;
+
+  @override
+  Future<ConsentRecord?> loadConsent() async => consent;
+
+  @override
+  Future<void> saveConsent(ConsentRecord value) async => consent = value;
+
+  @override
+  Future<void> savePrimaryProfile(SafetyProfile value) async => profile = value;
+}
+
+class _FakeAuthRepository implements AuthRepository {
+  @override
+  String? get email => null;
+
+  @override
+  bool get isAnonymous => true;
+
+  @override
+  Future<String?> appCheckToken() async => null;
+
+  @override
+  Future<void> deleteAccount() async {}
+
+  @override
+  Future<String> ensureAnonymousSession() async => 'integration-user';
+
+  @override
+  Future<String?> idToken() async => null;
+
+  @override
+  Future<void> linkApple() async {}
+
+  @override
+  Future<void> linkEmailPassword(String email, String password) async {}
+
+  @override
+  Future<void> linkGoogle() async {}
+}
+
+class _FakeOcrService implements OcrService {
+  @override
+  Future<OcrDocument> recognize(String imagePath) async => const OcrDocument(
+    fullText: 'Ingredients: milk.',
+    lines: ['Ingredients: milk.'],
+    detectedLanguages: ['en'],
+    engine: 'Integration fixture',
+  );
+}

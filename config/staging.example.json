@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "staging",
+  "API_BASE_URL": "https://staging-api.example.com",
+  "FIREBASE_API_KEY": "replace-with-staging-web-api-key",
+  "FIREBASE_APP_ID": "replace-with-staging-app-id",
+  "FIREBASE_MESSAGING_SENDER_ID": "replace-with-staging-sender-id",
+  "FIREBASE_PROJECT_ID": "allergy-scanner-staging",
+  "FIREBASE_STORAGE_BUCKET": "allergy-scanner-staging.firebasestorage.app"
+}

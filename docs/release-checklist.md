@@ -1,0 +1,39 @@
+# Release checklist
+
+## Automated gate
+
+- [ ] `flutter analyze`, Flutter unit/widget tests, and the iOS integration flow pass.
+- [ ] Android debug/release and iOS no-codesign builds pass at API 26 / iOS 15 minimums.
+- [ ] Ruff, strict MyPy, Pytest, and Firestore emulator rule tests pass.
+- [ ] Fixture suite demonstrates zero green results for incomplete evidence and complete detection of approved EU-14 deterministic cases.
+- [ ] OpenAPI and OFF adapter contract fixtures are reviewed after dependency upgrades.
+
+## Cloud activation (owner credentials required)
+
+- [ ] Create separate dev, staging, and production Firebase/GCP projects.
+- [ ] Register iOS/Android applications and configure anonymous, email, Google, and Apple sign-in.
+- [ ] Deploy Firestore rules/indexes and verify TTL on collection group `scans.expiresAt`.
+- [ ] Create Artifact Registry, Cloud Run, Secret Manager, taxonomy bucket, daily Scheduler job, budgets, uptime checks, and alert policies.
+- [ ] Run App Check in monitoring mode, validate real devices, then enforce it in production.
+- [ ] Replace the placeholder OFF `User-Agent` support address and configure OpenAI only in Secret Manager.
+
+## Device and accessibility gate
+
+- [ ] Validate at least 30 representative Polish/English labels on physical iPhone and Android devices, including poor light, glare, rotated labels, trace statements, and long/nested ingredients.
+- [ ] Demonstrate offline OCR on small/current iPhones and Google/Samsung low-, mid-, and high-tier Android devices.
+- [ ] Verify camera/permission recovery, temporary-image deletion, torch, retake, crop completeness, network cancellation, and unknown-barcode fallback.
+- [ ] Verify VoiceOver, TalkBack, 200% text scaling, high contrast, minimum targets, and non-color status communication.
+
+## Legal, medical, and store gate
+
+- [ ] Approve GDPR/DPIA, explicit-consent, guardian/child data, export/deletion, privacy policy, and terms.
+- [ ] Obtain medical wording review for all four result states and disclaimer/recovery text.
+- [ ] Complete Open Food Facts attribution/license and product-image license review.
+- [ ] Complete App Store/Play data-safety forms, permission descriptions, support/deletion URLs, signing, screenshots, and accessibility evidence.
+
+## Rollout gate
+
+- [ ] Internal QA, TestFlight, and Play internal tracks pass.
+- [ ] Limited Polish beta reaches at least 99.5% crash-free sessions.
+- [ ] Cached barcode p95 is under 2.5 seconds; uncached/parser timings are measured and cancellable.
+- [ ] Stage production rollout with rollback-ready backend image, taxonomy pointer, rule version, and LLM feature flag.

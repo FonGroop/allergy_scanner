@@ -1,0 +1,39 @@
+[project]
+name = "allergy-scanner-api"
+version = "0.1.0"
+description = "Protected analysis API for the Allergy Scanner mobile application"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.116,<1",
+  "firebase-admin>=7,<8",
+  "google-cloud-firestore>=2.21,<3",
+  "google-cloud-storage>=3.3,<4",
+  "httpx>=0.28,<1",
+  "pydantic-settings>=2.10,<3",
+  "uvicorn[standard]>=0.35,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.18,<2",
+  "pytest>=8.4,<9",
+  "pytest-asyncio>=1.2,<2",
+  "ruff>=0.13,<1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
+ignore = ["B008", "S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]

@@ -1,0 +1,223 @@
+from typing import Any
+
+from fastapi.testclient import TestClient
+
+from app.auth import Principal, authenticated_principal
+from app.catalog import EU_ALLERGENS
+from app.main import create_app
+from app.models import ProfileSubjectType, SafetyProfile
+from app.settings import Settings
+from app.storage import InMemoryStorage
+
+
+class MissingProductClient:
+    async def lookup(self, barcode: str) -> None:
+        del barcode
+        return None
+
+
+def configured_client() -> tuple[TestClient, InMemoryStorage]:
+    storage = InMemoryStorage()
+    storage.profiles[("user-1", "primary")] = SafetyProfile(
+        subjectType=ProfileSubjectType.SELF,
+        alias="Me",
+        restrictions=[next(item for item in EU_ALLERGENS if item.id == "en:milk")],
+    )
+    app = create_app(
+        settings=Settings(
+            environment="test",
+            firebase_project_id="",
+            enforce_app_check=False,
+        ),
+        storage=storage,
+        off_client=MissingProductClient(),  # type: ignore[arg-type]
+    )
+
+    async def principal_override() -> Principal:
+        return Principal(uid="user-1")
+
+    app.dependency_overrides[authenticated_principal] = principal_override
+    return TestClient(app), storage
+
+
+def post_headers(key: str = "request-1") -> dict[str, str]:
+    return {
+        "Idempotency-Key": key,
+        "X-Client-Request-Id": "client-request-1",
+        "Accept-Language": "pl",
+    }
+
+
+def test_health_is_public() -> None:
+    client, _ = configured_client()
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "environment": "test"}
+
+
+def test_manual_scan_is_danger_and_is_idempotent() -> None:
+    client, storage = configured_client()
+    payload: dict[str, Any] = {
+        "text": "Składniki: woda, kazeina, sól.",
+        "source": "manual",
+        "profileId": "primary",
+        "userConfirmedCompleteLabel": True,
+    }
+
+    first = client.post("/v1/scans/ingredients", json=payload, headers=post_headers())
+    second = client.post("/v1/scans/ingredients", json=payload, headers=post_headers())
+
+    assert first.status_code == 200
+    assert first.json()["status"] == "danger"
+    assert first.json()["matches"][0]["evidence"]["text"] == "kazeina"
+    assert second.json()["id"] == first.json()["id"]
+    assert len(storage.scans) == 1
+
+
+def test_unconfirmed_negative_manual_scan_is_inconclusive() -> None:
+    client, _ = configured_client()
+    response = client.post(
+        "/v1/scans/ingredients",
+        json={
+            "text": "Składniki: woda, cukier.",
+            "source": "manual",
+            "profileId": "primary",
+            "userConfirmedCompleteLabel": False,
+        },
+        headers=post_headers("request-2"),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "inconclusive"
+    assert "userDidNotConfirmCompleteness" in response.json()["quality"]["reasons"]
+
+
+def test_unknown_barcode_is_inconclusive() -> None:
+    client, _ = configured_client()
+    response = client.post(
+        "/v1/scans/barcode",
+        json={"barcode": "5901234123457", "profileId": "primary"},
+        headers=post_headers("request-3"),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "inconclusive"
+    assert response.json()["quality"]["reasons"] == ["missingProductData"]
+
+
+def test_missing_profile_is_not_leaked_as_another_users_profile() -> None:
+    client, _ = configured_client()
+    response = client.post(
+        "/v1/scans/ingredients",
+        json={
+            "text": "Składniki: mleko.",
+            "source": "manual",
+            "profileId": "another-profile",
+            "userConfirmedCompleteLabel": True,
+        },
+        headers=post_headers("request-4"),
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Profile not found."
+
+
+def test_restriction_resolution_returns_exact_custom_fallback() -> None:
+    client, _ = configured_client()
+    response = client.post(
+        "/v1/restrictions/resolve",
+        json={"query": "cukier kokosowy", "locale": "pl"},
+        headers=post_headers("request-5"),
+    )
+
+    assert response.status_code == 200
+    candidate = response.json()[0]
+    assert candidate["canonical"] is False
+    assert candidate["restriction"]["kind"] == "customAvoid"
+    assert candidate["restriction"]["exactMatchOnly"] is True
+
+
+def test_local_development_accepts_inline_profile_without_firestore() -> None:
+    storage = InMemoryStorage()
+    app = create_app(
+        settings=Settings(
+            environment="development",
+            firebase_project_id="",
+            allow_unauthenticated=True,
+            enforce_app_check=False,
+        ),
+        storage=storage,
+        off_client=MissingProductClient(),  # type: ignore[arg-type]
+    )
+
+    async def local_principal() -> Principal:
+        return Principal(uid="local-development")
+
+    app.dependency_overrides[authenticated_principal] = local_principal
+    client = TestClient(app)
+    response = client.post(
+        "/v1/scans/ingredients",
+        json={
+            "text": "Składniki: woda, kazeina, sól.",
+            "source": "labelOcr",
+            "profileId": "primary",
+            "profile": {
+                "id": "primary",
+                "subjectType": "self",
+                "alias": "Me",
+                "restrictions": [
+                    next(item for item in EU_ALLERGENS if item.id == "en:milk").model_dump(
+                        by_alias=True,
+                        mode="json",
+                    )
+                ],
+                "version": 1,
+            },
+            "userConfirmedCompleteLabel": True,
+        },
+        headers=post_headers("local-inline-profile"),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "danger"
+    assert len(storage.scans) == 1
+
+
+def test_inline_profile_is_rejected_outside_local_development() -> None:
+    storage = InMemoryStorage()
+    app = create_app(
+        settings=Settings(
+            environment="production",
+            firebase_project_id="",
+            allow_unauthenticated=False,
+            enforce_app_check=False,
+        ),
+        storage=storage,
+        off_client=MissingProductClient(),  # type: ignore[arg-type]
+    )
+
+    async def production_principal() -> Principal:
+        return Principal(uid="user-1")
+
+    app.dependency_overrides[authenticated_principal] = production_principal
+    client = TestClient(app)
+    response = client.post(
+        "/v1/scans/ingredients",
+        json={
+            "text": "Ingredients: milk.",
+            "source": "manual",
+            "profileId": "primary",
+            "profile": {
+                "id": "primary",
+                "subjectType": "self",
+                "alias": "Me",
+                "restrictions": [],
+                "version": 1,
+            },
+            "userConfirmedCompleteLabel": True,
+        },
+        headers=post_headers("production-inline-profile"),
+    )
+
+    assert response.status_code == 404

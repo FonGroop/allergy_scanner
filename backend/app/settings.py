@@ -1,0 +1,28 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    environment: str = "development"
+    firebase_project_id: str = ""
+    allow_unauthenticated: bool = False
+    enforce_app_check: bool = True
+    openai_api_key: str = ""
+    openai_model: str = "gpt-4.1-2025-04-14"
+    enable_llm_fallback: bool = False
+    open_food_facts_base_url: str = "https://world.openfoodfacts.org"
+    open_food_facts_user_agent: str = "AllergyScanner/0.1 (support@example.invalid)"
+    product_cache_seconds: int = 86_400
+    maximum_request_bytes: int = 64_000
+    requests_per_minute: int = 60
+    idempotency_ttl_seconds: int = 900
+    taxonomy_bucket: str = ""
+    taxonomy_object: str = "taxonomies/ingredients-current.json"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

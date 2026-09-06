@@ -1,0 +1,12 @@
+steps:
+  - name: python:3.12-slim
+    dir: backend
+    entrypoint: sh
+    args:
+      - -c
+      - pip install '.[dev]' && ruff format --check . && ruff check . && mypy app scripts && pytest -q
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -t, '${_IMAGE}', backend]
+images: ['${_IMAGE}']
+substitutions:
+  _IMAGE: europe-central2-docker.pkg.dev/$PROJECT_ID/allergy-scanner/api:$COMMIT_SHA
