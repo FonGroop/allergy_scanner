@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../domain/models/allergy_models.dart';
 import '../../app_view_model.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/widgets/history_sync_warning.dart';
 import '../../core/widgets/status_badge.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -23,7 +24,7 @@ class HomeScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: app.refreshHistory,
+          onRefresh: app.refreshOnline,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 112),
             children: [
@@ -51,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         profile.restrictions
-                            .map((item) => item.displayName)
+                            .map(l10n.restrictionName)
                             .join(' · '),
                         style: const TextStyle(
                           color: Color(0xFFE7FFF7),
@@ -168,7 +169,9 @@ class _ScanTile extends StatelessWidget {
             : Icons.receipt_long_outlined,
       ),
       title: Text(
-        scan.product.name ?? scan.product.barcode ?? scan.source.name,
+        scan.product.name ??
+            scan.product.barcode ??
+            context.l10n.scanSource(scan.source),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -194,13 +197,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
   ResultStatus? _status;
   ScanSource? _source;
   bool _lastThirtyDays = false;
+  bool _showDevice = true;
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppViewModel>();
     final l10n = context.l10n;
     final now = DateTime.now();
-    final filtered = app.history
+    final showDevice = app.hasDeviceHistory && _showDevice;
+    final scans = showDevice ? app.deviceHistory : app.onlineHistory;
+    final filtered = scans
         .where((scan) {
           final query = _query.trim().toLowerCase();
           final searchable = [
@@ -208,6 +214,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
             scan.product.brand,
             scan.product.barcode,
             ...scan.matches.map((match) => match.evidence.text),
+            ...scan.matches.map(
+              (match) => l10n.restrictionName(match.restriction),
+            ),
           ].whereType<String>().join(' ').toLowerCase();
           return (query.isEmpty || searchable.contains(query)) &&
               (_status == null || scan.status == _status) &&
@@ -230,16 +239,44 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ?.copyWith(fontWeight: FontWeight.w900),
                     ),
                   ),
-                  if (app.history.isNotEmpty)
+                  if (scans.isNotEmpty ||
+                      (showDevice && app.deviceHistoryWarning))
                     TextButton(
-                      onPressed: () async {
-                        await app.deleteAllScans();
-                      },
+                      onPressed: () => _delete(
+                        showDevice ? app.deleteDeviceScans : app.deleteAllScans,
+                      ),
                       child: Text(l10n.text('deleteAll')),
                     ),
                 ],
               ),
             ),
+            if (app.hasDeviceHistory)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(
+                      value: true,
+                      label: Text(l10n.text('onThisDevice')),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      label: Text(l10n.text('onlineHistory')),
+                    ),
+                  ],
+                  selected: {_showDevice},
+                  onSelectionChanged: (value) {
+                    setState(() => _showDevice = value.single);
+                    if (!_showDevice) app.refreshOnline();
+                  },
+                ),
+              ),
+            if (showDevice && app.deviceHistoryWarning)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(l10n.text('deviceHistoryError')),
+              ),
+            if (!showDevice && app.hasDeviceHistory) const HistorySyncWarning(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
@@ -270,7 +307,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 7),
                       child: FilterChip(
-                        label: Text(_sourceLabel(source)),
+                        label: Text(l10n.scanSource(source)),
                         selected: _source == source,
                         onSelected: (selected) =>
                             setState(() => _source = selected ? source : null),
@@ -286,12 +323,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
             ),
             Expanded(
-              child: app.history.isEmpty
+              child: scans.isEmpty
                   ? Center(child: Text(l10n.text('noScans')))
                   : filtered.isEmpty
                   ? Center(child: Text(l10n.text('noMatchingScans')))
                   : RefreshIndicator(
-                      onRefresh: app.refreshHistory,
+                      onRefresh: app.refreshOnline,
                       child: ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                         itemCount: filtered.length,
@@ -308,7 +345,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               ).colorScheme.errorContainer,
                               child: const Icon(Icons.delete_outline),
                             ),
-                            onDismissed: (_) => app.deleteScan(scan.id),
+                            confirmDismiss: (_) async {
+                              await _delete(() => app.deleteScan(scan.id));
+                              return false;
+                            },
                             child: _ScanTile(
                               scan: scan,
                               onTap: () => context.push('/result', extra: scan),
@@ -324,6 +364,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+  Future<void> _delete(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.text('deleteFailed'))),
+      );
+    }
+  }
+
   String _statusLabel(ResultStatus status, AppLocalizations l10n) =>
       switch (status) {
         ResultStatus.danger => l10n.text('danger'),
@@ -331,10 +382,4 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ResultStatus.noConflictDetected => l10n.text('noConflict'),
         ResultStatus.inconclusive => l10n.text('inconclusive'),
       };
-
-  String _sourceLabel(ScanSource source) => switch (source) {
-    ScanSource.barcode => 'Barcode',
-    ScanSource.labelOcr => 'OCR',
-    ScanSource.manual => 'Manual',
-  };
 }

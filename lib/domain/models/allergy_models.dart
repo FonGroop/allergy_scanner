@@ -81,6 +81,23 @@ abstract class IngredientEvidence with _$IngredientEvidence {
       _$IngredientEvidenceFromJson(json);
 }
 
+class IngredientCorrection {
+  const IngredientCorrection({required this.original, required this.suggested});
+
+  final IngredientEvidence original;
+  final IngredientEvidence suggested;
+
+  factory IngredientCorrection.fromJson(Map<String, Object?> json) =>
+      IngredientCorrection(
+        original: IngredientEvidence.fromJson(
+          json['original'] as Map<String, Object?>,
+        ),
+        suggested: IngredientEvidence.fromJson(
+          json['suggested'] as Map<String, Object?>,
+        ),
+      );
+}
+
 @freezed
 abstract class RestrictionMatch with _$RestrictionMatch {
   const factory RestrictionMatch({

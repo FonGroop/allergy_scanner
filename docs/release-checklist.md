@@ -15,7 +15,8 @@
 - [ ] Deploy PostgreSQL migrations; verify UID isolation, persistence, expiry cleanup, backups, and a restore drill.
 - [ ] Provision the VPS Docker stack, protected credentials, TLS/DNS, off-server backups, uptime checks, and alerts.
 - [ ] Run App Check in monitoring mode, validate real devices, then enforce it in production.
-- [ ] Replace the placeholder OFF `User-Agent` support address and configure OpenAI only in protected server settings.
+- [ ] Register the actual Android APK/Play app signing SHA-256, select the App Check policy for its distribution channel, pass `android_play_integrity_test.dart` in profile mode on a physical device, and verify normal release startup (see deployment guide).
+- [ ] Replace the placeholder OFF `User-Agent` support address. If using Cloudflare OCR correction, qualify the model on held-out labels and configure its token in protected server settings.
 
 ## Device and accessibility gate
 

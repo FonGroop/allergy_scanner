@@ -1,4 +1,7 @@
+from asyncio import Lock
 from collections import defaultdict, deque
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from time import monotonic
 
@@ -45,6 +48,22 @@ class IdempotencyCache:
         self._ttl_seconds = ttl_seconds
         self._maximum_entries = maximum_entries
         self._entries: dict[tuple[str, str], tuple[float, ScanResult]] = {}
+        self._pending: dict[tuple[str, str], tuple[Lock, int]] = {}
+
+    @asynccontextmanager
+    async def serialize(self, uid: str, key: str) -> AsyncIterator[None]:
+        cache_key = (uid, key)
+        lock, users = self._pending.get(cache_key) or (Lock(), 0)
+        self._pending[cache_key] = (lock, users + 1)
+        try:
+            async with lock:
+                yield
+        finally:
+            _, users = self._pending[cache_key]
+            if users == 1:
+                del self._pending[cache_key]
+            else:
+                self._pending[cache_key] = (lock, users - 1)
 
     def delete_user(self, uid: str) -> None:
         self._entries = {key: value for key, value in self._entries.items() if key[0] != uid}

@@ -74,11 +74,12 @@ class ScanViewModel extends ChangeNotifier {
     required ScanSource source,
     required bool confirmedComplete,
     required String locale,
+    SafetyProfile? profile,
   }) => _run(
     () => _repository.analyzeIngredients(
       text: text,
       source: source,
-      profile: _profile,
+      profile: profile ?? _profile,
       userConfirmedCompleteLabel: confirmedComplete,
       locale: locale,
     ),

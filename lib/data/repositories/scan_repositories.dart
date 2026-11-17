@@ -15,13 +15,18 @@ import '../../domain/use_cases/parse_ingredient_text.dart';
 import '../services/backend_client.dart';
 
 class LocalScanRepository implements ScanRepository, ScanResultStore {
-  LocalScanRepository({EvaluateScan? evaluator, ParseIngredientText? parser})
-    : _evaluator = evaluator ?? EvaluateScan(),
-      _parser = parser ?? ParseIngredientText();
+  LocalScanRepository({
+    EvaluateScan? evaluator,
+    ParseIngredientText? parser,
+    ScanResultStore? historyStore,
+  }) : _evaluator = evaluator ?? EvaluateScan(),
+       _parser = parser ?? ParseIngredientText(),
+       _historyStore = historyStore;
 
   static const _historyKey = 'scan_history_v1';
   final EvaluateScan _evaluator;
   final ParseIngredientText _parser;
+  final ScanResultStore? _historyStore;
 
   @override
   Future<ScanResult> analyzeBarcode({
@@ -29,6 +34,9 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
     required SafetyProfile profile,
     required String locale,
   }) async {
+    if (_historyStore != null) {
+      throw const ScanFailure(ScanFailureKind.networkUnavailable);
+    }
     final now = DateTime.now().toUtc();
     final result = ScanResult(
       id: const Uuid().v4(),
@@ -56,12 +64,12 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
     required bool userConfirmedCompleteLabel,
     required String locale,
   }) async {
-    final evidence = _parser(text);
+    final label = _parser.parse(text);
     final quality = DataQuality(
-      isComplete: evidence.isNotEmpty && userConfirmedCompleteLabel,
+      isComplete: label.isReadable && userConfirmedCompleteLabel,
       userConfirmedCompleteLabel: userConfirmedCompleteLabel,
       reasons: [
-        if (evidence.isEmpty) DataQualityReason.lowOcrQuality,
+        if (!label.isReadable) DataQualityReason.lowOcrQuality,
         if (!userConfirmedCompleteLabel)
           DataQualityReason.userDidNotConfirmCompleteness,
       ],
@@ -69,7 +77,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
     final result = _evaluator(
       profile: profile,
       source: source,
-      evidence: evidence,
+      evidence: label.evidence,
       quality: quality,
     );
     await saveResult(result);
@@ -78,6 +86,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<List<ScanResult>> loadHistory() async {
+    if (_historyStore case final store?) return store.loadHistory();
     final raw = (await SharedPreferences.getInstance()).getString(_historyKey);
     if (raw == null) return const [];
     final now = DateTime.now().toUtc();
@@ -92,6 +101,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<void> saveResult(ScanResult result) async {
+    if (_historyStore case final store?) return store.saveResult(result);
     final history = await loadHistory();
     await (await SharedPreferences.getInstance()).setString(
       _historyKey,
@@ -106,6 +116,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<void> deleteScan(String scanId) async {
+    if (_historyStore case final store?) return store.deleteScan(scanId);
     final history = await loadHistory();
     await (await SharedPreferences.getInstance()).setString(
       _historyKey,
@@ -120,6 +131,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<void> deleteAllScans() async {
+    if (_historyStore case final store?) return store.deleteAllScans();
     await (await SharedPreferences.getInstance()).remove(_historyKey);
   }
 }

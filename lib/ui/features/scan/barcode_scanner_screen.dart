@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/models/scan_failure.dart';
 import '../../app_view_model.dart';
 import '../../core/localization/app_localizations.dart';
 import 'scan_view_model.dart';
@@ -49,6 +50,10 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final viewModel = context.watch<ScanViewModel>();
+    final lookupUnavailable =
+        context.watch<AppViewModel>().hasDeviceHistory &&
+        (viewModel.error == ScanFailureKind.networkUnavailable ||
+            viewModel.error == ScanFailureKind.scanTimeout);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.text('barcodeTitle')),
@@ -56,7 +61,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           if (widget.enableLiveScanner)
             IconButton(
               onPressed: _scannerController.toggleTorch,
-              tooltip: 'Torch',
+              tooltip: l10n.text('torch'),
               icon: const Icon(Icons.flashlight_on_outlined),
             ),
         ],
@@ -126,7 +131,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                l10n.text(viewModel.error!.name),
+                l10n.text(
+                  lookupUnavailable
+                      ? 'barcodeNeedsInternet'
+                      : viewModel.error!.name,
+                ),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
@@ -139,7 +148,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
             child: Text(
               viewModel.state == ScanLoadState.processing
                   ? l10n.text('processing')
-                  : l10n.text('useCode'),
+                  : l10n.text(lookupUnavailable ? 'retry' : 'useCode'),
             ),
           ),
           if (_scannerPausedAfterDetection &&
@@ -168,6 +177,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     _scanLocked = true;
     _controller.text = code;
     final app = context.read<AppViewModel>();
+    final owner = app.deviceOwner;
     final scan = context.read<ScanViewModel>();
     if (fromCamera && widget.enableLiveScanner) {
       try {
@@ -185,7 +195,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     }
     final result = await scan.analyzeBarcode(code, app.locale.languageCode);
     _scanLocked = false;
-    if (!mounted || result == null) return;
+    if (!mounted || result == null || !app.isCurrentDeviceOwner(owner)) return;
     app.acceptScanResult(result);
     if (mounted) context.pushReplacement('/result', extra: result);
   }

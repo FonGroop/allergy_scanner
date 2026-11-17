@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../domain/catalog/eu_allergen_catalog.dart';
+import '../../../domain/catalog/ingredient_vocabulary.dart';
 import '../../../domain/models/allergy_models.dart';
 import '../../app_view_model.dart';
+import 'account_upgrade_card.dart';
 import '../../core/localization/app_localizations.dart';
 
 class ProfileEditorScreen extends StatefulWidget {
@@ -21,7 +23,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   late final TextEditingController _aliasController;
   final TextEditingController _customController = TextEditingController();
   final Set<String> _selectedIds = {};
-  final List<String> _customAvoids = [];
+  final List<Restriction> _customAvoids = [];
   ProfileSubjectType _subjectType = ProfileSubjectType.self;
   bool _saving = false;
 
@@ -35,7 +37,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
       if (restriction.kind == RestrictionKind.euAllergen) {
         _selectedIds.add(restriction.id);
       } else {
-        _customAvoids.add(restriction.displayName);
+        _customAvoids.add(restriction);
       }
     }
   }
@@ -75,6 +77,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
           const SizedBox(height: 20),
           TextField(
             key: const ValueKey('profile-alias'),
+            onChanged: (_) => setState(() {}),
             controller: _aliasController,
             maxLength: 32,
             decoration: InputDecoration(
@@ -97,7 +100,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               for (final allergen in EuAllergenCatalog.all)
                 FilterChip(
                   key: ValueKey('allergen-${allergen.id}'),
-                  label: Text(allergen.displayName),
+                  label: Text(l10n.restrictionName(allergen)),
                   selected: _selectedIds.contains(allergen.id),
                   onSelected: (selected) => setState(
                     () => selected
@@ -113,6 +116,11 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
             style: Theme.of(
               context,
             ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.text('customAvoidHelp'),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 10),
           Row(
@@ -140,7 +148,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               children: [
                 for (final item in _customAvoids)
                   InputChip(
-                    label: Text(item),
+                    label: Text(l10n.restrictionName(item)),
                     onDeleted: () => setState(() => _customAvoids.remove(item)),
                   ),
               ],
@@ -168,8 +176,24 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
     final value = _customController.text.trim();
     if (value.isEmpty ||
         _customAvoids.any(
-          (item) => item.toLowerCase() == value.toLowerCase(),
+          (item) =>
+              normalizeIngredient(item.displayName) ==
+              normalizeIngredient(value),
         )) {
+      return;
+    }
+    final known = IngredientVocabulary.byText(value);
+    if (known != null) {
+      setState(() {
+        if (known.kind == RestrictionKind.euAllergen) {
+          _selectedIds.add(known.id);
+        } else if (!_customAvoids.any(
+          (item) => IngredientVocabulary.forRestriction(item)?.id == known.id,
+        )) {
+          _customAvoids.add(known.restriction);
+        }
+        _customController.clear();
+      });
       return;
     }
     final resolver = context
@@ -188,13 +212,15 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
             : await showDialog(
                 context: context,
                 builder: (dialogContext) => SimpleDialog(
-                  title: const Text('Confirm the matching restriction'),
+                  title: Text(context.l10n.text('confirmRestriction')),
                   children: [
                     for (final candidate in candidates)
                       SimpleDialogOption(
                         onPressed: () =>
                             Navigator.pop(dialogContext, candidate),
-                        child: Text(candidate.restriction.displayName),
+                        child: Text(
+                          context.l10n.restrictionName(candidate.restriction),
+                        ),
                       ),
                   ],
                 ),
@@ -205,22 +231,36 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               selected.restriction.kind == RestrictionKind.euAllergen) {
             _selectedIds.add(selected.restriction.id);
           } else {
-            _customAvoids.add(selected.restriction.displayName);
+            if (!_customAvoids.any(
+              (item) => item.id == selected.restriction.id,
+            )) {
+              _customAvoids.add(selected.restriction);
+            }
           }
           _customController.clear();
         });
         return;
       } catch (error) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(error.toString())));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.text('restrictionResolveFailed')),
+            ),
+          );
         }
         return;
       }
     }
     setState(() {
-      _customAvoids.add(value);
+      _customAvoids.add(
+        Restriction(
+          id: 'custom:${_normalize(value)}',
+          displayName: value,
+          kind: RestrictionKind.customAvoid,
+          aliases: [value],
+          exactMatchOnly: true,
+        ),
+      );
       _customController.clear();
     });
   }
@@ -229,24 +269,25 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
     setState(() => _saving = true);
     final restrictions = [
       ..._selectedIds.map(EuAllergenCatalog.byId).whereType<Restriction>(),
-      ..._customAvoids.map(
-        (value) => Restriction(
-          id: 'custom:${_normalize(value)}',
-          displayName: value,
-          kind: RestrictionKind.customAvoid,
-          aliases: [value],
-          exactMatchOnly: true,
-        ),
-      ),
+      ..._customAvoids,
     ];
-    await context.read<AppViewModel>().saveProfile(
-      SafetyProfile(
-        subjectType: _subjectType,
-        alias: _aliasController.text.trim(),
-        restrictions: restrictions,
-      ),
-    );
-    if (mounted) context.go('/home');
+    try {
+      await context.read<AppViewModel>().saveProfile(
+        SafetyProfile(
+          subjectType: _subjectType,
+          alias: _aliasController.text.trim(),
+          restrictions: restrictions,
+        ),
+      );
+      if (mounted) context.go('/home');
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.text('onlineChangeFailed'))),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   String _normalize(String value) =>
@@ -291,13 +332,19 @@ class ProfileScreen extends StatelessWidget {
                           ? l10n.text('child')
                           : l10n.text('self'),
                     ),
+                    if (viewModel.profileSavedAt case final savedAt?)
+                      Text(
+                        '${l10n.text('savedProfile')} · '
+                        '${MaterialLocalizations.of(context).formatShortDate(savedAt.toLocal())}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     const SizedBox(height: 14),
                     Wrap(
                       spacing: 7,
                       runSpacing: 7,
                       children: [
                         for (final item in profile.restrictions)
-                          Chip(label: Text(item.displayName)),
+                          Chip(label: Text(l10n.restrictionName(item))),
                       ],
                     ),
                   ],
@@ -329,7 +376,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             if (viewModel.dependencies.authRepository.isAnonymous)
-              _AccountUpgradeCard(viewModel: viewModel),
+              AccountUpgradeCard(viewModel: viewModel),
             const SizedBox(height: 16),
             Text(
               l10n.text('privacy'),
@@ -338,36 +385,21 @@ class ProfileScreen extends StatelessWidget {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             OutlinedButton.icon(
-              onPressed: () async {
-                final export = await viewModel.exportData();
-                if (!context.mounted) return;
-                await showDialog<void>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text(l10n.text('exportData')),
-                    content: SizedBox(
-                      width: 560,
-                      child: SingleChildScrollView(
-                        child: SelectableText(export),
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: export));
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext);
-                          }
-                        },
-                        child: Text(l10n.text('copyExport')),
-                      ),
-                    ],
-                  ),
-                );
-              },
+              onPressed: () =>
+                  _export(context, 'exportData', viewModel.exportData),
               icon: const Icon(Icons.download_outlined),
               label: Text(l10n.text('exportData')),
             ),
+            if (viewModel.hasDeviceHistory)
+              OutlinedButton.icon(
+                onPressed: () => _export(
+                  context,
+                  'exportDeviceData',
+                  viewModel.exportDeviceData,
+                ),
+                icon: const Icon(Icons.download_outlined),
+                label: Text(l10n.text('exportDeviceData')),
+              ),
             TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error,
@@ -380,7 +412,7 @@ class ProfileScreen extends StatelessWidget {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const Text('Cancel'),
+                        child: Text(context.l10n.text('cancel')),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(dialogContext, true),
@@ -390,8 +422,15 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 );
                 if (confirmed != true || !context.mounted) return;
-                await viewModel.deleteAllData();
-                if (context.mounted) context.go('/profile-setup');
+                try {
+                  await viewModel.deleteAllData();
+                  if (context.mounted) context.go('/profile-setup');
+                } catch (_) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.text('deleteFailed'))),
+                  );
+                }
               },
               icon: const Icon(Icons.delete_outline),
               label: Text(l10n.text('deleteData')),
@@ -401,117 +440,46 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class _AccountUpgradeCard extends StatelessWidget {
-  const _AccountUpgradeCard({required this.viewModel});
-
-  final AppViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Keep this profile across devices',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Link the anonymous account. Existing profile and history stay attached.',
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () =>
-                _run(context, viewModel.dependencies.authRepository.linkGoogle),
-            icon: const Icon(Icons.g_mobiledata),
-            label: const Text('Continue with Google'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () =>
-                _run(context, viewModel.dependencies.authRepository.linkApple),
-            icon: const Icon(Icons.apple),
-            label: const Text('Continue with Apple'),
-          ),
-          TextButton(
-            onPressed: () => _emailDialog(context),
-            child: const Text('Use email and password'),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Future<void> _run(
+  Future<void> _export(
     BuildContext context,
-    Future<void> Function() action,
+    String title,
+    Future<String> Function() load,
   ) async {
+    final l10n = context.l10n;
+    final app = context.read<AppViewModel>();
+    final owner = app.deviceOwner;
+    final String export;
     try {
-      await action();
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Account linked.')));
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
-      }
+      export = await load();
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.text('exportFailed'))));
+      return;
     }
-  }
-
-  Future<void> _emailDialog(BuildContext context) async {
-    final email = TextEditingController();
-    final password = TextEditingController();
-    final accepted = await showDialog<bool>(
+    if (!context.mounted || !app.isCurrentDeviceOwner(owner)) return;
+    await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Link email account'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: password,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
-          ],
+        title: Text(l10n.text(title)),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(child: SelectableText(export)),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Link'),
+            onPressed: () async {
+              if (app.isCurrentDeviceOwner(owner)) {
+                await Clipboard.setData(ClipboardData(text: export));
+              }
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: Text(l10n.text('copyExport')),
           ),
         ],
       ),
     );
-    if (accepted == true && context.mounted) {
-      await _run(
-        context,
-        () => viewModel.dependencies.authRepository.linkEmailPassword(
-          email.text.trim(),
-          password.text,
-        ),
-      );
-    }
-    email.dispose();
-    password.dispose();
   }
 }

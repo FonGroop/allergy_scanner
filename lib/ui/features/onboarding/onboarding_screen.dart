@@ -73,10 +73,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ? null
                   : () async {
                       setState(() => _saving = true);
-                      await context.read<AppViewModel>().acceptConsent(
-                        guardianConfirmed: _guardian,
-                      );
-                      if (context.mounted) context.go('/profile-setup');
+                      try {
+                        await context.read<AppViewModel>().acceptConsent(
+                          guardianConfirmed: _guardian,
+                        );
+                        if (context.mounted) context.go('/profile-setup');
+                      } catch (_) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.text('onlineChangeFailed')),
+                          ),
+                        );
+                      } finally {
+                        if (mounted) setState(() => _saving = false);
+                      }
                     },
               child: Text(
                 _saving ? l10n.text('processing') : l10n.text('continue'),

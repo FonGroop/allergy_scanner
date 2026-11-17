@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,9 +13,13 @@ class Settings(BaseSettings):
     firebase_project_id: str = ""
     allow_unauthenticated: bool = False
     enforce_app_check: bool = True
-    openai_api_key: str = ""
+    # Accept legacy dotenv entries during migration. The label service uses Cloudflare.
+    openai_api_key: SecretStr = SecretStr("")
     openai_model: str = "gpt-4.1-2025-04-14"
     enable_llm_fallback: bool = False
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: SecretStr = SecretStr("")
+    cloudflare_model: str = "@cf/openai/gpt-oss-20b"
     open_food_facts_base_url: str = "https://world.openfoodfacts.org"
     open_food_facts_user_agent: str = "AllergyScanner/0.1 (support@example.invalid)"
     product_cache_seconds: int = 86_400

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/catalog/ingredient_vocabulary.dart';
 import '../../../domain/models/allergy_models.dart';
 import '../../app_view_model.dart';
 import '../../core/localization/app_localizations.dart';
@@ -19,6 +20,8 @@ class ResultScreen extends StatefulWidget {
 }
 
 class _ResultScreenState extends State<ResultScreen> {
+  bool _checkingAi = false;
+
   @override
   void initState() {
     super.initState();
@@ -29,7 +32,9 @@ class _ResultScreenState extends State<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final result = widget.result;
+    final app = context.watch<AppViewModel>();
+    final isDevice = app.isDeviceResult(widget.result.id);
+    final result = app.deviceResult(widget.result.id) ?? widget.result;
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.text('resultTitle'))),
@@ -37,7 +42,7 @@ class _ResultScreenState extends State<ResultScreen> {
         key: ValueKey('result-${result.status.name}'),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          const HistorySyncWarning(),
+          if (!isDevice) const HistorySyncWarning(),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -45,6 +50,10 @@ class _ResultScreenState extends State<ResultScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   StatusBadge(status: result.status, large: true),
+                  if (isDevice) ...[
+                    const SizedBox(height: 8),
+                    Text(l10n.text('onThisDevice')),
+                  ],
                   if (result.product.name != null ||
                       result.product.barcode != null) ...[
                     const SizedBox(height: 16),
@@ -61,7 +70,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   if (result.product.source != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      '${result.product.source}${result.product.sourceUpdatedAt == null ? '' : ' · ${MaterialLocalizations.of(context).formatShortDate(result.product.sourceUpdatedAt!.toLocal())}'}',
+                      '${l10n.productSource(result.product.source!)}${result.product.sourceUpdatedAt == null ? '' : ' · ${MaterialLocalizations.of(context).formatShortDate(result.product.sourceUpdatedAt!.toLocal())}'}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -71,25 +80,8 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           if (result.matches.isNotEmpty) ...[
             const SizedBox(height: 14),
-            for (final match in result.matches)
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    match.evidence.location == EvidenceLocation.mainIngredient
-                        ? Icons.cancel_outlined
-                        : Icons.warning_amber_rounded,
-                  ),
-                  title: Text(
-                    '${match.restriction.displayName} → ${match.evidence.text}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    match.evidence.location == EvidenceLocation.mainIngredient
-                        ? l10n.text('mainIngredient')
-                        : l10n.text('traceStatement'),
-                  ),
-                ),
-              ),
+            for (final matches in _groupMatches(result.matches))
+              _MatchCard(matches: matches),
           ],
           if (!result.quality.isComplete) ...[
             const SizedBox(height: 14),
@@ -138,14 +130,23 @@ class _ResultScreenState extends State<ResultScreen> {
             label: Text(l10n.text('repeatScan')),
           ),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed:
-                context.read<AppViewModel>().dependencies.accountService == null
-                ? null
-                : () => _report(context, result),
-            icon: const Icon(Icons.flag_outlined),
-            label: Text(l10n.text('reportResult')),
-          ),
+          if (app.canCheckLabel(result.id) || _checkingAi)
+            OutlinedButton.icon(
+              key: const ValueKey('check-label-with-ai'),
+              onPressed: _checkingAi ? null : () => _checkLabel(app, result.id),
+              icon: const Icon(Icons.auto_awesome_outlined),
+              label: Text(
+                l10n.text(_checkingAi ? 'processing' : 'checkWithAi'),
+              ),
+            ),
+          if (!isDevice)
+            OutlinedButton.icon(
+              onPressed: app.dependencies.accountService == null
+                  ? null
+                  : () => _report(context, result),
+              icon: const Icon(Icons.flag_outlined),
+              label: Text(l10n.text('reportResult')),
+            ),
           TextButton(
             onPressed: () => context.go('/home'),
             child: Text(l10n.text('home')),
@@ -153,6 +154,42 @@ class _ResultScreenState extends State<ResultScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _checkLabel(AppViewModel app, String id) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.text('checkWithAi')),
+        content: Text(l10n.text('checkWithAiDisclosure')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.text('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.text('checkWithAi')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || _checkingAi) return;
+    setState(() => _checkingAi = true);
+    String message;
+    try {
+      message = await app.checkLabel(id)
+          ? 'aiCheckAddedMatch'
+          : 'aiCheckNoMatch';
+    } catch (_) {
+      message = 'aiCheckFailed';
+    }
+    if (!mounted) return;
+    setState(() => _checkingAi = false);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.text(message))));
   }
 
   Future<void> _report(BuildContext context, ScanResult result) async {
@@ -173,7 +210,7 @@ class _ResultScreenState extends State<ResultScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.text('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -204,15 +241,109 @@ class _ResultScreenState extends State<ResultScreen> {
         DataQualityReason.userDidNotConfirmCompleteness => l10n.text(
           'completeConfirm',
         ),
-        DataQualityReason.lowOcrQuality =>
-          'The recognized text quality was too low.',
-        DataQualityReason.incompleteLabel =>
-          'The full ingredients area was not available.',
-        DataQualityReason.missingProductData =>
-          'The product database does not contain complete ingredient data.',
-        DataQualityReason.serviceUnavailable =>
-          'The analysis service is temporarily unavailable.',
-        DataQualityReason.unresolvedIngredient =>
-          'At least one ingredient could not be resolved reliably.',
+        DataQualityReason.lowOcrQuality => l10n.text('lowOcrQuality'),
+        DataQualityReason.incompleteLabel => l10n.text('incompleteLabel'),
+        DataQualityReason.missingProductData => l10n.text('missingProductData'),
+        DataQualityReason.serviceUnavailable => l10n.text('serviceUnavailable'),
+        DataQualityReason.unresolvedIngredient => l10n.text(
+          'unresolvedIngredient',
+        ),
       };
+}
+
+// Group at presentation time too, so older history entries lose duplicate cards.
+Iterable<List<RestrictionMatch>> _groupMatches(List<RestrictionMatch> matches) {
+  final groups = <String, List<RestrictionMatch>>{};
+  for (final match in matches) {
+    final id =
+        IngredientVocabulary.forRestriction(match.restriction)?.id ??
+        match.restriction.id;
+    groups.putIfAbsent(id, () => []).add(match);
+  }
+  return groups.values;
+}
+
+class _MatchCard extends StatelessWidget {
+  const _MatchCard({required this.matches});
+  final List<RestrictionMatch> matches;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final direct = matches.any(
+      (match) =>
+          match.evidence.location == EvidenceLocation.mainIngredient &&
+          match.strength != MatchStrength.ambiguous,
+    );
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          direct ? Icons.cancel_outlined : Icons.warning_amber_rounded,
+        ),
+        title: Text(
+          l10n.restrictionName(matches.first.restriction),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final location in EvidenceLocation.values)
+              for (final uncertain in [false, true])
+                if (matches.any(
+                  (m) =>
+                      m.evidence.location == location &&
+                      (m.strength == MatchStrength.ambiguous) == uncertain,
+                )) ...[
+                  Text(
+                    l10n.text(
+                      uncertain
+                          ? (location == EvidenceLocation.mainIngredient
+                                ? 'possibleIngredient'
+                                : 'possibleTrace')
+                          : (location == EvidenceLocation.mainIngredient
+                                ? 'mainIngredient'
+                                : 'traceStatement'),
+                    ),
+                  ),
+                  if (uncertain) Text(l10n.text('spellingMatchReview')),
+                  for (final evidence in _uniqueEvidence(location, uncertain))
+                    Text('• ${_evidenceText(evidence, l10n)}'),
+                ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Iterable<IngredientEvidence> _uniqueEvidence(
+    EvidenceLocation location,
+    bool uncertain,
+  ) {
+    final evidence = <String, IngredientEvidence>{};
+    for (final match in matches.where(
+      (m) =>
+          m.evidence.location == location &&
+          (m.strength == MatchStrength.ambiguous) == uncertain,
+    )) {
+      final item = match.evidence;
+      final key =
+          IngredientVocabulary.byText(item.text)?.id ??
+          normalizeIngredient(item.text);
+      evidence.putIfAbsent(key, () => item);
+    }
+    return evidence.values;
+  }
+
+  String _evidenceText(IngredientEvidence evidence, AppLocalizations l10n) {
+    final original = evidence.sourceSpan;
+    if (original != null) {
+      return normalizeIngredient(original) == normalizeIngredient(evidence.text)
+          ? original
+          : '$original → ${evidence.text}';
+    }
+    final canonicalId = evidence.canonicalId;
+    return canonicalId == null
+        ? evidence.text
+        : l10n.ingredientName(canonicalId, evidence.text);
+  }
 }
