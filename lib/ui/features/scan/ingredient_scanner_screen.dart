@@ -176,8 +176,8 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
                   : ScanSource.labelOcr;
               _confirmedComplete = false;
             }),
-            decoration: const InputDecoration(
-              hintText: 'Składniki / Ingredients…',
+            decoration: InputDecoration(
+              hintText: l10n.text('ingredientsHint'),
               alignLabelWithHint: true,
             ),
           ),
@@ -219,6 +219,8 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
       return;
     }
     final title = context.l10n.text('labelTitle');
+    final doneTitle = context.l10n.text('done');
+    final cancelTitle = context.l10n.text('cancel');
     final attempt = ++_attempt;
     final stopwatch = Stopwatch()..start();
     bool isCurrent() => mounted && attempt == _attempt;
@@ -249,20 +251,28 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
       }
       if (!isCurrent()) return;
       stage(IngredientImageStage.croppingImage);
+      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
       cropped =
           await (widget.cropImage?.call(original.path) ??
               _cropper.cropImage(
                 sourcePath: original.path,
-                maxWidth: 2560,
-                maxHeight: 2560,
-                compressFormat: ImageCompressFormat.jpg,
+                maxWidth: isAndroid ? 4096 : 2560,
+                maxHeight: isAndroid ? 4096 : 2560,
+                compressFormat: isAndroid
+                    ? ImageCompressFormat.png
+                    : ImageCompressFormat.jpg,
                 compressQuality: 95,
                 uiSettings: [
                   AndroidUiSettings(
                     toolbarTitle: title,
                     lockAspectRatio: false,
                   ),
-                  IOSUiSettings(title: title, aspectRatioLockEnabled: false),
+                  IOSUiSettings(
+                    title: title,
+                    aspectRatioLockEnabled: false,
+                    doneButtonTitle: doneTitle,
+                    cancelButtonTitle: cancelTitle,
+                  ),
                 ],
               ));
       if (cropped == null || !isCurrent()) return;
@@ -331,14 +341,23 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
 
   Future<void> _analyze() async {
     final app = context.read<AppViewModel>();
+    final owner = app.deviceOwner;
+    final profile = app.profile;
+    final text = _textController.text;
     final result = await context.read<ScanViewModel>().analyzeIngredients(
-      text: _textController.text,
+      text: text,
       source: _source,
       confirmedComplete: _confirmedComplete,
       locale: app.locale.languageCode,
+      profile: profile,
     );
-    if (!mounted || result == null) return;
-    app.acceptScanResult(result);
+    if (!mounted || result == null || !app.isCurrentDeviceOwner(owner)) return;
+    app.acceptScanResult(
+      result,
+      labelText: text,
+      analyzedProfile: profile,
+      analyzedUid: owner,
+    );
     if (mounted) context.pushReplacement('/result', extra: result);
   }
 }

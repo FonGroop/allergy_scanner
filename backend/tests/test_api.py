@@ -280,3 +280,76 @@ def test_account_deletion_clears_data_and_calls_firebase(monkeypatch: Any) -> No
     assert response.status_code == 204
     assert storage.profiles == {}
     assert deleted == ["user-1"]
+
+
+def test_resolver_returns_polish_allergen_and_bilingual_custom() -> None:
+    client, _ = configured_client()
+    for query, expected_id, expected_name in [
+        ("sojowe", "en:soybeans", "Soja"),
+        ("cukier", "en:sugar", "Cukier"),
+    ]:
+        response = client.post(
+            "/v1/restrictions/resolve",
+            json={"query": query, "locale": "pl"},
+            headers=post_headers("resolve-" + query),
+        )
+        assert response.status_code == 200
+        candidate = response.json()[0]
+        assert candidate["restriction"]["id"] == expected_id
+        assert candidate["restriction"]["displayName"] == expected_name
+        assert candidate["canonical"] is True
+
+
+def test_polish_ocr_uses_current_aliases_for_saved_profile() -> None:
+    from app.models import Restriction, RestrictionKind
+
+    client, storage = configured_client()
+    storage.profiles[("user-1", "primary")].restrictions = [
+        Restriction(id="en:soybeans", display_name="Soy", kind=RestrictionKind.EU_ALLERGEN),
+        Restriction(id="en:gluten", display_name="Gluten", kind=RestrictionKind.EU_ALLERGEN),
+    ]
+    response = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("polish-ocr"),
+        json={
+            "text": "Składniki: mąka PSZENNA, lecytyny SOJOWE.",
+            "source": "labelOcr",
+            "userConfirmedCompleteLabel": True,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "danger"
+    assert {m["restriction"]["id"] for m in response.json()["matches"]} == {
+        "en:gluten",
+        "en:soybeans",
+    }
+    assert response.json()["ruleSetVersion"] == "eu14-pl-en-label-9"
+
+
+def test_misspelled_sugar_is_saved_as_review_not_negative_or_confirmed() -> None:
+    from app.models import Restriction, RestrictionKind
+
+    client, storage = configured_client()
+    storage.profiles[("user-1", "primary")].restrictions = [
+        Restriction(
+            id="custom:cukier",
+            display_name="cukier",
+            kind=RestrictionKind.CUSTOM_AVOID,
+            exact_match_only=True,
+        )
+    ]
+    response = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("sugar-typo"),
+        json={
+            "text": "Składniki: ckier, woda.",
+            "source": "manual",
+            "userConfirmedCompleteLabel": True,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "caution"
+    assert body["matches"][0]["strength"] == "ambiguous"
+    assert body["matches"][0]["evidence"]["text"] == "ckier"
+    assert len(storage.scans) == 1

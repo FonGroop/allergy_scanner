@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from .models import EvidenceLocation, IngredientEvidence, ProductInfo
+from .parser import parse_deterministically
 from .settings import Settings
 
 
@@ -18,7 +19,7 @@ class ProductEvidence:
 
 class OpenFoodFactsClient:
     fields = (
-        "code,product_name,brands,ingredients_text,ingredients_tags,allergens_tags,"
+        "code,lang,product_name,brands,ingredients_text,ingredients_text_pl,ingredients_text_en,ingredients_tags,allergens_tags,"
         "traces_tags,ingredients_analysis_tags,last_modified_t"
     )
 
@@ -44,7 +45,21 @@ class OpenFoodFactsClient:
         ingredient_tags = _tags(product.get("ingredients_tags"))
         allergen_tags = _tags(product.get("allergens_tags"))
         trace_tags = _tags(product.get("traces_tags"))
+        # Read both supported label languages as well as taxonomy tags. Tags alone
+        # can omit Polish ingredients or a custom restriction such as sugar.
+        ingredient_texts = list(
+            dict.fromkeys(
+                text
+                for field in (
+                    "ingredients_text_pl",
+                    "ingredients_text_en",
+                    *(["ingredients_text"] if product.get("lang") in {"pl", "en"} else []),
+                )
+                if (text := _optional_text(product.get(field)))
+            )
+        )
         evidence = [
+            *[item for text in ingredient_texts for item in parse_deterministically(text)],
             *[
                 IngredientEvidence(
                     text=_display(tag),
@@ -73,7 +88,7 @@ class OpenFoodFactsClient:
             ),
             evidence=evidence,
             complete=(
-                bool(ingredient_tags or product.get("ingredients_text"))
+                bool(ingredient_tags or ingredient_texts)
                 and "allergens_tags" in product
                 and "traces_tags" in product
             ),

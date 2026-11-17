@@ -50,3 +50,9 @@ abstract interface class AuthRepository {
   Future<void> linkApple();
   Future<void> deleteAccount();
 }
+
+/// The SDK's locally restored account identity. Reading it never fetches a token.
+abstract interface class AccountIdentity {
+  String? get currentUid;
+  Stream<String?> get uidChanges;
+}

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
@@ -90,6 +91,25 @@ class IngredientEvidence(ApiModel):
     location: EvidenceLocation
     canonical_id: str | None = None
     source_span: str | None = None
+
+
+@dataclass(frozen=True)
+class IngredientCorrection:
+    original: IngredientEvidence
+    suggested: IngredientEvidence
+
+
+class LabelCorrectionRequest(ApiModel):
+    text: str = Field(min_length=2, max_length=50_000)
+
+
+class LabelCorrectionAvailability(ApiModel):
+    available: bool
+
+
+class LabelCorrectionSuggestion(ApiModel):
+    original: IngredientEvidence
+    suggested: IngredientEvidence
 
 
 class RestrictionMatch(ApiModel):

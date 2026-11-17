@@ -29,10 +29,16 @@ class BackendClient {
     String locale = 'pl',
   }) async {
     var active = true;
+    final auth = authRepository;
+    final identity = auth is AccountIdentity ? auth as AccountIdentity : null;
+    final owner = identity?.currentUid;
     Future<Object?> send() async {
-      final token = await authRepository.idToken();
-      final appCheck = await authRepository.appCheckToken();
+      final token = await auth.idToken();
+      final appCheck = await auth.appCheckToken();
       if (!active) throw TimeoutException('Backend request deadline');
+      if (identity?.currentUid != owner) {
+        throw const ScanFailure(ScanFailureKind.authenticationFailed);
+      }
       final request = http.Request(method, Uri.parse('$_baseUrl$path'));
       request.headers.addAll({
         'Accept': 'application/json',

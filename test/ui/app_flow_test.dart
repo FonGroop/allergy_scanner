@@ -47,14 +47,18 @@ void main() {
 
     expect(find.text('Profil bezpieczeństwa'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Ja');
-    await tester.tap(find.text('Milk'));
-    await tester.ensureVisible(find.text('Zapisz profil'));
+    await tester.tap(find.text('Mleko'));
+    await tester.scrollUntilVisible(
+      find.text('Zapisz profil'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zapisz profil'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Skaner Alergenów · Ja'), findsOneWidget);
-    expect(find.text('Milk'), findsOneWidget);
+    expect(find.text('Mleko'), findsOneWidget);
   });
 
   testWidgets(
@@ -69,8 +73,12 @@ void main() {
       await tester.tap(find.text('Dalej'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Ja');
-      await tester.tap(find.text('Milk'));
-      await tester.ensureVisible(find.text('Zapisz profil'));
+      await tester.tap(find.text('Mleko'));
+      await tester.scrollUntilVisible(
+        find.text('Zapisz profil'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Zapisz profil'));
       await tester.pumpAndSettle();

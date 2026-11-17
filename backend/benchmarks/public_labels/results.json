@@ -1,0 +1,1632 @@
+{
+  "android": {
+    "baseline": {
+      "engine": "ml_kit_lossless4096",
+      "totals": {
+        "all": {
+          "photos": 38,
+          "expected_findings": 129,
+          "correct_findings": 110,
+          "missed_findings": 19,
+          "unexpected_findings": 24,
+          "ingredient_phrases": 124,
+          "ingredient_phrases_found": 89,
+          "exact_labels": 26,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "tuning": {
+          "photos": 26,
+          "expected_findings": 89,
+          "correct_findings": 80,
+          "missed_findings": 9,
+          "unexpected_findings": 14,
+          "ingredient_phrases": 87,
+          "ingredient_phrases_found": 61,
+          "exact_labels": 18,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "en": {
+          "photos": 19,
+          "expected_findings": 59,
+          "correct_findings": 56,
+          "missed_findings": 3,
+          "unexpected_findings": 4,
+          "ingredient_phrases": 60,
+          "ingredient_phrases_found": 51,
+          "exact_labels": 15,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-en": {
+          "photos": 13,
+          "expected_findings": 44,
+          "correct_findings": 43,
+          "missed_findings": 1,
+          "unexpected_findings": 3,
+          "ingredient_phrases": 42,
+          "ingredient_phrases_found": 38,
+          "exact_labels": 10,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation": {
+          "photos": 12,
+          "expected_findings": 40,
+          "correct_findings": 30,
+          "missed_findings": 10,
+          "unexpected_findings": 10,
+          "ingredient_phrases": 37,
+          "ingredient_phrases_found": 28,
+          "exact_labels": 8,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation-en": {
+          "photos": 6,
+          "expected_findings": 15,
+          "correct_findings": 13,
+          "missed_findings": 2,
+          "unexpected_findings": 1,
+          "ingredient_phrases": 18,
+          "ingredient_phrases_found": 13,
+          "exact_labels": 5,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "pl": {
+          "photos": 19,
+          "expected_findings": 70,
+          "correct_findings": 54,
+          "missed_findings": 16,
+          "unexpected_findings": 20,
+          "ingredient_phrases": 64,
+          "ingredient_phrases_found": 38,
+          "exact_labels": 11,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "validation-pl": {
+          "photos": 6,
+          "expected_findings": 25,
+          "correct_findings": 17,
+          "missed_findings": 8,
+          "unexpected_findings": 9,
+          "ingredient_phrases": 19,
+          "ingredient_phrases_found": 15,
+          "exact_labels": 3,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-pl": {
+          "photos": 13,
+          "expected_findings": 45,
+          "correct_findings": 37,
+          "missed_findings": 8,
+          "unexpected_findings": 11,
+          "ingredient_phrases": 45,
+          "ingredient_phrases_found": 23,
+          "exact_labels": 8,
+          "no_conflict_for_missing_allergen": 3
+        }
+      },
+      "differences": [
+        {
+          "id": "en-0060383063276",
+          "split": "tuning",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:soybeans",
+              "traceStatement"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "en-4802222039969",
+          "split": "validation",
+          "missed": [
+            [
+              "en:nuts",
+              "traceStatement"
+            ],
+            [
+              "en:peanuts",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:nuts",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "en-5011096010717",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "en-5060469986746",
+          "split": "tuning",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5900056012758",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:nuts",
+              "mainIngredient"
+            ],
+            [
+              "en:peanuts",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5900102023745",
+          "split": "tuning",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5901713001016",
+          "split": "validation",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5902362089912",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5902425087541",
+          "split": "validation",
+          "missed": [
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:nuts",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:nuts",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903205740885",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:gluten",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903895010220",
+          "split": "validation",
+          "missed": [
+            [
+              "en:celery",
+              "traceStatement"
+            ],
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:mustard",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:celery",
+              "mainIngredient"
+            ],
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:mustard",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5907377301646",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ]
+          ]
+        }
+      ]
+    },
+    "before_reviewing_validation": {
+      "engine": "ml_kit_lossless4096",
+      "totals": {
+        "all": {
+          "photos": 38,
+          "expected_findings": 129,
+          "correct_findings": 114,
+          "missed_findings": 15,
+          "unexpected_findings": 17,
+          "ingredient_phrases": 124,
+          "ingredient_phrases_found": 91,
+          "exact_labels": 30,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "tuning": {
+          "photos": 26,
+          "expected_findings": 89,
+          "correct_findings": 84,
+          "missed_findings": 5,
+          "unexpected_findings": 7,
+          "ingredient_phrases": 87,
+          "ingredient_phrases_found": 63,
+          "exact_labels": 22,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "en": {
+          "photos": 19,
+          "expected_findings": 59,
+          "correct_findings": 56,
+          "missed_findings": 3,
+          "unexpected_findings": 1,
+          "ingredient_phrases": 60,
+          "ingredient_phrases_found": 51,
+          "exact_labels": 17,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-en": {
+          "photos": 13,
+          "expected_findings": 44,
+          "correct_findings": 43,
+          "missed_findings": 1,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 42,
+          "ingredient_phrases_found": 38,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation": {
+          "photos": 12,
+          "expected_findings": 40,
+          "correct_findings": 30,
+          "missed_findings": 10,
+          "unexpected_findings": 10,
+          "ingredient_phrases": 37,
+          "ingredient_phrases_found": 28,
+          "exact_labels": 8,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation-en": {
+          "photos": 6,
+          "expected_findings": 15,
+          "correct_findings": 13,
+          "missed_findings": 2,
+          "unexpected_findings": 1,
+          "ingredient_phrases": 18,
+          "ingredient_phrases_found": 13,
+          "exact_labels": 5,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "pl": {
+          "photos": 19,
+          "expected_findings": 70,
+          "correct_findings": 58,
+          "missed_findings": 12,
+          "unexpected_findings": 16,
+          "ingredient_phrases": 64,
+          "ingredient_phrases_found": 40,
+          "exact_labels": 13,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "validation-pl": {
+          "photos": 6,
+          "expected_findings": 25,
+          "correct_findings": 17,
+          "missed_findings": 8,
+          "unexpected_findings": 9,
+          "ingredient_phrases": 19,
+          "ingredient_phrases_found": 15,
+          "exact_labels": 3,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-pl": {
+          "photos": 13,
+          "expected_findings": 45,
+          "correct_findings": 41,
+          "missed_findings": 4,
+          "unexpected_findings": 7,
+          "ingredient_phrases": 45,
+          "ingredient_phrases_found": 25,
+          "exact_labels": 10,
+          "no_conflict_for_missing_allergen": 2
+        }
+      },
+      "differences": [
+        {
+          "id": "en-4802222039969",
+          "split": "validation",
+          "missed": [
+            [
+              "en:nuts",
+              "traceStatement"
+            ],
+            [
+              "en:peanuts",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:nuts",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "en-5011096010717",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5900056012758",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:nuts",
+              "mainIngredient"
+            ],
+            [
+              "en:peanuts",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5901713001016",
+          "split": "validation",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5902362089912",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5902425087541",
+          "split": "validation",
+          "missed": [
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:nuts",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:nuts",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903895010220",
+          "split": "validation",
+          "missed": [
+            [
+              "en:celery",
+              "traceStatement"
+            ],
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:mustard",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:celery",
+              "mainIngredient"
+            ],
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:mustard",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5907377301646",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:gluten",
+              "traceStatement"
+            ]
+          ]
+        }
+      ]
+    },
+    "after_reviewing_validation": {
+      "engine": "ml_kit_lossless4096",
+      "totals": {
+        "all": {
+          "photos": 38,
+          "expected_findings": 129,
+          "correct_findings": 124,
+          "missed_findings": 5,
+          "unexpected_findings": 7,
+          "ingredient_phrases": 124,
+          "ingredient_phrases_found": 90,
+          "exact_labels": 34,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "tuning": {
+          "photos": 26,
+          "expected_findings": 89,
+          "correct_findings": 84,
+          "missed_findings": 5,
+          "unexpected_findings": 7,
+          "ingredient_phrases": 87,
+          "ingredient_phrases_found": 63,
+          "exact_labels": 22,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "en": {
+          "photos": 19,
+          "expected_findings": 59,
+          "correct_findings": 58,
+          "missed_findings": 1,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 60,
+          "ingredient_phrases_found": 51,
+          "exact_labels": 18,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-en": {
+          "photos": 13,
+          "expected_findings": 44,
+          "correct_findings": 43,
+          "missed_findings": 1,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 42,
+          "ingredient_phrases_found": 38,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation": {
+          "photos": 12,
+          "expected_findings": 40,
+          "correct_findings": 40,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 37,
+          "ingredient_phrases_found": 27,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation-en": {
+          "photos": 6,
+          "expected_findings": 15,
+          "correct_findings": 15,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 18,
+          "ingredient_phrases_found": 13,
+          "exact_labels": 6,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "pl": {
+          "photos": 19,
+          "expected_findings": 70,
+          "correct_findings": 66,
+          "missed_findings": 4,
+          "unexpected_findings": 7,
+          "ingredient_phrases": 64,
+          "ingredient_phrases_found": 39,
+          "exact_labels": 16,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "validation-pl": {
+          "photos": 6,
+          "expected_findings": 25,
+          "correct_findings": 25,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 19,
+          "ingredient_phrases_found": 14,
+          "exact_labels": 6,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-pl": {
+          "photos": 13,
+          "expected_findings": 45,
+          "correct_findings": 41,
+          "missed_findings": 4,
+          "unexpected_findings": 7,
+          "ingredient_phrases": 45,
+          "ingredient_phrases_found": 25,
+          "exact_labels": 10,
+          "no_conflict_for_missing_allergen": 2
+        }
+      },
+      "differences": [
+        {
+          "id": "en-5011096010717",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5900056012758",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:nuts",
+              "mainIngredient"
+            ],
+            [
+              "en:peanuts",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5902362089912",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5907377301646",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:gluten",
+              "traceStatement"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "vision": {
+    "baseline": {
+      "engine": "apple_vision",
+      "totals": {
+        "all": {
+          "photos": 38,
+          "expected_findings": 129,
+          "correct_findings": 110,
+          "missed_findings": 19,
+          "unexpected_findings": 18,
+          "ingredient_phrases": 124,
+          "ingredient_phrases_found": 111,
+          "exact_labels": 28,
+          "no_conflict_for_missing_allergen": 4
+        },
+        "tuning": {
+          "photos": 26,
+          "expected_findings": 89,
+          "correct_findings": 85,
+          "missed_findings": 4,
+          "unexpected_findings": 10,
+          "ingredient_phrases": 87,
+          "ingredient_phrases_found": 78,
+          "exact_labels": 21,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "en": {
+          "photos": 19,
+          "expected_findings": 59,
+          "correct_findings": 57,
+          "missed_findings": 2,
+          "unexpected_findings": 4,
+          "ingredient_phrases": 60,
+          "ingredient_phrases_found": 59,
+          "exact_labels": 16,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-en": {
+          "photos": 13,
+          "expected_findings": 44,
+          "correct_findings": 44,
+          "missed_findings": 0,
+          "unexpected_findings": 2,
+          "ingredient_phrases": 42,
+          "ingredient_phrases_found": 42,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation": {
+          "photos": 12,
+          "expected_findings": 40,
+          "correct_findings": 25,
+          "missed_findings": 15,
+          "unexpected_findings": 8,
+          "ingredient_phrases": 37,
+          "ingredient_phrases_found": 33,
+          "exact_labels": 7,
+          "no_conflict_for_missing_allergen": 1
+        },
+        "validation-en": {
+          "photos": 6,
+          "expected_findings": 15,
+          "correct_findings": 13,
+          "missed_findings": 2,
+          "unexpected_findings": 2,
+          "ingredient_phrases": 18,
+          "ingredient_phrases_found": 17,
+          "exact_labels": 4,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "pl": {
+          "photos": 19,
+          "expected_findings": 70,
+          "correct_findings": 53,
+          "missed_findings": 17,
+          "unexpected_findings": 14,
+          "ingredient_phrases": 64,
+          "ingredient_phrases_found": 52,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 4
+        },
+        "validation-pl": {
+          "photos": 6,
+          "expected_findings": 25,
+          "correct_findings": 12,
+          "missed_findings": 13,
+          "unexpected_findings": 6,
+          "ingredient_phrases": 19,
+          "ingredient_phrases_found": 16,
+          "exact_labels": 3,
+          "no_conflict_for_missing_allergen": 1
+        },
+        "tuning-pl": {
+          "photos": 13,
+          "expected_findings": 45,
+          "correct_findings": 41,
+          "missed_findings": 4,
+          "unexpected_findings": 8,
+          "ingredient_phrases": 45,
+          "ingredient_phrases_found": 36,
+          "exact_labels": 9,
+          "no_conflict_for_missing_allergen": 3
+        }
+      },
+      "differences": [
+        {
+          "id": "en-0060383063276",
+          "split": "tuning",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:soybeans",
+              "traceStatement"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "en-4802222039969",
+          "split": "validation",
+          "missed": [
+            [
+              "en:nuts",
+              "traceStatement"
+            ],
+            [
+              "en:peanuts",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:nuts",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "en-8002430919725",
+          "split": "validation",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5900056012758",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:nuts",
+              "mainIngredient"
+            ],
+            [
+              "en:peanuts",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5900102023745",
+          "split": "tuning",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5901713001016",
+          "split": "validation",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:molluscs",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5901926953706",
+          "split": "validation",
+          "missed": [
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903205740885",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:gluten",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:milk",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903895010220",
+          "split": "validation",
+          "missed": [
+            [
+              "en:celery",
+              "traceStatement"
+            ],
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:fish",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:mustard",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5907377301646",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": []
+        }
+      ]
+    },
+    "before_reviewing_validation": {
+      "engine": "apple_vision",
+      "totals": {
+        "all": {
+          "photos": 38,
+          "expected_findings": 129,
+          "correct_findings": 114,
+          "missed_findings": 15,
+          "unexpected_findings": 6,
+          "ingredient_phrases": 124,
+          "ingredient_phrases_found": 114,
+          "exact_labels": 34,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "tuning": {
+          "photos": 26,
+          "expected_findings": 89,
+          "correct_findings": 87,
+          "missed_findings": 2,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 87,
+          "ingredient_phrases_found": 81,
+          "exact_labels": 25,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "en": {
+          "photos": 19,
+          "expected_findings": 59,
+          "correct_findings": 59,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 60,
+          "ingredient_phrases_found": 59,
+          "exact_labels": 19,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-en": {
+          "photos": 13,
+          "expected_findings": 44,
+          "correct_findings": 44,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 42,
+          "ingredient_phrases_found": 42,
+          "exact_labels": 13,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation": {
+          "photos": 12,
+          "expected_findings": 40,
+          "correct_findings": 27,
+          "missed_findings": 13,
+          "unexpected_findings": 6,
+          "ingredient_phrases": 37,
+          "ingredient_phrases_found": 33,
+          "exact_labels": 9,
+          "no_conflict_for_missing_allergen": 1
+        },
+        "validation-en": {
+          "photos": 6,
+          "expected_findings": 15,
+          "correct_findings": 15,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 18,
+          "ingredient_phrases_found": 17,
+          "exact_labels": 6,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "pl": {
+          "photos": 19,
+          "expected_findings": 70,
+          "correct_findings": 55,
+          "missed_findings": 15,
+          "unexpected_findings": 6,
+          "ingredient_phrases": 64,
+          "ingredient_phrases_found": 55,
+          "exact_labels": 15,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "validation-pl": {
+          "photos": 6,
+          "expected_findings": 25,
+          "correct_findings": 12,
+          "missed_findings": 13,
+          "unexpected_findings": 6,
+          "ingredient_phrases": 19,
+          "ingredient_phrases_found": 16,
+          "exact_labels": 3,
+          "no_conflict_for_missing_allergen": 1
+        },
+        "tuning-pl": {
+          "photos": 13,
+          "expected_findings": 45,
+          "correct_findings": 43,
+          "missed_findings": 2,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 45,
+          "ingredient_phrases_found": 39,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 2
+        }
+      },
+      "differences": [
+        {
+          "id": "pl-5901713001016",
+          "split": "validation",
+          "missed": [],
+          "unexpected": [
+            [
+              "en:molluscs",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5901926953706",
+          "split": "validation",
+          "missed": [
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903895010220",
+          "split": "validation",
+          "missed": [
+            [
+              "en:celery",
+              "traceStatement"
+            ],
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:fish",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:mustard",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5907377301646",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": []
+        }
+      ]
+    },
+    "after_reviewing_validation": {
+      "engine": "apple_vision",
+      "totals": {
+        "all": {
+          "photos": 38,
+          "expected_findings": 129,
+          "correct_findings": 114,
+          "missed_findings": 15,
+          "unexpected_findings": 5,
+          "ingredient_phrases": 124,
+          "ingredient_phrases_found": 114,
+          "exact_labels": 35,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "tuning": {
+          "photos": 26,
+          "expected_findings": 89,
+          "correct_findings": 87,
+          "missed_findings": 2,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 87,
+          "ingredient_phrases_found": 81,
+          "exact_labels": 25,
+          "no_conflict_for_missing_allergen": 2
+        },
+        "en": {
+          "photos": 19,
+          "expected_findings": 59,
+          "correct_findings": 59,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 60,
+          "ingredient_phrases_found": 59,
+          "exact_labels": 19,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "tuning-en": {
+          "photos": 13,
+          "expected_findings": 44,
+          "correct_findings": 44,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 42,
+          "ingredient_phrases_found": 42,
+          "exact_labels": 13,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "validation": {
+          "photos": 12,
+          "expected_findings": 40,
+          "correct_findings": 27,
+          "missed_findings": 13,
+          "unexpected_findings": 5,
+          "ingredient_phrases": 37,
+          "ingredient_phrases_found": 33,
+          "exact_labels": 10,
+          "no_conflict_for_missing_allergen": 1
+        },
+        "validation-en": {
+          "photos": 6,
+          "expected_findings": 15,
+          "correct_findings": 15,
+          "missed_findings": 0,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 18,
+          "ingredient_phrases_found": 17,
+          "exact_labels": 6,
+          "no_conflict_for_missing_allergen": 0
+        },
+        "pl": {
+          "photos": 19,
+          "expected_findings": 70,
+          "correct_findings": 55,
+          "missed_findings": 15,
+          "unexpected_findings": 5,
+          "ingredient_phrases": 64,
+          "ingredient_phrases_found": 55,
+          "exact_labels": 16,
+          "no_conflict_for_missing_allergen": 3
+        },
+        "validation-pl": {
+          "photos": 6,
+          "expected_findings": 25,
+          "correct_findings": 12,
+          "missed_findings": 13,
+          "unexpected_findings": 5,
+          "ingredient_phrases": 19,
+          "ingredient_phrases_found": 16,
+          "exact_labels": 4,
+          "no_conflict_for_missing_allergen": 1
+        },
+        "tuning-pl": {
+          "photos": 13,
+          "expected_findings": 45,
+          "correct_findings": 43,
+          "missed_findings": 2,
+          "unexpected_findings": 0,
+          "ingredient_phrases": 45,
+          "ingredient_phrases_found": 39,
+          "exact_labels": 12,
+          "no_conflict_for_missing_allergen": 2
+        }
+      },
+      "differences": [
+        {
+          "id": "pl-5901926953706",
+          "split": "validation",
+          "missed": [
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:sesame-seeds",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": [
+            [
+              "en:eggs",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "mainIngredient"
+            ],
+            [
+              "en:milk",
+              "mainIngredient"
+            ],
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:sulphur-dioxide-and-sulphites",
+              "mainIngredient"
+            ]
+          ]
+        },
+        {
+          "id": "pl-5903895010220",
+          "split": "validation",
+          "missed": [
+            [
+              "en:celery",
+              "traceStatement"
+            ],
+            [
+              "en:eggs",
+              "traceStatement"
+            ],
+            [
+              "en:fish",
+              "mainIngredient"
+            ],
+            [
+              "en:gluten",
+              "traceStatement"
+            ],
+            [
+              "en:milk",
+              "traceStatement"
+            ],
+            [
+              "en:mustard",
+              "traceStatement"
+            ],
+            [
+              "en:soybeans",
+              "traceStatement"
+            ]
+          ],
+          "unexpected": []
+        },
+        {
+          "id": "pl-5907377301646",
+          "split": "tuning",
+          "missed": [
+            [
+              "en:sesame-seeds",
+              "mainIngredient"
+            ],
+            [
+              "en:soybeans",
+              "mainIngredient"
+            ]
+          ],
+          "unexpected": []
+        }
+      ]
+    }
+  },
+  "earlier_android_labels": {
+    "baseline": {
+      "photos": 60,
+      "expected_findings": 163,
+      "correct_findings": 152,
+      "missed_findings": 11,
+      "unexpected_findings": 5,
+      "ingredient_phrases": 0,
+      "ingredient_phrases_found": 0,
+      "exact_labels": 54,
+      "no_conflict_for_missing_allergen": 1
+    },
+    "revised": {
+      "photos": 60,
+      "expected_findings": 163,
+      "correct_findings": 152,
+      "missed_findings": 11,
+      "unexpected_findings": 5,
+      "ingredient_phrases": 0,
+      "ingredient_phrases_found": 0,
+      "exact_labels": 54,
+      "no_conflict_for_missing_allergen": 0
+    }
+  }
+}

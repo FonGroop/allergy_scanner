@@ -1,139 +1,47 @@
+import json
+import re
+import unicodedata
+from importlib.resources import files
+
 from .models import Restriction, RestrictionKind
 
-EU_ALLERGENS: tuple[Restriction, ...] = (
-    Restriction(
-        id="en:gluten",
-        display_name="Gluten",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=[
-            "wheat",
-            "pszenica",
-            "rye",
-            "żyto",
-            "barley",
-            "jęczmień",
-            "oats",
-            "owies",
-            "spelt",
-            "orkisz",
-        ],
-    ),
-    Restriction(
-        id="en:crustaceans",
-        display_name="Crustaceans",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["crustacean", "shellfish", "skorupiaki", "shrimp", "krewetki"],
-    ),
-    Restriction(
-        id="en:eggs",
-        display_name="Eggs",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["egg", "jajko", "jaja", "albumin", "albumina"],
-    ),
-    Restriction(
-        id="en:fish",
-        display_name="Fish",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["fish", "ryba", "ryby"],
-    ),
-    Restriction(
-        id="en:peanuts",
-        display_name="Peanuts",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["peanut", "arachid", "orzeszki ziemne", "orzechy arachidowe"],
-    ),
-    Restriction(
-        id="en:soybeans",
-        display_name="Soy",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["soy", "soya", "soja", "soybean", "lecithin soy", "lecytyna sojowa"],
-    ),
-    Restriction(
-        id="en:milk",
-        display_name="Milk",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=[
-            "milk",
-            "mleko",
-            "casein",
-            "kazeina",
-            "whey",
-            "serwatka",
-            "lactoglobulin",
-            "laktoalbumina",
-        ],
-    ),
-    Restriction(
-        id="en:nuts",
-        display_name="Tree nuts",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=[
-            "nuts",
-            "orzechy",
-            "almond",
-            "migdały",
-            "hazelnut",
-            "orzech laskowy",
-            "walnut",
-            "orzech włoski",
-            "cashew",
-            "nerkowce",
-            "pistachio",
-            "pistacje",
-            "pecan",
-            "macadamia",
-        ],
-    ),
-    Restriction(
-        id="en:celery",
-        display_name="Celery",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["celery", "seler"],
-    ),
-    Restriction(
-        id="en:mustard",
-        display_name="Mustard",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["mustard", "gorczyca", "musztarda"],
-    ),
-    Restriction(
-        id="en:sesame-seeds",
-        display_name="Sesame",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["sesame", "sezam", "tahini"],
-    ),
-    Restriction(
-        id="en:sulphur-dioxide-and-sulphites",
-        display_name="Sulphites",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=[
-            "sulphite",
-            "sulfite",
-            "siarczyny",
-            "dwutlenek siarki",
-            "e220",
-            "e221",
-            "e222",
-            "e223",
-            "e224",
-            "e225",
-            "e226",
-            "e227",
-            "e228",
-        ],
-    ),
-    Restriction(
-        id="en:lupin",
-        display_name="Lupin",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["lupin", "łubin"],
-    ),
-    Restriction(
-        id="en:molluscs",
-        display_name="Molluscs",
-        kind=RestrictionKind.EU_ALLERGEN,
-        aliases=["mollusc", "mollusk", "mięczaki", "squid", "kałamarnica", "mussel", "małże"],
-    ),
-)
 
-CATALOG_BY_ID = {item.id: item for item in EU_ALLERGENS}
+def normalize(value: str) -> str:
+    text = unicodedata.normalize("NFKD", value.lower().replace("ł", "l"))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    text = re.sub(r"(?<=[a-z])0(?=[a-z])", "o", text)
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+_TERMS = json.loads(files("app").joinpath("data/ingredient_vocabulary.json").read_text())
+VOCABULARY = tuple(
+    Restriction(id=term["id"], display_name=term["en"], kind=term["kind"], aliases=term["aliases"])
+    for term in _TERMS
+)
+EU_ALLERGENS = tuple(item for item in VOCABULARY if item.kind == RestrictionKind.EU_ALLERGEN)
+CATALOG_BY_ID = {item.id: item for item in VOCABULARY}
+_NAMES = {term["id"]: {"en": term["en"], "pl": term["pl"]} for term in _TERMS}
+
+
+def by_text(value: str) -> Restriction | None:
+    query = normalize(value)
+    return next(
+        (item for item in VOCABULARY if any(normalize(a) == query for a in item.aliases)), None
+    )
+
+
+def current_restriction(restriction: Restriction) -> Restriction | None:
+    return CATALOG_BY_ID.get(restriction.id) or (
+        by_text(restriction.display_name)
+        if restriction.kind == RestrictionKind.CUSTOM_AVOID
+        else None
+    )
+
+
+def localized(restriction: Restriction, locale: str) -> Restriction:
+    names = _NAMES.get(restriction.id)
+    return restriction.model_copy(
+        update={
+            "display_name": names.get(locale, names["en"]) if names else restriction.display_name
+        }
+    )

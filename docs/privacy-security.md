@@ -1,7 +1,7 @@
 # Privacy and security boundaries
 
 - Treat profile restrictions and scan evidence as health data. Production activation requires an approved GDPR legal basis, explicit-consent wording, DPIA, child/guardian review, retention policy, and processor records.
-- Mobile code contains no OpenAI or private service keys. Public Firebase app identifiers may be compiled into the app; server secrets belong in protected server configuration or a secret manager.
+- Public Firebase app identifiers may be compiled into the app. Cloudflare tokens and other server secrets belong in protected server configuration or a secret manager.
 - Firebase ID tokens establish user ownership. App Check starts in monitoring mode and is enforced only after real-device validation for Apple App Attest/DeviceCheck and Play Integrity.
 - PostgreSQL queries scope every operation to the authenticated UID. The API owns scan writes and preserves the first consent record per version. Photos remain local-only; no cloud database or photo bucket is used.
 - API payloads are bounded, protected calls require request/locale headers, scans require expiring idempotency keys, and the service applies a per-user sliding-window limit. Production ingress should add a distributed device/edge limit, deadlines, replay telemetry, budgets, and alerts.

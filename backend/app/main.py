@@ -9,8 +9,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, 
 from starlette.middleware.base import RequestResponseEndpoint
 
 from .auth import Principal, authenticated_principal, delete_firebase_user
-from .catalog import EU_ALLERGENS
-from .evaluator import evaluate, normalize
+from .catalog import EU_ALLERGENS, by_text, localized, normalize
+from .evaluator import evaluate
+from .label_correction import CloudflareLabelCorrector, CorrectionUnavailable
 from .models import (
     BarcodeScanRequest,
     ConsentRecord,
@@ -18,6 +19,9 @@ from .models import (
     DataQualityReason,
     FeedbackRequest,
     IngredientScanRequest,
+    LabelCorrectionAvailability,
+    LabelCorrectionRequest,
+    LabelCorrectionSuggestion,
     Restriction,
     RestrictionCandidate,
     RestrictionKind,
@@ -27,7 +31,7 @@ from .models import (
     ScanSource,
 )
 from .off_client import OpenFoodFactsClient
-from .parser import OpenAIIngredientParser, parse_deterministically
+from .parser import parse_label
 from .postgres_storage import PostgresStorage
 from .request_controls import (
     ClientRequestContext,
@@ -44,6 +48,7 @@ def create_app(
     settings: Settings | None = None,
     storage: Storage | None = None,
     off_client: OpenFoodFactsClient | None = None,
+    correction_client: httpx.AsyncClient | None = None,
 ) -> FastAPI:
     resolved_settings = settings or get_settings()
     if storage is not None:
@@ -57,7 +62,8 @@ def create_app(
     else:
         raise RuntimeError("DATABASE_URL is required outside development/test")
     resolved_off_client = off_client or OpenFoodFactsClient(resolved_settings)
-    llm_parser = OpenAIIngredientParser(resolved_settings)
+    label_client = correction_client or httpx.AsyncClient()
+    label_corrector = CloudflareLabelCorrector(resolved_settings, label_client)
     idempotency_cache = IdempotencyCache(resolved_settings.idempotency_ttl_seconds)
     rate_limiter = SlidingWindowRateLimiter(resolved_settings.requests_per_minute)
 
@@ -82,7 +88,11 @@ def create_app(
                 with suppress(asyncio.CancelledError):
                     await cleanup
         finally:
-            await resolved_storage.close()
+            try:
+                await resolved_storage.close()
+            finally:
+                if correction_client is None:
+                    await label_client.aclose()
 
     app = FastAPI(
         title="Allergy Scanner API",
@@ -247,42 +257,74 @@ def create_app(
         idempotency_key: str = Header(alias="Idempotency-Key"),
     ) -> ScanResult:
         rate_limiter.check(principal.uid)
-        cached = idempotency_cache.get(principal.uid, idempotency_key)
-        if cached is not None:
-            return cached
-        profile = await _load_profile(
-            resolved_storage,
-            principal.uid,
-            request.profile_id,
-            inline_profile=request.profile,
-            allow_inline=(
-                resolved_settings.allow_unauthenticated and principal.uid == "local-development"
-            ),
-        )
-        evidence = parse_deterministically(request.text)
+        async with idempotency_cache.serialize(principal.uid, idempotency_key):
+            cached = idempotency_cache.get(principal.uid, idempotency_key)
+            if cached is not None:
+                return cached
+            profile = await _load_profile(
+                resolved_storage,
+                principal.uid,
+                request.profile_id,
+                inline_profile=request.profile,
+                allow_inline=(
+                    resolved_settings.allow_unauthenticated and principal.uid == "local-development"
+                ),
+            )
+            label = parse_label(request.text)
+            corrections = (
+                await label_corrector.suggest_or_fallback(label.evidence)
+                if request.source == ScanSource.LABEL_OCR
+                else []
+            )
+            reasons = []
+            if not label.is_readable:
+                reasons.append(DataQualityReason.LOW_OCR_QUALITY)
+            if not request.user_confirmed_complete_label:
+                reasons.append(DataQualityReason.USER_DID_NOT_CONFIRM)
+            quality = DataQuality(
+                is_complete=label.is_readable and request.user_confirmed_complete_label,
+                reasons=reasons,
+                user_confirmed_complete_label=request.user_confirmed_complete_label,
+            )
+            result = evaluate(
+                profile=profile,
+                source=request.source,
+                evidence=label.evidence,
+                quality=quality,
+                corrections=corrections,
+            )
+            await resolved_storage.save_scan(principal.uid, result)
+            idempotency_cache.put(principal.uid, idempotency_key, result)
+            return result
+
+    @app.get("/v1/label-corrections", response_model=LabelCorrectionAvailability)
+    async def label_correction_availability(
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> LabelCorrectionAvailability:
+        rate_limiter.check(principal.uid)
+        return LabelCorrectionAvailability(available=label_corrector.available)
+
+    @app.post("/v1/label-corrections", response_model=list[LabelCorrectionSuggestion])
+    async def check_label_corrections(
+        request: LabelCorrectionRequest,
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> list[LabelCorrectionSuggestion]:
+        rate_limiter.check(principal.uid)
+        if not label_corrector.available:
+            raise HTTPException(status_code=503, detail="Label correction unavailable")
+        consent = await resolved_storage.load_consent(principal.uid, "2026-08")
+        if consent is None or not consent.adult_confirmed or not consent.health_data_consent:
+            raise HTTPException(status_code=403, detail="Current consent required")
         try:
-            evidence = await llm_parser.parse_when_needed(request.text, evidence)
-        except (httpx.HTTPError, KeyError, TypeError, ValueError):
-            pass
-        reasons = []
-        if not evidence:
-            reasons.append(DataQualityReason.LOW_OCR_QUALITY)
-        if not request.user_confirmed_complete_label:
-            reasons.append(DataQualityReason.USER_DID_NOT_CONFIRM)
-        quality = DataQuality(
-            is_complete=bool(evidence) and request.user_confirmed_complete_label,
-            reasons=reasons,
-            user_confirmed_complete_label=request.user_confirmed_complete_label,
-        )
-        result = evaluate(
-            profile=profile,
-            source=request.source,
-            evidence=evidence,
-            quality=quality,
-        )
-        await resolved_storage.save_scan(principal.uid, result)
-        idempotency_cache.put(principal.uid, idempotency_key, result)
-        return result
+            suggestions = await label_corrector.suggest(parse_label(request.text).evidence)
+        except CorrectionUnavailable:
+            raise HTTPException(status_code=503, detail="Label correction unavailable") from None
+        return [
+            LabelCorrectionSuggestion(original=item.original, suggested=item.suggested)
+            for item in suggestions or []
+        ]
 
     @app.post("/v1/restrictions/resolve", response_model=list[RestrictionCandidate])
     async def resolve_restriction(
@@ -292,8 +334,13 @@ def create_app(
     ) -> list[RestrictionCandidate]:
         rate_limiter.check(principal.uid)
         query = normalize(request.query)
+        exact = by_text(request.query)
+        if exact is not None:
+            return [
+                RestrictionCandidate(restriction=localized(exact, request.locale), canonical=True)
+            ]
         candidates = [
-            RestrictionCandidate(restriction=item, canonical=True)
+            RestrictionCandidate(restriction=localized(item, request.locale), canonical=True)
             for item in EU_ALLERGENS
             if any(
                 query in normalize(value) for value in [item.display_name, item.id, *item.aliases]

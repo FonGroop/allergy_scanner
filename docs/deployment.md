@@ -84,7 +84,7 @@ docker compose restart db api
 docker compose ps
 ```
 
-The API requires Firebase ID and App Check tokens. The server uses `ALLOW_UNAUTHENTICATED=false`, `ENFORCE_APP_CHECK=true`, and `ENABLE_LLM_FALLBACK=false`. OpenAI is optional. Production/staging refuses to start without `DATABASE_URL`; it cannot silently fall back to volatile memory.
+The API requires Firebase ID and App Check tokens. The server uses `ALLOW_UNAUTHENTICATED=false` and `ENFORCE_APP_CHECK=true`. Production and staging require `DATABASE_URL`. Optional Cloudflare OCR correction defaults to `ENABLE_LLM_FALLBACK=false`. See [the label benchmark and setup](multilingual-scanning.md#optional-cloudflare-ocr-correction) before enabling it.
 
 Common failures:
 
@@ -178,6 +178,40 @@ Output: `build/app/outputs/flutter-apk/app-release.apk`.
 
 **Before distributing:** `android/app/build.gradle.kts` currently signs release builds with the debug key. Choose the final application ID, create/back up an upload keystore, configure `android/key.properties`, and update the Gradle release signing configuration. Register the relevant signing fingerprints in Firebase/App Check. A sideloaded release also needs Play Integrity settings that support its distribution; use debug builds and registered debug tokens for initial device checks.
 
+#### Fixing `firebase_app_check/unknown` / `403 App attestation failed`
+
+Release builds use Play Integrity even when installed directly as an APK. Firebase's default policy requires `PLAY_RECOGNIZED`, which an unpublished APK cannot receive. Registering a debug token does not change the release provider.
+
+Enable **Play Integrity API** (`playintegrity.googleapis.com`) in the same Google Cloud project as the Firebase Android app. Enabling Firebase App Check API alone is insufficient. A `400` mentioning `DecodeIntegrityToken` indicates that the Play Integrity API or project linkage must be checked. For Play distribution, link that same project in Play Console → App integrity → Play Integrity API. See [Play Integrity setup](https://developer.android.com/google/play/integrity/setup).
+
+1. Inspect the **actual APK's signing certificate** with Android SDK `apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk`. Register its SHA-256 under the matching Android app in Firebase project settings. When moving to Play App Signing, also register the Play **app signing** certificate; the upload certificate alone does not identify the APK Play installs.
+2. For distribution **exclusively outside Google Play**, configure the Android app's App Check → Play Integrity advanced settings: `PLAY_RECOGNIZED` not required, `LICENSED` not required, minimum device integrity **Device integrity**. This is Firebase's recommended policy for this distribution channel. It accepts versions outside Play while still requiring device attestation; changing this policy affects all installations using this Firebase Android app registration.
+3. Keep App Check enforcement enabled. Do not switch a distributed release to the debug provider or embed a debug token. For Play-only distribution, use Firebase's Play-only policy instead. See [Firebase's distribution-channel settings](https://firebase.google.com/docs/app-check/android/play-integrity-provider#configure_advanced_settings_optional).
+4. Allow configuration changes to propagate, fully close the app, and reopen it. Firebase can temporarily throttle retries after an attestation failure. A provider-policy or fingerprint change alone does not require rebuilding or deleting app data.
+
+On 2026-09-06, the local APK's Firebase project/app IDs matched the native Android registration, but Firebase had no signing fingerprints registered. The APK used this development certificate, now registered in Firebase:
+
+```text
+38:28:CE:7A:A5:7F:F6:CD:12:56:7A:4A:B0:85:10:B1:27:73:7C:7C:8A:8E:1E:2F:4E:B2:DB:65:4A:18:1A:26
+```
+
+This fingerprint identifies the current local test APK, not a future production key. With owner approval, the Android App Check policy in step 2 was applied and read back on 2026-09-06: unrecognized versions allowed, Play licensing optional, and `MEETS_DEVICE_INTEGRITY` required. The missing Play Integrity API was also enabled in `allergyscanner-20608`. App Check service enforcement was not changed.
+
+Verify Play Integrity on a physical Android device using profile mode, which selects the same production provider as release mode. Flutter Driver requires a VM service and cannot run in release mode. This installs a test entrypoint, so restore the normal APK afterward:
+
+```bash
+flutter drive --profile --keep-app-running -d DEVICE_ID \
+  --driver=test_driver/integration_test.dart \
+  --target=integration_test/android_play_integrity_test.dart \
+  --dart-define-from-file=config/production.android.json
+flutter build apk --release --dart-define-from-file=config/production.android.json
+adb -s DEVICE_ID install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+The test requests a fresh App Check token with the production provider, verifies that hosted startup reaches the ready state, and never prints the token or profile data. It restores Flutter's test error handlers after Firebase bootstrap so Crashlytics cannot swallow failures. Keep `--keep-app-running`: otherwise Flutter Driver uninstalls the app at completion and deletes its local data, including its anonymous session. A debug-mode test cannot validate Play Integrity. After restoring the normal release APK, also launch it and verify that startup completes.
+
+On 2026-09-06, the corrected physical-device check passed with the production provider after the API and policy fixes: fresh token obtained and hosted startup reached `AppLoadState.ready`. The original release APK was then restored and visually verified on the connected Android phone: it opened the profile setup screen instead of the Firebase attestation error.
+
 For Google Play, after configuring release signing:
 
 ```bash
@@ -195,6 +229,24 @@ open ios/Runner.xcworkspace
 ```
 
 In Runner's Signing & Capabilities, select your Apple development team, verify the bundle ID matches Firebase, and complete App Check capabilities/provisioning. Use an Apple Developer membership and App Store Connect app record for TestFlight/App Store distribution.
+
+For iPhone release testing, enable the Firebase App Check API in the same Google Cloud project, register the iOS app with the App Attest provider in Firebase App Check, and set its Apple Team ID to match Xcode's signing team. Runner includes the App Attest capability and sets `com.apple.developer.devicecheck.appattest-environment` to `production`; Firebase does not accept Apple's sandbox attestations, even for a release installed directly from your Mac. Keep this entitlement when updating signing. See [Firebase's App Attest setup](https://firebase.google.com/docs/app-check/ios/app-attest-provider).
+
+An App Check `403` containing `SERVICE_DISABLED` means the Firebase App Check API must be enabled; replacing Firebase keys will not fix it. After enabling the API, allow a few minutes for propagation, then rebuild and reinstall. If Xcode reports that the provisioning profile lacks App Attest, refresh automatic signing after enabling the capability for the app's identifier in your Apple developer account.
+
+#### Testing with a free Apple Personal Team
+
+Free Personal Teams cannot sign the App Attest capability. Use a debug build for this account; Runner's Debug configuration uses `RunnerDebug.entitlements` without App Attest, while Profile and Release retain production attestation. The app selects Firebase's debug provider only in debug builds.
+
+Create a private `config/device-test.ios.json` from your iOS configuration, set `APP_ENV` to `development`, and add `FIREBASE_APP_CHECK_DEBUG_TOKEN` containing a UUID registered under the iOS app's Firebase App Check **Manage debug tokens**. Keep the Firebase values and server URL so the app uses Firebase sign-in and the server database. This local file is ignored by Git; keep it and the test build private. The repository does not include a shared debug token. See [Firebase debug provider setup](https://firebase.google.com/docs/app-check/flutter/debug-provider).
+
+Connect and unlock your iPhone, enable Developer Mode, select your Personal Team in Xcode, then run:
+
+```bash
+flutter run --debug --dart-define-from-file=config/device-test.ios.json
+```
+
+Launch debug sessions from your Mac. This tests the app's functionality against the server but does not measure release performance or validate production App Attest. Use a paid Apple Developer team for the production release/TestFlight path below.
 
 ```bash
 flutter build ipa --release --dart-define-from-file=config/production.ios.json

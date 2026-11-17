@@ -13,12 +13,15 @@ class FirebaseBootstrap {
     if (options == null) return false;
 
     await Firebase.initializeApp(options: options);
+    const debugToken = String.fromEnvironment('FIREBASE_APP_CHECK_DEBUG_TOKEN');
     await FirebaseAppCheck.instance.activate(
       providerAndroid: kDebugMode
           ? const AndroidDebugProvider()
           : const AndroidPlayIntegrityProvider(),
       providerApple: kDebugMode
-          ? const AppleDebugProvider()
+          ? const AppleDebugProvider(
+              debugToken: debugToken == '' ? null : debugToken,
+            )
           : const AppleAppAttestWithDeviceCheckFallbackProvider(),
     );
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;

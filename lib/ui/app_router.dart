@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/models/allergy_models.dart';
+import '../domain/models/scan_failure.dart';
 import 'app_view_model.dart';
+import 'core/localization/app_localizations.dart';
 import 'core/widgets/app_shell.dart';
 import 'core/motion/tab_crossfade.dart';
 import 'features/home/home_screen.dart';
@@ -13,17 +15,21 @@ import 'features/result/result_screen.dart';
 import 'features/scan/barcode_scanner_screen.dart';
 import 'features/scan/ingredient_scanner_screen.dart';
 import 'features/scan/scan_view_model.dart';
+import 'route_extra_codec.dart';
 
 class AppRouter {
   AppRouter(this.viewModel)
     : router = GoRouter(
         initialLocation: '/loading',
+        extraCodec: const RouteExtraCodec(),
         refreshListenable: viewModel,
         redirect: (context, state) {
           if (viewModel.loadState == AppLoadState.loading) {
             return state.matchedLocation == '/loading' ? null : '/loading';
           }
-          if (viewModel.loadState == AppLoadState.failure) return '/error';
+          if (viewModel.loadState == AppLoadState.failure) {
+            return state.matchedLocation == '/error' ? null : '/error';
+          }
           if (!viewModel.hasConsent) {
             return state.matchedLocation == '/onboarding'
                 ? null
@@ -104,7 +110,9 @@ class AppRouter {
             path: '/scan/ingredients',
             builder: (context, _) => ChangeNotifierProvider(
               create: (_) => ScanViewModel(
-                repository: viewModel.dependencies.scanRepository,
+                repository:
+                    viewModel.dependencies.localLabelRepository ??
+                    viewModel.dependencies.scanRepository,
                 profile: viewModel.profile!,
               ),
               child: IngredientScannerScreen(
@@ -140,11 +148,51 @@ class _ErrorScreen extends StatelessWidget {
   const _ErrorScreen();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: Text(
-        context.watch<AppViewModel>().error ?? 'Initialization failed',
+  Widget build(BuildContext context) {
+    final viewModel = context.watch<AppViewModel>();
+    final l10n = context.l10n;
+    final messageKey = switch (viewModel.error) {
+      ScanFailureKind.networkUnavailable || ScanFailureKind.scanTimeout
+          when viewModel.hasDeviceHistory =>
+        'connectForSetup',
+      ScanFailureKind.scanTimeout => 'startupTimeout',
+      ScanFailureKind.authenticationFailed => 'startupAuthenticationFailed',
+      final error? => error.name,
+      null => 'unexpectedFailure',
+    };
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_off_outlined, size: 40),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.text('startupFailed'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(l10n.text(messageKey), textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: viewModel.loadState == AppLoadState.loading
+                        ? null
+                        : viewModel.initialize,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.text('retry')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
