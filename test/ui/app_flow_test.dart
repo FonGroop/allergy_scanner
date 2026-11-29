@@ -34,27 +34,30 @@ void main() {
     await tester.pumpWidget(AllergyScannerApp(dependencies: dependencies()));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Sprawdzaj produkty względem jednego profilu bezpieczeństwa'),
-      findsOneWidget,
-    );
+    expect(find.text('Utwórz profil bezpieczeństwa'), findsOneWidget);
     await tester.tap(find.byType(Checkbox).at(0));
     await tester.tap(find.byType(Checkbox).at(1));
     await tester.drag(find.byType(ListView), const Offset(0, -320));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dalej'));
+    await tester.tap(find.byKey(const ValueKey('continue-onboarding')));
     await tester.pumpAndSettle();
 
     expect(find.text('Profil bezpieczeństwa'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Ja');
-    await tester.tap(find.text('Milk'));
-    await tester.ensureVisible(find.text('Zapisz profil'));
+    await tester.ensureVisible(find.text('Mleko'));
+    await tester.tap(find.text('Mleko'));
+    await tester.scrollUntilVisible(
+      find.text('Zapisz profil'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zapisz profil'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Skaner Alergenów · Ja'), findsOneWidget);
-    expect(find.text('Milk'), findsOneWidget);
+    expect(find.text('Skaner Alergenów'), findsOneWidget);
+    expect(find.text('Ja'), findsOneWidget);
+    expect(find.text('Mleko'), findsOneWidget);
   });
 
   testWidgets(
@@ -66,11 +69,16 @@ void main() {
       await tester.tap(find.byType(Checkbox).at(1));
       await tester.drag(find.byType(ListView), const Offset(0, -320));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Dalej'));
+      await tester.tap(find.byKey(const ValueKey('continue-onboarding')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Ja');
-      await tester.tap(find.text('Milk'));
-      await tester.ensureVisible(find.text('Zapisz profil'));
+      await tester.ensureVisible(find.text('Mleko'));
+      await tester.tap(find.text('Mleko'));
+      await tester.scrollUntilVisible(
+        find.text('Zapisz profil'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Zapisz profil'));
       await tester.pumpAndSettle();
@@ -91,7 +99,9 @@ void main() {
 
       expect(find.text('Wykryto konflikt'), findsOneWidget);
       expect(
-        find.textContaining('Aplikacja ma charakter pomocniczy'),
+        find.text(
+          'Przed spożyciem produktu zawsze sprawdź etykietę na opakowaniu.',
+        ),
         findsOneWidget,
       );
     },

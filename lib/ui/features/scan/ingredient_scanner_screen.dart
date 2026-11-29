@@ -14,7 +14,11 @@ import '../../../domain/models/scan_failure.dart';
 import '../../../data/services/scan_failure_mapper.dart';
 import '../../../data/services/image_presentation_service.dart';
 import '../../../domain/repositories/repositories.dart';
+import '../../../domain/use_cases/merge_label_text.dart';
+import '../../../domain/use_cases/prepare_ocr_text.dart';
 import '../../app_view_model.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/checking_for_banner.dart';
 import '../../core/localization/app_localizations.dart';
 import 'scan_view_model.dart';
 
@@ -55,9 +59,8 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
   bool get _readingImage => _stage != IngredientImageStage.idle;
   int _attempt = 0;
   final FocusNode _textFocus = FocusNode();
-  String? _ocrEngine;
+  int _photoCount = 0;
   String? _error;
-  ScanSource _source = ScanSource.manual;
 
   @override
   void dispose() {
@@ -71,144 +74,146 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scan = context.watch<ScanViewModel>();
+    final theme = Theme.of(context);
     final busy = _readingImage || scan.state == ScanLoadState.processing;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.text('labelTitle'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Container(
-            height: 220,
-            decoration: BoxDecoration(
-              color: const Color(0xFF101828),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Stack(
-              children: [
-                Center(
-                  child: Container(
-                    width: 280,
-                    height: 130,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.white70, width: 2),
-                    ),
-                    child: const Icon(
-                      Icons.document_scanner_outlined,
-                      size: 54,
-                      color: Colors.white70,
-                    ),
-                  ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: AppTheme.pageInsets(context, top: 12),
+          children: [
+            const CheckingForBanner(),
+            if (widget.enableImagePicker) ...[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppTheme.viewfinder,
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                if (_readingImage)
-                  const Center(child: CircularProgressIndicator()),
-              ],
-            ),
-          ),
-          if (_readingImage || scan.state == ScanLoadState.processing)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                l10n.text(_readingImage ? _stage.name : 'analyzingLabel'),
-                key: const ValueKey('ingredient-stage'),
-              ),
-            ),
-          if (_stage == IngredientImageStage.readingImage)
-            TextButton(
-              key: const ValueKey('cancel-ocr'),
-              onPressed: () {
-                _attempt++;
-                setState(() => _stage = IngredientImageStage.idle);
-                _textFocus.requestFocus();
-              },
-              child: Text(l10n.text('cancelReading')),
-            ),
-          const SizedBox(height: 12),
-          if (widget.enableImagePicker)
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    key: const ValueKey('take-label-photo'),
-                    onPressed: busy ? null : () => _pick(ImageSource.camera),
-                    icon: const Icon(Icons.camera_alt_outlined),
-                    label: Text(l10n.text('takePhoto')),
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.text('captureLabel'),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.scanMint,
+                          foregroundColor: AppTheme.viewfinder,
+                          disabledBackgroundColor: const Color(0xff345042),
+                          disabledForegroundColor: const Color(0xffc8dece),
+                        ),
+                        key: const ValueKey('take-label-photo'),
+                        onPressed: busy
+                            ? null
+                            : () => _pick(ImageSource.camera),
+                        icon: const Icon(Icons.camera_alt_outlined),
+                        label: Text(
+                          l10n.text(
+                            _photoCount == 0 ? 'takePhoto' : 'addPhoto',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const ValueKey('choose-label-photo'),
-                    onPressed: busy ? null : () => _pick(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_outlined),
-                    label: Text(l10n.text('gallery')),
-                  ),
-                ),
-              ],
-            ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _textController.text.isEmpty
-                      ? l10n.text('manualEntry')
-                      : l10n.text('ocrReview'),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
-              if (_ocrEngine != null) Chip(label: Text(_ocrEngine!)),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('choose-label-photo'),
+                onPressed: busy ? null : () => _pick(ImageSource.gallery),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(l10n.text('gallery')),
+              ),
+              const Divider(height: 28),
             ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const ValueKey('ingredient-text'),
-            controller: _textController,
-            focusNode: _textFocus,
-            readOnly: busy,
-            minLines: 7,
-            maxLines: 14,
-            onChanged: (_) => setState(() {
-              _source = _ocrEngine == null
-                  ? ScanSource.manual
-                  : ScanSource.labelOcr;
-              _confirmedComplete = false;
-            }),
-            decoration: const InputDecoration(
-              hintText: 'Składniki / Ingredients…',
-              alignLabelWithHint: true,
-            ),
-          ),
-          const SizedBox(height: 10),
-          CheckboxListTile(
-            key: const ValueKey('complete-label-confirmation'),
-            value: _confirmedComplete,
-            contentPadding: EdgeInsets.zero,
-            onChanged: busy
-                ? null
-                : (value) =>
-                      setState(() => _confirmedComplete = value ?? false),
-            title: Text(l10n.text('completeConfirm')),
-          ),
-          if (_error != null || scan.error != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                l10n.text(_error ?? scan.error!.name),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+            if (busy) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.text(_readingImage ? _stage.name : 'analyzingLabel'),
+                  key: const ValueKey('ingredient-stage'),
+                ),
+              ),
+            ],
+            if (_stage == IngredientImageStage.readingImage)
+              TextButton(
+                key: const ValueKey('cancel-ocr'),
+                onPressed: () {
+                  _attempt++;
+                  setState(() => _stage = IngredientImageStage.idle);
+                  _textFocus.requestFocus();
+                },
+                child: Text(l10n.text('cancelReading')),
+              ),
+            if (busy) const SizedBox(height: 12),
+            if (_textController.text.contains(labelFragmentSeparator))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(l10n.text('unjoinedPhotoGuidance')),
+              ),
+            TextField(
+              key: const ValueKey('ingredient-text'),
+              controller: _textController,
+              focusNode: _textFocus,
+              readOnly: busy,
+              minLines: 5,
+              maxLines: 12,
+              onChanged: (_) => setState(() => _confirmedComplete = false),
+              decoration: InputDecoration(
+                labelText: l10n.text(
+                  _photoCount == 0 ? 'ingredients' : 'ocrReview',
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                alignLabelWithHint: true,
               ),
             ),
-          FilledButton.icon(
-            key: const ValueKey('analyze-ingredients'),
-            onPressed: busy || _textController.text.trim().isEmpty
-                ? null
-                : _analyze,
-            icon: const Icon(Icons.fact_check_outlined),
-            label: Text(busy ? l10n.text('processing') : l10n.text('analyze')),
-          ),
-        ],
+            const SizedBox(height: 10),
+            CheckboxListTile(
+              key: const ValueKey('complete-label-confirmation'),
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _confirmedComplete,
+              contentPadding: EdgeInsets.zero,
+              onChanged: busy
+                  ? null
+                  : (value) =>
+                        setState(() => _confirmedComplete = value ?? false),
+              title: Text(l10n.text('completeConfirm')),
+            ),
+            if (_error != null || scan.error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.text(_error ?? scan.error!.name),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+              ),
+            FilledButton.icon(
+              key: const ValueKey('analyze-ingredients'),
+              onPressed: busy || _textController.text.trim().isEmpty
+                  ? null
+                  : _analyze,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: Text(
+                busy ? l10n.text('processing') : l10n.text('analyze'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -218,17 +223,14 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
         context.read<ScanViewModel>().state == ScanLoadState.processing) {
       return;
     }
-    final title = context.l10n.text('labelTitle');
+    final title = context.l10n.text('cropLabel');
+    final doneTitle = context.l10n.text('done');
+    final cancelTitle = context.l10n.text('cancel');
+    final colors = Theme.of(context).colorScheme;
     final attempt = ++_attempt;
-    final stopwatch = Stopwatch()..start();
     bool isCurrent() => mounted && attempt == _attempt;
     void stage(IngredientImageStage value) {
       if (!isCurrent()) return;
-      if (kDebugMode) {
-        debugPrint(
-          'Label scan: ${value.name} at ${stopwatch.elapsedMilliseconds} ms',
-        );
-      }
       setState(() => _stage = value);
     }
 
@@ -249,20 +251,34 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
       }
       if (!isCurrent()) return;
       stage(IngredientImageStage.croppingImage);
+      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
       cropped =
           await (widget.cropImage?.call(original.path) ??
               _cropper.cropImage(
                 sourcePath: original.path,
-                maxWidth: 2560,
-                maxHeight: 2560,
-                compressFormat: ImageCompressFormat.jpg,
+                maxWidth: isAndroid ? 4096 : 2560,
+                maxHeight: isAndroid ? 4096 : 2560,
+                compressFormat: isAndroid
+                    ? ImageCompressFormat.png
+                    : ImageCompressFormat.jpg,
                 compressQuality: 95,
                 uiSettings: [
                   AndroidUiSettings(
                     toolbarTitle: title,
+                    toolbarColor: colors.surface,
+                    toolbarWidgetColor: colors.onSurface,
+                    statusBarLight: colors.brightness == Brightness.light,
+                    navBarLight: colors.brightness == Brightness.light,
+                    backgroundColor: colors.surface,
+                    activeControlsWidgetColor: colors.primary,
                     lockAspectRatio: false,
                   ),
-                  IOSUiSettings(title: title, aspectRatioLockEnabled: false),
+                  IOSUiSettings(
+                    title: title,
+                    aspectRatioLockEnabled: false,
+                    doneButtonTitle: doneTitle,
+                    cancelButtonTitle: cancelTitle,
+                  ),
                 ],
               ));
       if (cropped == null || !isCurrent()) return;
@@ -270,13 +286,15 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
       recognition = widget.ocrService.recognize(cropped.path);
       final document = await recognition.timeout(widget.ocrTimeout);
       if (!isCurrent()) return;
-      if (document.fullText.trim().isEmpty) {
+      final prepared = prepareOcrText(document.fullText);
+      if (prepared.isEmpty) {
         throw const ScanFailure(ScanFailureKind.unreadableImage);
       }
-      _textController.text = document.fullText;
+      _textController.text = _photoCount == 0
+          ? prepared
+          : mergeLabelText(_textController.text, prepared);
       setState(() {
-        _source = ScanSource.labelOcr;
-        _ocrEngine = document.engine;
+        _photoCount++;
         _confirmedComplete = false;
       });
     } catch (error) {
@@ -290,12 +308,9 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
         );
       }
     } finally {
-      if (kDebugMode) {
-        debugPrint(
-          'Label scan: finished at ${stopwatch.elapsedMilliseconds} ms',
-        );
+      if (isCurrent()) {
+        setState(() => _stage = IngredientImageStage.idle);
       }
-      if (isCurrent()) setState(() => _stage = IngredientImageStage.idle);
       // A timed-out native operation may still be opening the image. Defer
       // cleanup until it finishes, without keeping the UI in a loading state.
       final originalPath = original?.path;
@@ -331,14 +346,23 @@ class _IngredientScannerScreenState extends State<IngredientScannerScreen> {
 
   Future<void> _analyze() async {
     final app = context.read<AppViewModel>();
+    final owner = app.deviceOwner;
+    final profile = app.scanProfile;
+    final text = _textController.text;
     final result = await context.read<ScanViewModel>().analyzeIngredients(
-      text: _textController.text,
-      source: _source,
+      text: text,
+      source: _photoCount == 0 ? ScanSource.manual : ScanSource.labelOcr,
       confirmedComplete: _confirmedComplete,
       locale: app.locale.languageCode,
+      profile: profile,
     );
-    if (!mounted || result == null) return;
-    app.acceptScanResult(result);
+    if (!mounted || result == null || !app.isCurrentDeviceOwner(owner)) return;
+    app.acceptScanResult(
+      result,
+      labelText: text,
+      analyzedProfile: profile,
+      analyzedUid: owner,
+    );
     if (mounted) context.pushReplacement('/result', extra: result);
   }
 }

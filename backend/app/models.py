@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
@@ -23,6 +24,14 @@ class RestrictionKind(StrEnum):
 class ProfileSubjectType(StrEnum):
     SELF = "self"
     CHILD = "child"
+    PARTNER = "partner"
+    OTHER = "other"
+
+
+PRIMARY_PROFILE_ID = "primary"
+# The account owner plus up to seven household members.
+MAX_HOUSEHOLD_PROFILES = 8
+PROFILE_ID_PATTERN = r"^[A-Za-z0-9_-]{1,64}$"
 
 
 class ScanSource(StrEnum):
@@ -69,7 +78,7 @@ class Restriction(ApiModel):
 
 
 class SafetyProfile(ApiModel):
-    id: str = "primary"
+    id: str = Field(default=PRIMARY_PROFILE_ID, pattern=PROFILE_ID_PATTERN)
     subject_type: ProfileSubjectType
     alias: str = Field(max_length=32)
     restrictions: list[Restriction] = Field(default_factory=list, max_length=40)
@@ -92,6 +101,25 @@ class IngredientEvidence(ApiModel):
     source_span: str | None = None
 
 
+@dataclass(frozen=True)
+class IngredientCorrection:
+    original: IngredientEvidence
+    suggested: IngredientEvidence
+
+
+class LabelCorrectionRequest(ApiModel):
+    text: str = Field(min_length=2, max_length=50_000)
+
+
+class LabelCorrectionAvailability(ApiModel):
+    available: bool
+
+
+class LabelCorrectionSuggestion(ApiModel):
+    original: IngredientEvidence
+    suggested: IngredientEvidence
+
+
 class RestrictionMatch(ApiModel):
     restriction: Restriction
     evidence: IngredientEvidence
@@ -112,6 +140,15 @@ class ProductInfo(ApiModel):
     source_updated_at: datetime | None = None
 
 
+class CheckedPerson(ApiModel):
+    """Who a scan was checked for, as they were at scan time."""
+
+    id: str
+    alias: str
+    subject_type: ProfileSubjectType
+    restriction_ids: list[str] = Field(default_factory=list)
+
+
 class ScanResult(ApiModel):
     id: str
     source: ScanSource
@@ -125,12 +162,17 @@ class ScanResult(ApiModel):
     rule_set_version: str = "eu14-1"
     taxonomy_version: str = "off-daily"
     disclaimer_version: str = "2026-08"
+    checked_for: list[CheckedPerson] = Field(default_factory=list)
 
 
 class BarcodeScanRequest(ApiModel):
     barcode: str = Field(min_length=8, max_length=13, pattern=r"^\d+$")
     profile_id: str = "primary"
     profile: SafetyProfile | None = None
+    # When set, the scan is checked against each of these saved household profiles.
+    profile_ids: list[str] | None = Field(
+        default=None, min_length=1, max_length=MAX_HOUSEHOLD_PROFILES
+    )
 
 
 class IngredientScanRequest(ApiModel):
@@ -138,6 +180,10 @@ class IngredientScanRequest(ApiModel):
     source: ScanSource
     profile_id: str = "primary"
     profile: SafetyProfile | None = None
+    # When set, the scan is checked against each of these saved household profiles.
+    profile_ids: list[str] | None = Field(
+        default=None, min_length=1, max_length=MAX_HOUSEHOLD_PROFILES
+    )
     user_confirmed_complete_label: bool = False
 
 

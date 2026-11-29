@@ -5,7 +5,7 @@ part 'allergy_models.g.dart';
 
 enum RestrictionKind { euAllergen, customAvoid }
 
-enum ProfileSubjectType { self, child }
+enum ProfileSubjectType { self, child, partner, other }
 
 enum ScanSource { barcode, labelOcr, manual }
 
@@ -81,6 +81,23 @@ abstract class IngredientEvidence with _$IngredientEvidence {
       _$IngredientEvidenceFromJson(json);
 }
 
+class IngredientCorrection {
+  const IngredientCorrection({required this.original, required this.suggested});
+
+  final IngredientEvidence original;
+  final IngredientEvidence suggested;
+
+  factory IngredientCorrection.fromJson(Map<String, Object?> json) =>
+      IngredientCorrection(
+        original: IngredientEvidence.fromJson(
+          json['original'] as Map<String, Object?>,
+        ),
+        suggested: IngredientEvidence.fromJson(
+          json['suggested'] as Map<String, Object?>,
+        ),
+      );
+}
+
 @freezed
 abstract class RestrictionMatch with _$RestrictionMatch {
   const factory RestrictionMatch({
@@ -119,6 +136,20 @@ abstract class ProductInfo with _$ProductInfo {
       _$ProductInfoFromJson(json);
 }
 
+/// A household member a scan was checked for, as they were at scan time.
+@freezed
+abstract class CheckedPerson with _$CheckedPerson {
+  const factory CheckedPerson({
+    required String id,
+    required String alias,
+    required ProfileSubjectType subjectType,
+    @Default(<String>[]) List<String> restrictionIds,
+  }) = _CheckedPerson;
+
+  factory CheckedPerson.fromJson(Map<String, Object?> json) =>
+      _$CheckedPersonFromJson(json);
+}
+
 @freezed
 abstract class ScanResult with _$ScanResult {
   const factory ScanResult({
@@ -134,6 +165,7 @@ abstract class ScanResult with _$ScanResult {
     @Default('eu14-1') String ruleSetVersion,
     @Default('local-1') String taxonomyVersion,
     @Default('2026-08') String disclaimerVersion,
+    @Default(<CheckedPerson>[]) List<CheckedPerson> checkedFor,
   }) = _ScanResult;
 
   factory ScanResult.fromJson(Map<String, Object?> json) =>

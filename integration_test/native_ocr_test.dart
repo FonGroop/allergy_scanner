@@ -19,7 +19,8 @@ void main() {
     canvas.drawColor(Colors.white, BlendMode.src);
     final text = TextPainter(
       text: const TextSpan(
-        text: 'INGREDIENTS: MILK, SUGAR, SALT.\nMAY CONTAIN PEANUTS.',
+        text:
+            'INGREDIENTS: MILK, SUGAR, SALT.\nMAY CONTAIN PEANUTS.\nSkładniki: mąka, sól.',
         style: TextStyle(color: Colors.black, fontSize: 140),
       ),
       textDirection: TextDirection.ltr,
@@ -37,7 +38,18 @@ void main() {
           .timeout(const Duration(seconds: 30));
       expect(document.fullText.toLowerCase(), contains('milk'));
       expect(document.fullText.toLowerCase(), contains('peanuts'));
-      expect(document.engine, isNotEmpty);
+      final normalized = document.fullText.toLowerCase();
+      expect(normalized, contains('mąka'));
+      expect(normalized, contains('sól'));
+      if (Platform.isAndroid) {
+        expect(
+          document.engine,
+          const String.fromEnvironment(
+            'EXPECTED_ENGINE',
+            defaultValue: 'ML Kit',
+          ),
+        );
+      }
     } finally {
       text.dispose();
       picture.dispose();

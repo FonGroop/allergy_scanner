@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,15 @@ plugins {
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingPropertiesFile = providers.environmentVariable("ANDROID_SIGNING_PROPERTIES")
+    .map { rootProject.file(it) }
+    .getOrElse(rootProject.file("key.properties"))
+val releaseKeys = if (signingPropertiesFile.isFile) {
+    Properties().apply { signingPropertiesFile.inputStream().use { load(it) } }
+} else {
+    null
 }
 
 android {
@@ -19,22 +30,45 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.allergy_scanner"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    val releaseSigning = releaseKeys?.let { properties ->
+        fun required(key: String): String = properties.getProperty(key)
+            ?.takeIf { it.isNotBlank() }
+            ?: error("Android signing properties must define $key.")
+
+        signingConfigs.create("release") {
+            storeFile = signingPropertiesFile.parentFile.resolve(required("storeFile"))
+            storePassword = required("storePassword")
+            keyAlias = required("keyAlias")
+            keyPassword = required("keyPassword")
         }
+    }
+
+    buildTypes {
+        release { signingConfig = releaseSigning }
+        if (releaseSigning != null) {
+            // Profile-mode device checks use the release App Check provider.
+            getByName("profile") { signingConfig = releaseSigning }
+        }
+    }
+}
+
+if (releaseKeys == null) {
+    val requireReleaseSigning = tasks.register("requireReleaseSigning") {
+        doLast {
+            error("Configure Android release signing in android/key.properties or ANDROID_SIGNING_PROPERTIES.")
+        }
+    }
+    tasks.matching {
+        it.name in setOf("assembleRelease", "bundleRelease", "packageRelease", "packageReleaseBundle")
+    }.configureEach {
+        dependsOn(requireReleaseSigning)
     }
 }
 
@@ -49,6 +83,5 @@ flutter {
 }
 
 dependencies {
-    // Bundled model: ingredient OCR remains available without a network download.
     implementation("com.google.mlkit:text-recognition:16.0.1")
 }

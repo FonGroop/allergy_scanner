@@ -60,6 +60,14 @@ class PostgresStorage:
             raise LookupError("Profile not found")
         return SafetyProfile.model_validate(row["data"])
 
+    async def list_profiles(self, uid: str) -> list[SafetyProfile]:
+        async with self.pool.connection() as connection:
+            cursor = await connection.execute(
+                "SELECT data FROM profiles WHERE user_id = %s ORDER BY profile_id", (uid,)
+            )
+            rows = await cursor.fetchall()
+        return [SafetyProfile.model_validate(row["data"]) for row in rows]
+
     async def save_profile(self, uid: str, profile: SafetyProfile) -> None:
         async with self.pool.connection() as connection:
             await connection.execute(

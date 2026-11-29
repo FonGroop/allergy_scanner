@@ -1,0 +1,1104 @@
+[
+  {
+    "name": "Polish gluten",
+    "text": "Składniki: mąka PSZENNA, skrobia PSZENNA",
+    "restrictions": [
+      "en:gluten"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish crustaceans",
+    "text": "Składniki: ekstrakt z krewetek",
+    "restrictions": [
+      "en:crustaceans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:crustaceans"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish eggs",
+    "text": "Składniki: proszek jajeczny",
+    "restrictions": [
+      "en:eggs"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:eggs"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish fish",
+    "text": "Składniki: filet z łososia",
+    "restrictions": [
+      "en:fish"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:fish"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish egg mixture",
+    "text": "Składniki: mąka ryżowa, masa jajowa pasteryzowana.",
+    "restrictions": ["en:eggs"],
+    "expected": {"mainIngredient": ["en:eggs"]},
+    "status": "danger"
+  },
+  {
+    "name": "Polish mackerel inflection",
+    "text": "Składniki: filety 2 makreli (yba), sól.",
+    "restrictions": ["en:fish"],
+    "expected": {"mainIngredient": ["en:fish"]},
+    "status": "danger"
+  },
+  {
+    "name": "Joined conjunction in a Polish trace list",
+    "text": "Składniki: ryż. Może zawierać SOJĘ iIMLEKO.",
+    "restrictions": ["en:milk"],
+    "expected": {"traceStatement": ["en:milk"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Joined conjunction repair only applies to traces",
+    "text": "Składniki: ryż, iimleko.",
+    "restrictions": ["en:milk"],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Polish peanuts",
+    "text": "Składniki: olej arachidowy",
+    "restrictions": [
+      "en:peanuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish soybeans",
+    "text": "Składniki: lecytyny SOJOWE",
+    "restrictions": [
+      "en:soybeans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish milk",
+    "text": "Składniki: białka mleczne",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Plant butter and milk names do not imply dairy",
+    "text": "Ingredients: coçoa butter, coconut milk powder, peanut butter, masło kakaowe, mleko kokosowe.",
+    "restrictions": ["en:milk", "en:peanuts"],
+    "expected": {"mainIngredient": ["en:peanuts"]},
+    "status": "danger"
+  },
+  {
+    "name": "Plant milk exclusion preserves a separate dairy ingredient",
+    "text": "Ingredients: coconut milk powder (coconut milk, milk protein), cocoa butter, butterfat.",
+    "restrictions": ["en:milk"],
+    "expected": {"mainIngredient": ["en:milk"]},
+    "status": "danger"
+  },
+  {
+    "name": "A facility warning reports traces rather than direct ingredients",
+    "text": "Ingredients: rice. This product is manufactured in a facility that processes peanuts.",
+    "restrictions": ["en:peanuts"],
+    "expected": {"traceStatement": ["en:peanuts"]},
+    "status": "caution"
+  },
+  {
+    "name": "Visually damaged allergen names in a trace statement stay uncertain",
+    "text": "Ingredients: rice. May contain: eqgs, aluten.",
+    "restrictions": ["en:eggs", "en:gluten"],
+    "expected": {"traceStatement": ["en:eggs", "en:gluten"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Trace-only spelling repair preserves negative claims and direct text",
+    "text": "Ingredients: rice, eqgs. May contain: no aluten.",
+    "restrictions": ["en:eggs", "en:gluten"],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Common Polish wording does not suggest eggs or molluscs",
+    "text": "Małe sklepy. Fasola jako źródło białka. Składniki: fasola, woda, sól.",
+    "restrictions": ["en:eggs", "en:molluscs"],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Manufactured on equipment is a trace warning",
+    "text": "Ingredients: rice. Allergy information: manufactured on equipment that processes milk, soy and peanuts.",
+    "restrictions": ["en:milk", "en:soybeans", "en:peanuts"],
+    "expected": {"traceStatement": ["en:milk", "en:soybeans", "en:peanuts"]},
+    "status": "caution"
+  },
+  {
+    "name": "Sulfate does not suggest sulphite",
+    "text": "Ingredients: milk, calcium sulfate, potassium sulphate, siarczan wapnia.",
+    "restrictions": ["en:milk", "en:sulphur-dioxide-and-sulphites"],
+    "expected": {"mainIngredient": ["en:milk"]},
+    "status": "danger"
+  },
+  {
+    "name": "Sulphite warning stays visible next to sulfate",
+    "text": "Ingredients: calcium sulfate, sodium sulfite.",
+    "restrictions": ["en:sulphur-dioxide-and-sulphites"],
+    "expected": {"mainIngredient": ["en:sulphur-dioxide-and-sulphites"]},
+    "status": "danger"
+  },
+  {
+    "name": "Short visual variants in Polish traces are possible matches",
+    "text": "Składniki: ryż. Moze zawieraćsoie i jajai orzechy.",
+    "restrictions": ["en:eggs", "en:soybeans"],
+    "expected": {"traceStatement": ["en:eggs", "en:soybeans"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Damaged gluten-free claim does not hide separate wheat",
+    "text": "GLUTEN FAEE. Składniki: ryż. Może zawierać pszenicę.",
+    "restrictions": ["en:gluten"],
+    "expected": {"traceStatement": ["en:gluten"]},
+    "status": "caution"
+  },
+  {
+    "name": "Polish nuts",
+    "text": "Składniki: pasta z migdałów",
+    "restrictions": [
+      "en:nuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:nuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Leading OCR zero preserves a possible nut ingredient",
+    "text": "Składniki: pasta z 0RŹECHÓW LASKOWYCH. MOŽE ZAWIERAC JAJA.",
+    "restrictions": ["en:nuts"],
+    "expected": {"mainIngredient": ["en:nuts"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Damaged trace heading produces a trace warning",
+    "text": "Ingredients: rice. Rnay conta1n traces of peanuts.",
+    "restrictions": ["en:peanuts"],
+    "expected": {"traceStatement": ["en:peanuts"]},
+    "status": "caution"
+  },
+  {
+    "name": "Polish celery",
+    "text": "Składniki: korzeń selera",
+    "restrictions": [
+      "en:celery"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:celery"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish mustard",
+    "text": "Składniki: nasiona gorczycy",
+    "restrictions": [
+      "en:mustard"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish sesame-seeds",
+    "text": "Składniki: nasiona sezamu",
+    "restrictions": [
+      "en:sesame-seeds"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:sesame-seeds"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish sulphur-dioxide-and-sulphites",
+    "text": "Składniki: z dodatkiem siarczynów",
+    "restrictions": [
+      "en:sulphur-dioxide-and-sulphites"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:sulphur-dioxide-and-sulphites"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish lupin",
+    "text": "Składniki: mąka z łubinu",
+    "restrictions": [
+      "en:lupin"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:lupin"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish molluscs",
+    "text": "Składniki: ekstrakt z małży",
+    "restrictions": [
+      "en:molluscs"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:molluscs"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English gluten",
+    "text": "Ingredients: wheat flour",
+    "restrictions": [
+      "en:gluten"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English crustaceans",
+    "text": "Ingredients: prawns",
+    "restrictions": [
+      "en:crustaceans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:crustaceans"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English eggs",
+    "text": "Ingredients: eggs",
+    "restrictions": [
+      "en:eggs"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:eggs"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English fish",
+    "text": "Ingredients: salmon",
+    "restrictions": [
+      "en:fish"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:fish"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English peanuts",
+    "text": "Ingredients: peanuts",
+    "restrictions": [
+      "en:peanuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English soybeans",
+    "text": "Ingredients: soy lecithin",
+    "restrictions": [
+      "en:soybeans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English milk",
+    "text": "Ingredients: whey powder",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English nuts",
+    "text": "Ingredients: hazelnuts",
+    "restrictions": [
+      "en:nuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:nuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English celery",
+    "text": "Ingredients: celery",
+    "restrictions": [
+      "en:celery"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:celery"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English mustard",
+    "text": "Ingredients: mustard",
+    "restrictions": [
+      "en:mustard"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English sesame-seeds",
+    "text": "Ingredients: sesame seeds",
+    "restrictions": [
+      "en:sesame-seeds"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:sesame-seeds"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English sulphur-dioxide-and-sulphites",
+    "text": "Ingredients: sulphites",
+    "restrictions": [
+      "en:sulphur-dioxide-and-sulphites"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:sulphur-dioxide-and-sulphites"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English lupin",
+    "text": "Ingredients: lupin flour",
+    "restrictions": [
+      "en:lupin"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:lupin"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English molluscs",
+    "text": "Ingredients: mussels",
+    "restrictions": [
+      "en:molluscs"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:molluscs"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Missing OCR accents",
+    "text": "SKLADNIKI: maka pszenna, bialka mleczne, lecytyny sojowe. Moze\nzawierac orzeszki\nziemne.",
+    "restrictions": [
+      "en:gluten",
+      "en:milk",
+      "en:soybeans",
+      "en:peanuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:peanuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Polish trace line wrap",
+    "text": "Składniki: woda. Może\nzawierać mleko, orzechy.",
+    "restrictions": [
+      "en:milk",
+      "en:nuts"
+    ],
+    "expected": {
+      "traceStatement": [
+        "en:milk",
+        "en:nuts"
+      ]
+    },
+    "status": "caution"
+  },
+  {
+    "name": "Polish trace alternate",
+    "text": "Składniki: woda. Śladowe ilości mleka.",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    },
+    "status": "caution"
+  },
+  {
+    "name": "Bilingual section reset",
+    "text": "Składniki: mleko. Może zawierać orzechy. Ingredients: milk. May contain nuts.",
+    "restrictions": [
+      "en:milk",
+      "en:nuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ],
+      "traceStatement": [
+        "en:nuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Custom Polish sugar in English",
+    "text": "Ingredients: sugar, salt.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Custom English sugar in Polish",
+    "text": "Składniki: cukier, sól.",
+    "restrictions": [
+      "custom:sugar"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:sugar"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Do not match partial words",
+    "text": "Ingredients: milkywaybrand, eggplant, nutmeg.",
+    "restrictions": [
+      "en:milk",
+      "en:eggs",
+      "en:nuts"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Peanuts are separate from tree nuts",
+    "text": "Składniki: orzechy arachidowe, orzeszki ziemne.",
+    "restrictions": [
+      "en:nuts"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Peanuts alongside tree nuts",
+    "text": "Składniki: orzechy arachidowe i orzechy laskowe.",
+    "restrictions": [
+      "en:nuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:nuts"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Exempt ingredient alongside wheat",
+    "text": "Ingredients: wheat maltodextrin and wheat flour.",
+    "restrictions": [
+      "en:gluten"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Existing exemption",
+    "text": "Składniki: maltodekstryna pszenna, syrop glukozowy z jęczmienia.",
+    "restrictions": [
+      "en:gluten"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Unknown custom stays exact",
+    "text": "Ingredients: sugar.",
+    "restrictions": [
+      "custom:cukier-kokosowy"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "OCR zero in SOJOWE",
+    "text": "Składniki: lecytyny S0J0WE.",
+    "restrictions": [
+      "en:soybeans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "English absence claims",
+    "text": "Ingredients: water, sugar. Gluten-free. Milk-free.",
+    "restrictions": [
+      "en:gluten",
+      "en:milk"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Polish absence claims",
+    "text": "Składniki: woda. Bez mleka.",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Absence claim does not hide ingredient",
+    "text": "Ingredients: wheat flour, sugar. Gluten-free.",
+    "restrictions": [
+      "en:gluten"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Absence claim does not hide trace",
+    "text": "Ingredients: water. Milk-free. May contain milk.",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    },
+    "status": "caution"
+  },
+  {
+    "name": "Sugar typo ckier",
+    "text": "Składniki: ckier.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo cukire",
+    "text": "Składniki: cukire.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo cuukier",
+    "text": "Składniki: cuukier.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo cukler",
+    "text": "Składniki: cukler.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo ukier",
+    "text": "Składniki: ukier.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo cukie",
+    "text": "Składniki: cukie.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo cuk ier",
+    "text": "Składniki: cuk ier.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Sugar typo cu-\nkier",
+    "text": "Składniki: cu-\nkier.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo suger",
+    "text": "Ingredients: suger",
+    "restrictions": [
+      "en:sugar"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:sugar"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo mleok",
+    "text": "Ingredients: mleok",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo mlekoo",
+    "text": "Ingredients: mlekoo",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo mliko",
+    "text": "Ingredients: mliko",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo mlik",
+    "text": "Ingredients: mlik",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo psznna",
+    "text": "Ingredients: psznna",
+    "restrictions": [
+      "en:gluten"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo lecytyny sojwe",
+    "text": "Ingredients: lecytyny sojwe",
+    "restrictions": [
+      "en:soybeans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo orzeszki ziene",
+    "text": "Ingredients: orzeszki ziene",
+    "restrictions": [
+      "en:peanuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo orzeszkiziemne",
+    "text": "Ingredients: orzeszkiziemne",
+    "restrictions": [
+      "en:peanuts"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo gorczya",
+    "text": "Ingredients: gorczya",
+    "restrictions": [
+      "en:mustard"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Ingredient typo sjoa",
+    "text": "Ingredients: sjoa",
+    "restrictions": [
+      "en:soybeans"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Trace typo",
+    "text": "Składniki: woda. Może zawierać ckier.",
+    "restrictions": [
+      "custom:cukier"
+    ],
+    "expected": {
+      "traceStatement": [
+        "custom:cukier"
+      ]
+    },
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "Exact plus typo",
+    "text": "Ingredients: milk, suger.",
+    "restrictions": [
+      "en:milk",
+      "en:sugar"
+    ],
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:sugar"
+      ]
+    },
+    "status": "danger"
+  },
+  {
+    "name": "Large typo stays unmatched",
+    "text": "Ingredients: ckrr.",
+    "restrictions": [
+      "en:sugar"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Unrelated ingredient words",
+    "text": "Ingredients: rice, water, silk, sour, nutmeg, maltose, money, maize, cream.",
+    "restrictions": [
+      "en:gluten",
+      "en:sugar",
+      "en:soybeans",
+      "en:nuts"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Do not guess short ingredient names",
+    "text": "Ingredients: silk, salt, rye, oil.",
+    "restrictions": [
+      "en:milk",
+      "en:eggs",
+      "en:fish"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Negated typo",
+    "text": "Ingredients: water. Without suger.",
+    "restrictions": [
+      "en:sugar"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Polish negated typo",
+    "text": "Składniki: woda. Bez ckier.",
+    "restrictions": [
+      "en:sugar"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Typo free claim",
+    "text": "Ingredients: water. Mlkeo-free.",
+    "restrictions": [
+      "en:milk"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Unknown exact custom stays exact",
+    "text": "Ingredients: vanila.",
+    "restrictions": [
+      "custom:vanilla"
+    ],
+    "expected": {},
+    "status": "noConflictDetected"
+  },
+  {
+    "name": "Packaging vocabulary does not become an allergen",
+    "text": "Ingredients: rice, pectns, massa di cacao. Low carb. May contain nuts.\nWarunki przechowywania\nWyprodukowano w Krakowie.",
+    "restrictions": ["en:crustaceans", "en:milk", "en:nuts"],
+    "expected": {"traceStatement": ["en:nuts"]},
+    "status": "caution"
+  },
+  {
+    "name": "Joined soy and celery text stays a possible match inside the trace list",
+    "text": "Składniki: ryż. Może zawierać: SO.JE i Sojgiseler.",
+    "restrictions": ["en:soybeans", "en:celery"],
+    "expected": {"traceStatement": ["en:soybeans", "en:celery"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "An egg OCR repair is a possible match even in the ingredient list",
+    "text": "Ingredients: flour, pasteurised eg.",
+    "restrictions": ["en:eggs"],
+    "expected": {"mainIngredient": ["en:eggs"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  },
+  {
+    "name": "A dairy warning counts as milk alongside a separate non-dairy claim",
+    "text": "Ingredients: non-dairy chocolate. May contain dairy.",
+    "restrictions": ["en:milk"],
+    "expected": {"traceStatement": ["en:milk"]},
+    "status": "caution"
+  },
+  {
+    "name": "A truncated soy lecithin source is possible ingredient evidence",
+    "text": "Składniki: emulgator (lecytyny (z so)).",
+    "restrictions": ["en:soybeans"],
+    "expected": {"mainIngredient": ["en:soybeans"]},
+    "status": "caution",
+    "strength": "ambiguous"
+  }
+]

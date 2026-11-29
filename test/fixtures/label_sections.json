@@ -1,0 +1,289 @@
+[
+  {
+    "name": "Polish nutrition panel after wrapped trace warning",
+    "text": "Składniki\nmąka pszenna (mąka, woda), sól 1,5%. Może\nzawierać mleko.\nWartość odżywcza: białko jaj 1 g",
+    "main": ["mąka pszenna (mąka, woda)", "sól 1,5%"],
+    "trace": ["mleko"],
+    "readable": true
+  },
+  {
+    "name": "English nutrition-only crop",
+    "text": "Nutrition Facts\nMilk protein 8 g, sugar 2 g",
+    "main": [],
+    "trace": [],
+    "readable": false
+  },
+  {
+    "name": "Polish nutrition-only crop without heading",
+    "text": "w 100 g\nEnergia 500 kJ\nTłuszcz 2,5 g, cukry 1 g",
+    "main": [],
+    "trace": [],
+    "readable": false
+  },
+  {
+    "name": "Bilingual label resumes ingredients after nutrition",
+    "text": "Składniki: woda. Wartości odżywcze: mleko 5 g.\nIngredients: rice. May contain peanuts.",
+    "main": ["woda", "rice"],
+    "trace": ["peanuts"],
+    "readable": true
+  },
+  {
+    "name": "Unclear fragments alongside readable ingredients",
+    "text": "Składniki: woda, m###o, ..., sól. Może zawierać s[?]z[?]m.",
+    "main": ["woda", "m###o", "...", "sól"],
+    "trace": ["s[?]z[?]m"],
+    "readable": false
+  },
+  {
+    "name": "Visual OCR confusion",
+    "text": "Ingredients: rice. May contain m1l k, m1eko.",
+    "main": ["rice"],
+    "trace": ["m1l k", "m1eko"],
+    "readable": false
+  },
+  {
+    "name": "Known zero normalization remains readable",
+    "text": "Składniki: lecytyny S0J0WE.",
+    "main": ["lecytyny S0J0WE"],
+    "trace": [],
+    "readable": true
+  },
+  {
+    "name": "Original wrapping is retained for evidence",
+    "text": "Ingredients: whey\r\npowder, salt.",
+    "main": ["whey\r\npowder", "salt"],
+    "trace": [],
+    "readable": true
+  },
+  {
+    "name": "Trace-only crop",
+    "text": "Może zawierać mleko, orzechy.",
+    "main": [],
+    "trace": ["mleko", "orzechy"],
+    "readable": false
+  },
+  {
+    "name": "Polish trace heading with OCR carons",
+    "text": "Składniki: mąka pszenna. MOŽE\nZAWIERAČ mleko, orzeszki ziemne.",
+    "main": ["mąka pszenna"],
+    "trace": ["mleko", "orzeszki ziemne"],
+    "readable": true
+  },
+  {
+    "name": "Polish product prefix disambiguates OCR noże",
+    "text": "Składniki: ryż.\nProdukt noże zawierać: orzechy.",
+    "main": ["ryż"],
+    "trace": ["orzechy"],
+    "readable": true
+  },
+  {
+    "name": "Polish additionally heading with a damaged last letter",
+    "text": "Składniki: ryż.\nProdukt moŽe dodatkowO Zawierat:\njaja, mleko (zawiera laktozę).",
+    "main": ["ryż"],
+    "trace": ["jaja", "mleko (zawiera laktozę)"],
+    "readable": true
+  },
+  {
+    "name": "Polish trace heading with a dropped letter after a sentence",
+    "text": "Składniki: ryż, sól. Może zawieać\nsoję.",
+    "main": ["ryż", "sól"],
+    "trace": ["soję"],
+    "readable": true
+  },
+  {
+    "name": "English damaged trace heading after direct contains",
+    "text": "Ingredients: oats.\nCONTAINS: MILK.\nRnay conta1n traces of peanuts.",
+    "main": ["oats", "MILK"],
+    "trace": ["peanuts"],
+    "readable": true
+  },
+  {
+    "name": "A separate suitability claim ends a damaged trace statement",
+    "text": "Składniki: ryż. Može zawierać mleko. Odpowiednie dla osób nietolerujących glutenu.",
+    "main": ["ryż"],
+    "trace": ["mleko"],
+    "readable": true
+  },
+  {
+    "name": "Unsupported language ingredient heading ends a trace statement",
+    "text": "Składniki: ryż. MOŻE ZAWIERAČ SEZAM.\nSudedamosios dalys: cukrus.\nIngredients: oats.",
+    "main": ["ryż", "oats"],
+    "trace": ["SEZAM"],
+    "readable": true
+  },
+  {
+    "name": "Polish noże inside a sentence has no trace meaning",
+    "text": "Składniki: ryż, sól; opis: noże zawierać mogą stal.",
+    "main": ["ryż", "sól", "opis: noże zawierać mogą stal"],
+    "trace": [],
+    "readable": true
+  },
+  {
+    "name": "Direct allergen statement after a nutrition panel",
+    "text": "Nutrition\nEnergy 450 kJ.\nCONTAINS: MILK",
+    "main": ["MILK"],
+    "trace": [],
+    "readable": false
+  },
+  {
+    "name": "Ingredients heading with no list",
+    "text": "Składniki",
+    "main": [],
+    "trace": [],
+    "readable": false
+  },
+  {
+    "name": "Unclosed compound ingredient keeps the scan incomplete",
+    "text": "Ingredients: rice, seasoning (salt, sugar. May contain peanuts.",
+    "main": ["rice", "seasoning (salt, sugar"],
+    "trace": ["peanuts"],
+    "readable": false
+  },
+  {
+    "name": "A French ingredient list ends an English trace statement",
+    "text": "Ingredients: wheat flour. May contain nuts. Ingrédients : huile de soya.\n(PL) Składniki: mąka pszenna.",
+    "main": ["wheat flour", "mąka pszenna"],
+    "trace": ["nuts"],
+    "readable": true
+  },
+  {
+    "name": "Allergy advice without a colon and facility warning",
+    "text": "Ingredients: rice. ALLERGY ADVICE CONTAINS MILK. Manufactured in a facility that processes nuts. Best before: 28/12/2026.",
+    "main": ["rice", "MILK"],
+    "trace": ["that processes nuts"],
+    "readable": true
+  },
+  {
+    "name": "Damaged trace declaration run into its first allergen",
+    "text": "Sktadmiki: mąka pszenna. Może zawlerimlek, jaja, nasiona sezamu.",
+    "main": ["mąka pszenna"],
+    "trace": ["mlek", "jaja", "nasiona sezamu"],
+    "readable": true
+  },
+  {
+    "name": "Empty trace statement requires review",
+    "text": "Ingredients: rice. May contain:\nBest before: 28/12/2026.",
+    "main": ["rice"],
+    "trace": [],
+    "readable": false
+  },
+  {
+    "name": "Garbled ingredient with a slash between confused zeros requires review",
+    "text": "Składniki: ryż, lecytyny S0/0WE.",
+    "main": ["ryż", "lecytyny S0/0WE"],
+    "trace": [],
+    "readable": false
+  },
+  {
+    "name": "A truncated lecithin source requires review",
+    "text": "Skadnik: mąka pszenna, emulgator (lecytyny z s0). Produkt moie zawierać jajka.",
+    "main": ["mąka pszenna", "emulgator (lecytyny z s0). Produkt"],
+    "trace": ["jajka"],
+    "readable": false
+  },
+  {
+    "name": "Polish Android OCR variants in a trace heading",
+    "text": "Skadniki: mąka pszenna. Produkt mo2e zavierać: orzechy, mleko.",
+    "main": ["mąka pszenna. Produkt"],
+    "trace": ["orzechy", "mleko"],
+    "readable": true
+  },
+  {
+    "name": "A direct contains line can interrupt a facility warning in OCR reading order",
+    "text": "Ingredients: rice. This product is manufactured ina facility\nContains MILK.\nthat processes nuts and peanuts.",
+    "main": ["rice. This product is", "MILK"],
+    "trace": ["nuts and peanuts"],
+    "readable": false
+  },
+  {
+    "name": "A serving suggestion does not extend the trace list",
+    "text": "Skadniki: filety ze śledzia. Może zavierać: mleko, jaja.\nPropozycjapodania.\nFILETY ZE SLEDZIA",
+    "main": ["filety ze śledzia"],
+    "trace": ["mleko", "jaja"],
+    "readable": true
+  },
+  {
+    "name": "May be present starts a trace list after direct ingredients",
+    "text": "NGREDIENTS: wheat flour, water.\nCONTAINS WHEAT.\nMAY BE PRESENT: CRUSTACEA, EGG, MILK.",
+    "main": ["wheat flour", "water", "WHEAT"],
+    "trace": ["CRUSTACEA", "EGG", "MILK"],
+    "readable": true
+  },
+  {
+    "name": "A Polish trace heading can touch its first word",
+    "text": "Sikadniki: ryż. Moze zawieraćsoie i nasiona sezamu.\nOpalowanie zawiera około 6 porcji.\nmąka pszenna",
+    "main": ["ryż"],
+    "trace": ["soie i nasiona sezamu"],
+    "readable": true
+  },
+  {
+    "name": "Polish trace qualifier is part of one heading",
+    "text": "Składniki: ryż. Może również zawierać: śladowe ilości mleka.",
+    "main": ["ryż"],
+    "trace": ["mleka"],
+    "readable": true
+  },
+  {
+    "name": "Damaged factory warning ends at the nutrition panel",
+    "text": "Ingredients: peas. Produced\nin a foctory that handles milk, nuts.\nNUTRITIONALS\nMilk protein 4 g",
+    "main": ["peas"],
+    "trace": ["that handles milk", "nuts"],
+    "readable": true
+  },
+  {
+    "name": "Foreign language marker stops an earlier trace section",
+    "text": "Ingredients: sesame pulp. May contain nuts. (TR) Tahin Helva. Sesame.\nSkładniki: miazga sezamowa.",
+    "main": ["sesame pulp", "miazga sezamowa"],
+    "trace": ["nuts"],
+    "readable": true
+  },
+  {
+    "name": "Trace amounts remain separate from a direct contains declaration",
+    "text": "Ingredients: rice, sugar.\nContains milk. Also\ncontains trace amounts of egg, soy and nuts.\nStorage: Store in a dry place.",
+    "main": ["rice", "sugar", "milk. Also"],
+    "trace": ["egg", "soy and nuts"],
+    "readable": true
+  },
+  {
+    "name": "Preparation and storage headings are separate from the ingredients and trace list",
+    "text": "Sposób przygotowania: dodać mleko.\nSitadniki: mąka pszenna,\n100 g\nżółtko jaja, sól.\nMoze zawierat seler.\nWARUNKI PRZECHOWYWANIA\nWyprodukowano w Krakowie.",
+    "main": ["mąka pszenna", "100 g\nżółtko jaja", "sól"],
+    "trace": ["seler"],
+    "readable": true
+  },
+  {
+    "name": "The next language's product name does not extend the warning",
+    "text": "Składniki: ryż. Może zawierać orzechy.\nGB Cream crackers. Ingredients: milk.",
+    "main": ["ryż", "milk"],
+    "trace": ["orzechy"],
+    "readable": true
+  },
+  {
+    "name": "Damaged trace text stays incomplete after removing the storage instructions",
+    "text": "Składniki: mąka ryżowa. Może zawierać orzeszki ziemne, srem. Sposób przechowywania: w suchym miejscu.",
+    "main": ["mąka ryżowa"],
+    "trace": ["orzeszki ziemne", "srem"],
+    "readable": false
+  },
+  {
+    "name": "A possible presence heading starts a Polish trace statement",
+    "text": "Składniki: mąka owsiana. Možliwa obecność MLEKA.",
+    "main": ["mąka owsiana"],
+    "trace": ["MLEKA"],
+    "readable": true
+  },
+  {
+    "name": "An unaligned photo starts a new section after a nutrition crop",
+    "text": "Nutrition Facts\nEnergy 400 kJ, fat 2 g\n---\nMilk powder, sugar.\nMay contain peanuts.",
+    "main": ["Milk powder", "sugar"],
+    "trace": ["peanuts"],
+    "readable": true
+  },
+  {
+    "name": "A photo boundary ends the previous trace section",
+    "text": "Składniki: ryż. Może zawierać orzeszki ziemne.\n---\nmleko w proszku, sól",
+    "main": ["ryż", "mleko w proszku", "sól"],
+    "trace": ["orzeszki ziemne"],
+    "readable": true
+  }
+]

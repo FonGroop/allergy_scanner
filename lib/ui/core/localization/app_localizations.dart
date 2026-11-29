@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../domain/catalog/ingredient_vocabulary.dart';
+import '../../../domain/models/allergy_models.dart';
+
 class AppLocalizations {
   const AppLocalizations(this.locale);
 
@@ -14,8 +17,190 @@ class AppLocalizations {
   String text(String key) =>
       (_values[locale.languageCode] ?? _values['en']!)[key] ?? key;
 
+  String restrictionName(Restriction restriction) =>
+      IngredientVocabulary.forRestriction(
+        restriction,
+      )?.name(locale.languageCode) ??
+      restriction.displayName;
+
+  String ingredientName(String id, String fallback) {
+    final term = IngredientVocabulary.byId(id);
+    if (term != null) return term.name(locale.languageCode);
+    final key = 'ingredient:$id';
+    final translated = text(key);
+    return translated == key ? fallback : translated;
+  }
+
+  /// How a household member relates to the account owner.
+  String relation(ProfileSubjectType type, {bool owner = false}) => owner
+      ? text('relationSelf')
+      : text(switch (type) {
+          ProfileSubjectType.partner => 'relationPartner',
+          ProfileSubjectType.child => 'relationChild',
+          ProfileSubjectType.self ||
+          ProfileSubjectType.other => 'relationOther',
+        });
+
+  /// Fills a `{name}`-style placeholder.
+  String format(String key, Map<String, String> values) => values.entries.fold(
+    text(key),
+    (value, entry) => value.replaceAll('{${entry.key}}', entry.value),
+  );
+
+  String scanSource(ScanSource source) => text(switch (source) {
+    ScanSource.barcode => 'barcodeSource',
+    ScanSource.labelOcr => 'labelSource',
+    ScanSource.manual => 'manualEntry',
+  });
+
   static const _values = <String, Map<String, String>>{
     'en': {
+      'matchedRestrictions': 'Matched ingredients',
+      'deleteAccount': 'Delete account and data',
+      'confirmLocalDelete':
+          'Permanently delete this profile and its saved scans from this device?',
+      'enterPassword': 'Enter your password.',
+      'noIngredientFound': 'No matching ingredient. Try another name.',
+      'scanProduct': 'Check a product',
+      'barcodeActionHint': 'Look up a packaged food',
+      'labelActionHint': 'Photograph or type the ingredients',
+      'whoFor': 'Who is this profile for?',
+      'chooseAllergens': 'Select the allergens you want to check for.',
+      'selectedCount': 'Selected',
+      'chooseIngredients': 'Choose allergens',
+      'optionalGuardian': 'For parents and guardians',
+      'yourAccount': 'Your account',
+      'showPassword': 'Show password',
+      'hidePassword': 'Hide password',
+      'filters': 'Filters',
+      'clearFilters': 'Clear filters',
+      'manualBarcode': 'Enter the number manually',
+      'captureLabel': 'Photograph the ingredients',
+      'historyDeviceDelete':
+          'Permanently remove all scans saved on this device?',
+      'historyOnlineDelete':
+          'Permanently remove all scans from online history?',
+      'feedbackFailed': 'Could not send the report. Please try again.',
+      'noHistoryHint': 'Your results will appear here after your first scan.',
+      'ingredients': 'Ingredients',
+      'cropLabel': 'Crop label photo',
+      'turnTorchOn': 'Turn flashlight on',
+      'turnTorchOff': 'Turn flashlight off',
+      'barcodeCameraPermission':
+          'Allow camera access in Settings to scan a barcode.',
+      'barcodeCameraUnavailable':
+          'Camera unavailable. Enter the barcode number below.',
+      'incompleteEvidence':
+          'The available ingredient information is incomplete.',
+      'productDataAttribution': 'Product data from Open Food Facts',
+      'connectForSetup':
+          'Connect to the internet once to set up label scanning.',
+      'onThisDevice': 'On this device',
+      'onlineHistory': 'Online history',
+      'signOut': 'Sign out',
+      'signOutFailed': 'Could not sign out. Try again.',
+      'signIn': 'Sign in',
+      'signInFailed': 'Could not sign in. Check your details and try again.',
+      'continueGuest': 'Continue as a guest',
+      'exportSaved': 'Export saved.',
+      'exportSavedIos':
+          'Export saved in Files under On My iPhone or iPad, in the Allergy Scanner folder.',
+      'exportFailed': 'Could not export the data. Try again.',
+      'deviceHistoryError': 'Could not open the scans saved on this phone.',
+      'onlineChangeFailed':
+          'Could not save the change. Check your connection and try again.',
+      'deleteFailed': 'Could not delete the data. Try again.',
+      'barcodeNeedsInternet':
+          'Barcode lookup needs internet. Retry or scan the label.',
+      'checkWithAi': 'Check with AI',
+      'checkWithAiDisclosure':
+          'Send the reviewed label text to the server to check for spelling errors?',
+      'aiCheckFailed':
+          'AI check unavailable. Your device result is still saved.',
+      'aiCheckNoMatch': 'The AI check found no additional possible matches.',
+      'aiCheckAddedMatch': 'Possible matches were added. Check the label.',
+      'possibleIngredient': 'Possible ingredient match',
+      'possibleTrace': 'Possible match in trace warning',
+      'ingredient:en:added-sugar': 'Added sugar',
+      'ingredient:en:disaccharide': 'Disaccharide',
+      "ingredient:en:wheat": "Wheat",
+      "ingredient:en:wheat-flour": "Wheat flour",
+      "ingredient:en:wheat-starch": "Wheat starch",
+      "ingredient:en:rye": "Rye",
+      "ingredient:en:barley": "Barley",
+      "ingredient:en:oats": "Oats",
+      "ingredient:en:oat": "Oat",
+      "ingredient:en:spelt": "Spelt",
+      "ingredient:en:almond": "Almond",
+      "ingredient:en:almonds": "Almonds",
+      "ingredient:en:hazelnut": "Hazelnut",
+      "ingredient:en:hazelnuts": "Hazelnuts",
+      "ingredient:en:walnut": "Walnut",
+      "ingredient:en:walnuts": "Walnuts",
+      "ingredient:en:cashew-nuts": "Cashews",
+      "ingredient:en:pistachio": "Pistachio",
+      "ingredient:en:soy-lecithin": "Soy lecithin",
+      "ingredient:en:soya-lecithin": "Soy lecithin",
+      "ingredient:en:soybean": "Soybean",
+      "ingredient:en:whey": "Whey",
+      "ingredient:en:whey-powder": "Whey powder",
+      "ingredient:en:casein": "Casein",
+      "ingredient:en:milk-powder": "Milk powder",
+      "ingredient:en:skimmed-milk-powder": "Skimmed milk powder",
+      "ingredient:en:skimmed-milk": "Skimmed milk",
+      "ingredient:en:whole-milk-powder": "Whole milk powder",
+      "ingredient:en:lactose": "Lactose",
+      "ingredient:en:butter": "Butter",
+      "ingredient:en:cream": "Cream",
+      "ingredient:en:cheese": "Cheese",
+      "ingredient:en:egg": "Egg",
+      "ingredient:en:egg-white": "Egg white",
+      "ingredient:en:egg-yolk": "Egg yolk",
+      "ingredient:en:egg-powder": "Egg powder",
+
+      "cancel": "Cancel",
+      "confirmRestriction": "Confirm the matching restriction",
+      "keepProfile": "Keep this profile across devices",
+      "continueGoogle": "Continue with Google",
+      "continueApple": "Continue with Apple",
+      "signInWithEmail": "Sign in with email",
+      "createWithEmail": "Create an account with email",
+      "createAccount": "Create account",
+      "createAccountFailed": "Could not create your account. Please try again.",
+      "emailAlreadyUsed": "This email is already in use.",
+      "emailAlreadyUsedGuest":
+          "This email already has an account. Use “I already have an account” to sign in.",
+      "signInExisting": "I already have an account",
+      "switchAccountTitle": "Sign in to an existing account?",
+      "switchAccountBody":
+          "You will switch to that account's profile and history. The guest profile and scans on this phone are not moved to it and will be removed from this phone. To keep them, create a new account instead.",
+      "switchAccountConfirm": "Sign in",
+      "googleAccountExists":
+          "This Google account already has a profile. Sign in to it instead?",
+      "accountLinked": "Account linked.",
+      "linkEmailAccount": "Link email account",
+      "email": "Email",
+      "password": "Password",
+      "link": "Link account",
+      "accountLinkFailed": "Could not link your account. Please try again.",
+      "authInvalidEmail": "Enter a valid email address.",
+      "authWeakPassword": "Choose a stronger password (at least 6 characters).",
+      "authAlreadyUsed": "This account is already linked to another profile.",
+      "authCancelled": "Sign-in was cancelled.",
+      "authUnavailable": "This sign-in method is unavailable.",
+      "authRecentLogin": "Please sign in again before continuing.",
+      "authTooManyRequests": "Too many attempts. Please try again later.",
+      "restrictionResolveFailed":
+          "Could not check this ingredient. Please try again.",
+      "barcodeSource": "Barcode",
+      "labelSource": "Label photo",
+      "done": "Done",
+
+      'startupFailed': 'Could not load your profile',
+      'startupTimeout':
+          'The server is taking too long to respond. Please try again.',
+      'startupAuthenticationFailed':
+          'Your session could not be verified. Try again.',
       'networkUnavailable':
           'Cannot reach the server. Check your connection and try again.',
       'scanTimeout':
@@ -33,25 +218,57 @@ class AppLocalizations {
       'analyzingLabel': 'Analyzing ingredients…',
       'cancelReading': 'Cancel reading',
       'retry': 'Try again',
-      'historyWarning':
-          'History could not be synchronized. Your current result is still available.',
+      'historyWarning': 'Could not sync scan history.',
       'ocrTimeout':
           'Reading the photo took too long. Try another photo or enter ingredients manually.',
       'appName': 'Allergy Scanner',
       'continue': 'Continue',
-      'onboardingTitle': 'Check products against one safety profile',
-      'onboardingBody':
-          'The app supports your label check. It never replaces the package label or medical advice.',
+      'onboardingTitle': 'Set up your safety profile',
       'adultConsent': 'I confirm that I am at least 18 years old.',
       'healthConsent':
           'I explicitly consent to processing allergy and intolerance data for product checks.',
       'guardianConsent':
           'I am the parent or legal guardian if this profile represents a child.',
+      'household': 'Household',
+      'householdHint':
+          'Add the people you shop or cook for. Each person keeps their own allergens.',
+      'addPerson': 'Add person',
+      'householdFull': 'A household can have up to 8 people.',
+      'relationSelf': 'You',
+      'relationPartner': 'Partner',
+      'relationChild': 'Child',
+      'relationOther': 'Other person',
+      'ownProfileFor': 'Your profile is for',
+      'partner': 'Partner',
+      'otherPerson': 'Someone else',
+      'whoIsThis': 'Who is this?',
+      'personName': 'Name',
+      'newPerson': 'New person',
+      'editPerson': 'Edit person',
+      'savePerson': 'Save person',
+      'removePerson': 'Remove person',
+      'confirmRemovePerson':
+          'Remove {name} from your household? Products will no longer be checked for their allergens.',
+      'noAllergensSelected': 'No allergens selected yet',
+      'checkingFor': 'Checking for',
+      'everyone': 'Everyone',
+      'change': 'Change',
+      'whoWillEat': 'Who will eat it?',
+      'whoWillEatHint':
+          'Products are checked against the allergens of everyone you select.',
+      'addFamilyMember': 'Add a family member',
+      'checkedFor': 'Checked for',
+      'notSafeFor': 'Conflict for {names}',
+      'checkFor': 'Check carefully for {names}',
+      'safeForAll': 'No conflicts found for anyone selected',
+      'concerns': 'Concerns: {names}',
+      'personNoConflict': 'No conflict found',
+      'personInconclusive': 'Could not be determined',
+      'checkingForScan': 'Checking for: {names}',
       'profileTitle': 'Safety profile',
       'self': 'Myself',
       'child': 'A child',
-      'alias': 'Profile alias',
-      'aliasHint': 'For example: Me or Child A',
+      'alias': 'Profile name',
       'euAllergens': 'EU regulated allergens',
       'customAvoids': 'Other ingredients to avoid',
       'customHint': 'Add one ingredient',
@@ -60,33 +277,35 @@ class AppLocalizations {
       'home': 'Home',
       'history': 'History',
       'profile': 'Profile',
-      'scanProduct': 'Scan a product',
       'scanBarcode': 'Scan barcode',
       'scanLabel': 'Scan ingredient label',
-      'profileSummary': 'Active restrictions',
       'recentScans': 'Recent scans',
+      'viewAllScans': 'View all',
       'noScans': 'No scans yet.',
       'searchHistory': 'Search history',
       'lastThirtyDays': 'Last 30 days',
       'noMatchingScans': 'No scans match these filters.',
       'barcodeTitle': 'Barcode scanner',
-      'barcodeGuidance': 'Align an EAN or UPC barcode inside the frame.',
       'barcodeNumber': 'Barcode number',
       'useCode': 'Check barcode',
-      'invalidBarcode':
-          'Enter a valid EAN/UPC barcode with a correct check digit.',
+      'invalidBarcode': 'Enter the full number printed below the barcode.',
       'scanAgain': 'Scan again',
       'ingredientsInstead': 'Scan ingredients instead',
       'labelTitle': 'Ingredient scanner',
       'takePhoto': 'Take photo',
-      'gallery': 'Gallery',
+      'addPhoto': 'Add photo',
+      'unjoinedPhotoGuidance':
+          'Check the order of the label sections before confirming.',
+      'gallery': 'Choose photo',
       'imageRequestInProgress': 'The camera is already opening. Please wait.',
       'imagePermissionDenied':
-          'Camera or photo access was denied. Enable it in iPhone Settings.',
+          'Camera or photo access was denied. Enable it in Settings.',
       'imageCaptureFailed': 'The image could not be opened. Please try again.',
-      'ocrReview': 'Review recognized text',
+      'ocrReview': 'Review text for analysis',
+      'analyzedText': 'Label text used in analysis',
+      'possibleReading': 'Possible reading',
       'completeConfirm':
-          'I confirm this includes the complete ingredients section and every “may contain” statement.',
+          'I checked this text against the package. It includes the full ingredients list and every “may contain” statement.',
       'analyze': 'Analyze ingredients',
       'manualEntry': 'Manual entry',
       'processing': 'Processing…',
@@ -98,8 +317,7 @@ class AppLocalizations {
       'mainIngredient': 'Main ingredient',
       'traceStatement': 'Trace warning',
       'disclaimer':
-          'This app is only an aid. Always verify the current physical label before consuming the product.',
-      'scanAnother': 'Scan another product',
+          'Always check the package label before consuming the product.',
       'repeatScan': 'Repeat scan',
       'reportResult': 'Report an incorrect result',
       'feedbackHint': 'What appears incorrect?',
@@ -114,9 +332,153 @@ class AppLocalizations {
       'confirmDelete': 'Permanently delete the account and all data?',
       'language': 'Language',
       'editProfile': 'Edit profile',
-      'offlineResult': 'A connection is required to finish barcode analysis.',
     },
     'pl': {
+      'matchedRestrictions': 'Pasujące składniki',
+      'deleteAccount': 'Usuń konto i dane',
+      'confirmLocalDelete':
+          'Trwale usunąć ten profil i zapisane skany z tego urządzenia?',
+      'enterPassword': 'Wpisz hasło.',
+      'noIngredientFound': 'Nie znaleziono składnika. Spróbuj innej nazwy.',
+      'scanProduct': 'Sprawdź produkt',
+      'barcodeActionHint': 'Wyszukaj produkt po kodzie',
+      'labelActionHint': 'Zrób zdjęcie składu lub wpisz go ręcznie',
+      'whoFor': 'Dla kogo jest ten profil?',
+      'chooseAllergens': 'Wybierz alergeny, które chcesz wykrywać.',
+      'selectedCount': 'Wybrano',
+      'chooseIngredients': 'Wybierz alergeny',
+      'optionalGuardian': 'Dla rodziców i opiekunów',
+      'yourAccount': 'Twoje konto',
+      'showPassword': 'Pokaż hasło',
+      'hidePassword': 'Ukryj hasło',
+      'filters': 'Filtry',
+      'clearFilters': 'Wyczyść filtry',
+      'manualBarcode': 'Wpisz numer ręcznie',
+      'captureLabel': 'Zrób zdjęcie składu',
+      'historyDeviceDelete':
+          'Trwale usunąć wszystkie skany zapisane na tym urządzeniu?',
+      'historyOnlineDelete': 'Trwale usunąć wszystkie skany z historii online?',
+      'feedbackFailed': 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.',
+      'noHistoryHint': 'Po pierwszym skanowaniu zobaczysz tutaj swoje wyniki.',
+      'ingredients': 'Składniki',
+      'cropLabel': 'Przytnij zdjęcie etykiety',
+      'turnTorchOn': 'Włącz latarkę',
+      'turnTorchOff': 'Wyłącz latarkę',
+      'barcodeCameraPermission':
+          'Włącz dostęp do aparatu w ustawieniach, aby zeskanować kod kreskowy.',
+      'barcodeCameraUnavailable':
+          'Aparat jest niedostępny. Wpisz numer kodu kreskowego poniżej.',
+      'incompleteEvidence': 'Dostępne informacje o składnikach są niepełne.',
+      'productDataAttribution': 'Dane produktu z Open Food Facts',
+      'connectForSetup':
+          'Połącz się raz z internetem, aby skonfigurować skanowanie etykiet.',
+      'onThisDevice': 'Na tym urządzeniu',
+      'onlineHistory': 'Historia online',
+      'signOut': 'Wyloguj się',
+      'signOutFailed': 'Nie udało się wylogować. Spróbuj ponownie.',
+      'signIn': 'Zaloguj się',
+      'signInFailed':
+          'Nie udało się zalogować. Sprawdź dane i spróbuj ponownie.',
+      'continueGuest': 'Kontynuuj jako gość',
+      'exportSaved': 'Zapisano plik z danymi.',
+      'exportSavedIos':
+          'Plik zapisano w aplikacji Pliki, w folderze Allergy Scanner na tym urządzeniu.',
+      'exportFailed': 'Nie udało się wyeksportować danych. Spróbuj ponownie.',
+      'deviceHistoryError':
+          'Nie udało się otworzyć skanów zapisanych na tym telefonie.',
+      'onlineChangeFailed':
+          'Nie udało się zapisać zmian. Sprawdź połączenie i spróbuj ponownie.',
+      'deleteFailed': 'Nie udało się usunąć danych. Spróbuj ponownie.',
+      'barcodeNeedsInternet':
+          'Wyszukiwanie po kodzie wymaga internetu. Spróbuj ponownie lub zeskanuj etykietę.',
+      'checkWithAi': 'Sprawdź z AI',
+      'checkWithAiDisclosure':
+          'Czy wysłać sprawdzony tekst etykiety do serwera, aby wykryć błędy w pisowni?',
+      'aiCheckFailed':
+          'Sprawdzanie z AI jest niedostępne. Wynik nadal jest zapisany na telefonie.',
+      'aiCheckNoMatch': 'AI nie znalazła dodatkowych możliwych dopasowań.',
+      'aiCheckAddedMatch': 'Dodano możliwe dopasowania. Sprawdź etykietę.',
+      'possibleIngredient': 'Możliwe dopasowanie składnika',
+      'possibleTrace': 'Możliwe dopasowanie w ostrzeżeniu o śladach',
+      'ingredient:en:added-sugar': 'Dodany cukier',
+      'ingredient:en:disaccharide': 'Dwucukier',
+      "ingredient:en:wheat": "Pszenica",
+      "ingredient:en:wheat-flour": "Mąka pszenna",
+      "ingredient:en:wheat-starch": "Skrobia pszenna",
+      "ingredient:en:rye": "Żyto",
+      "ingredient:en:barley": "Jęczmień",
+      "ingredient:en:oats": "Owies",
+      "ingredient:en:oat": "Owies",
+      "ingredient:en:spelt": "Orkisz",
+      "ingredient:en:almond": "Migdał",
+      "ingredient:en:almonds": "Migdały",
+      "ingredient:en:hazelnut": "Orzech laskowy",
+      "ingredient:en:hazelnuts": "Orzechy laskowe",
+      "ingredient:en:walnut": "Orzech włoski",
+      "ingredient:en:walnuts": "Orzechy włoskie",
+      "ingredient:en:cashew-nuts": "Orzechy nerkowca",
+      "ingredient:en:pistachio": "Pistacja",
+      "ingredient:en:soy-lecithin": "Lecytyna sojowa",
+      "ingredient:en:soya-lecithin": "Lecytyna sojowa",
+      "ingredient:en:soybean": "Soja",
+      "ingredient:en:whey": "Serwatka",
+      "ingredient:en:whey-powder": "Serwatka w proszku",
+      "ingredient:en:casein": "Kazeina",
+      "ingredient:en:milk-powder": "Mleko w proszku",
+      "ingredient:en:skimmed-milk-powder": "Odtłuszczone mleko w proszku",
+      "ingredient:en:skimmed-milk": "Odtłuszczone mleko",
+      "ingredient:en:whole-milk-powder": "Pełne mleko w proszku",
+      "ingredient:en:lactose": "Laktoza",
+      "ingredient:en:butter": "Masło",
+      "ingredient:en:cream": "Śmietana",
+      "ingredient:en:cheese": "Ser",
+      "ingredient:en:egg": "Jajo",
+      "ingredient:en:egg-white": "Białko jaja",
+      "ingredient:en:egg-yolk": "Żółtko jaja",
+      "ingredient:en:egg-powder": "Jaja w proszku",
+
+      "cancel": "Anuluj",
+      "confirmRestriction": "Potwierdź pasujące ograniczenie",
+      "keepProfile": "Korzystaj z profilu na różnych urządzeniach",
+      "continueGoogle": "Kontynuuj z Google",
+      "continueApple": "Kontynuuj z Apple",
+      "signInWithEmail": "Zaloguj się przez e-mail",
+      "createWithEmail": "Utwórz konto przez e-mail",
+      "createAccount": "Utwórz konto",
+      "createAccountFailed": "Nie udało się utworzyć konta. Spróbuj ponownie.",
+      "emailAlreadyUsed": "Ten adres e-mail jest już używany.",
+      "emailAlreadyUsedGuest":
+          "Ten adres e-mail ma już konto. Wybierz „Mam już konto”, aby się zalogować.",
+      "signInExisting": "Mam już konto",
+      "switchAccountTitle": "Zalogować się na istniejące konto?",
+      "switchAccountBody":
+          "Przełączysz się na profil i historię tego konta. Profil gościa i skany zapisane na tym telefonie nie zostaną do niego przeniesione i zostaną usunięte z telefonu. Aby je zachować, utwórz nowe konto.",
+      "switchAccountConfirm": "Zaloguj się",
+      "googleAccountExists":
+          "To konto Google ma już profil. Zalogować się na nie?",
+      "accountLinked": "Konto zostało połączone.",
+      "linkEmailAccount": "Połącz konto przez e-mail",
+      "email": "Adres e-mail",
+      "password": "Hasło",
+      "link": "Połącz konto",
+      "accountLinkFailed": "Nie udało się połączyć konta. Spróbuj ponownie.",
+      "authInvalidEmail": "Podaj prawidłowy adres e-mail.",
+      "authWeakPassword": "Wybierz silniejsze hasło (co najmniej 6 znaków).",
+      "authAlreadyUsed": "To konto jest już połączone z innym profilem.",
+      "authCancelled": "Logowanie zostało anulowane.",
+      "authUnavailable": "Ta metoda logowania jest niedostępna.",
+      "authRecentLogin": "Zaloguj się ponownie, aby kontynuować.",
+      "authTooManyRequests": "Zbyt wiele prób. Spróbuj ponownie później.",
+      "restrictionResolveFailed":
+          "Nie udało się sprawdzić składnika. Spróbuj ponownie.",
+      "barcodeSource": "Kod kreskowy",
+      "labelSource": "Zdjęcie etykiety",
+      "done": "Gotowe",
+
+      'startupFailed': 'Nie udało się wczytać profilu',
+      'startupTimeout': 'Serwer nie odpowiada na czas. Spróbuj ponownie.',
+      'startupAuthenticationFailed':
+          'Nie udało się zweryfikować sesji. Spróbuj ponownie.',
       'networkUnavailable':
           'Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.',
       'scanTimeout':
@@ -134,26 +496,57 @@ class AppLocalizations {
       'analyzingLabel': 'Analizowanie składników…',
       'cancelReading': 'Anuluj odczyt',
       'retry': 'Spróbuj ponownie',
-      'historyWarning':
-          'Nie udało się zsynchronizować historii. Bieżący wynik jest nadal dostępny.',
+      'historyWarning': 'Nie udało się zsynchronizować historii skanów.',
       'ocrTimeout':
           'Odczyt zdjęcia trwał zbyt długo. Wybierz inne zdjęcie lub wpisz składniki ręcznie.',
       'appName': 'Skaner Alergenów',
       'continue': 'Dalej',
-      'onboardingTitle':
-          'Sprawdzaj produkty względem jednego profilu bezpieczeństwa',
-      'onboardingBody':
-          'Aplikacja wspiera sprawdzanie etykiety. Nie zastępuje etykiety produktu ani porady medycznej.',
+      'onboardingTitle': 'Utwórz profil bezpieczeństwa',
       'adultConsent': 'Potwierdzam, że mam co najmniej 18 lat.',
       'healthConsent':
           'Wyraźnie zgadzam się na przetwarzanie danych o alergiach i nietolerancjach w celu sprawdzania produktów.',
       'guardianConsent':
           'Jestem rodzicem lub opiekunem prawnym, jeśli profil dotyczy dziecka.',
+      'household': 'Domownicy',
+      'householdHint':
+          'Dodaj osoby, dla których robisz zakupy lub gotujesz. Każda ma własne alergeny.',
+      'addPerson': 'Dodaj osobę',
+      'householdFull': 'W gospodarstwie może być maksymalnie 8 osób.',
+      'relationSelf': 'Ty',
+      'relationPartner': 'Partner(ka)',
+      'relationChild': 'Dziecko',
+      'relationOther': 'Inna osoba',
+      'ownProfileFor': 'Twój profil jest dla',
+      'partner': 'Partner(ka)',
+      'otherPerson': 'Ktoś inny',
+      'whoIsThis': 'Kim jest ta osoba?',
+      'personName': 'Imię',
+      'newPerson': 'Nowa osoba',
+      'editPerson': 'Edytuj osobę',
+      'savePerson': 'Zapisz osobę',
+      'removePerson': 'Usuń osobę',
+      'confirmRemovePerson':
+          'Usunąć {name} z domowników? Produkty nie będą już sprawdzane pod kątem tych alergenów.',
+      'noAllergensSelected': 'Nie wybrano jeszcze alergenów',
+      'checkingFor': 'Sprawdzam dla',
+      'everyone': 'Wszyscy',
+      'change': 'Zmień',
+      'whoWillEat': 'Kto będzie to jeść?',
+      'whoWillEatHint':
+          'Produkty są sprawdzane pod kątem alergenów wszystkich wybranych osób.',
+      'addFamilyMember': 'Dodaj członka rodziny',
+      'checkedFor': 'Sprawdzono dla',
+      'notSafeFor': 'Konflikt dla: {names}',
+      'checkFor': 'Sprawdź uważnie dla: {names}',
+      'safeForAll': 'Brak konfliktów dla wybranych osób',
+      'concerns': 'Dotyczy: {names}',
+      'personNoConflict': 'Nie wykryto konfliktów',
+      'personInconclusive': 'Nie można określić',
+      'checkingForScan': 'Sprawdzam dla: {names}',
       'profileTitle': 'Profil bezpieczeństwa',
       'self': 'Ja',
       'child': 'Dziecko',
       'alias': 'Nazwa profilu',
-      'aliasHint': 'Na przykład: Ja lub Dziecko A',
       'euAllergens': 'Alergeny regulowane w UE',
       'customAvoids': 'Inne składniki do unikania',
       'customHint': 'Dodaj jeden składnik',
@@ -162,33 +555,35 @@ class AppLocalizations {
       'home': 'Start',
       'history': 'Historia',
       'profile': 'Profil',
-      'scanProduct': 'Zeskanuj produkt',
       'scanBarcode': 'Skanuj kod kreskowy',
       'scanLabel': 'Skanuj listę składników',
-      'profileSummary': 'Aktywne ograniczenia',
       'recentScans': 'Ostatnie skany',
+      'viewAllScans': 'Zobacz wszystkie',
       'noScans': 'Brak skanów.',
       'searchHistory': 'Szukaj w historii',
       'lastThirtyDays': 'Ostatnie 30 dni',
       'noMatchingScans': 'Brak skanów pasujących do filtrów.',
       'barcodeTitle': 'Skaner kodu kreskowego',
-      'barcodeGuidance': 'Umieść kod EAN lub UPC wewnątrz ramki.',
       'barcodeNumber': 'Numer kodu kreskowego',
       'useCode': 'Sprawdź kod',
-      'invalidBarcode':
-          'Wpisz prawidłowy kod EAN/UPC z poprawną cyfrą kontrolną.',
+      'invalidBarcode': 'Wpisz pełny numer wydrukowany pod kodem kreskowym.',
       'scanAgain': 'Skanuj ponownie',
       'ingredientsInstead': 'Zeskanuj składniki',
       'labelTitle': 'Skaner składników',
       'takePhoto': 'Zrób zdjęcie',
-      'gallery': 'Galeria',
+      'addPhoto': 'Dodaj zdjęcie',
+      'unjoinedPhotoGuidance':
+          'Sprawdź kolejność części tekstu przed potwierdzeniem.',
+      'gallery': 'Wybierz zdjęcie',
       'imageRequestInProgress': 'Aparat jest już otwierany. Zaczekaj chwilę.',
       'imagePermissionDenied':
-          'Odmówiono dostępu do aparatu lub zdjęć. Włącz go w ustawieniach iPhone’a.',
+          'Odmówiono dostępu do aparatu lub zdjęć. Włącz go w ustawieniach urządzenia.',
       'imageCaptureFailed': 'Nie udało się otworzyć zdjęcia. Spróbuj ponownie.',
-      'ocrReview': 'Sprawdź rozpoznany tekst',
+      'ocrReview': 'Sprawdź tekst do analizy',
+      'analyzedText': 'Tekst etykiety użyty w analizie',
+      'possibleReading': 'Możliwy odczyt',
       'completeConfirm':
-          'Potwierdzam, że tekst zawiera pełny skład oraz wszystkie informacje „może zawierać”.',
+          'Tekst został porównany z etykietą i zawiera pełny skład oraz wszystkie informacje „może zawierać”.',
       'analyze': 'Analizuj składniki',
       'manualEntry': 'Wpisz ręcznie',
       'processing': 'Przetwarzanie…',
@@ -200,8 +595,7 @@ class AppLocalizations {
       'mainIngredient': 'Główny skład',
       'traceStatement': 'Możliwe śladowe ilości',
       'disclaimer':
-          'Aplikacja ma charakter pomocniczy. Zawsze sprawdź aktualną etykietę przed spożyciem produktu.',
-      'scanAnother': 'Zeskanuj kolejny produkt',
+          'Przed spożyciem produktu zawsze sprawdź etykietę na opakowaniu.',
       'repeatScan': 'Powtórz skan',
       'reportResult': 'Zgłoś nieprawidłowy wynik',
       'feedbackHint': 'Co wygląda nieprawidłowo?',
@@ -216,7 +610,6 @@ class AppLocalizations {
       'confirmDelete': 'Trwale usunąć konto i wszystkie dane?',
       'language': 'Język',
       'editProfile': 'Edytuj profil',
-      'offlineResult': 'Do zakończenia analizy kodu wymagane jest połączenie.',
     },
   };
 }

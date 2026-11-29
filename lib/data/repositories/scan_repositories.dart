@@ -15,20 +15,29 @@ import '../../domain/use_cases/parse_ingredient_text.dart';
 import '../services/backend_client.dart';
 
 class LocalScanRepository implements ScanRepository, ScanResultStore {
-  LocalScanRepository({EvaluateScan? evaluator, ParseIngredientText? parser})
-    : _evaluator = evaluator ?? EvaluateScan(),
-      _parser = parser ?? ParseIngredientText();
+  LocalScanRepository({
+    EvaluateScan? evaluator,
+    ParseIngredientText? parser,
+    ScanResultStore? historyStore,
+  }) : _evaluator = evaluator ?? EvaluateScan(),
+       _parser = parser ?? ParseIngredientText(),
+       _historyStore = historyStore;
 
   static const _historyKey = 'scan_history_v1';
   final EvaluateScan _evaluator;
   final ParseIngredientText _parser;
+  final ScanResultStore? _historyStore;
 
   @override
   Future<ScanResult> analyzeBarcode({
     required String barcode,
     required SafetyProfile profile,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) async {
+    if (_historyStore != null) {
+      throw const ScanFailure(ScanFailureKind.networkUnavailable);
+    }
     final now = DateTime.now().toUtc();
     final result = ScanResult(
       id: const Uuid().v4(),
@@ -43,6 +52,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
       ),
       createdAt: now,
       expiresAt: now.add(const Duration(days: 365)),
+      checkedFor: household,
     );
     await saveResult(result);
     return result;
@@ -55,13 +65,14 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
     required SafetyProfile profile,
     required bool userConfirmedCompleteLabel,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) async {
-    final evidence = _parser(text);
+    final label = _parser.parse(text);
     final quality = DataQuality(
-      isComplete: evidence.isNotEmpty && userConfirmedCompleteLabel,
+      isComplete: label.isReadable && userConfirmedCompleteLabel,
       userConfirmedCompleteLabel: userConfirmedCompleteLabel,
       reasons: [
-        if (evidence.isEmpty) DataQualityReason.lowOcrQuality,
+        if (!label.isReadable) DataQualityReason.lowOcrQuality,
         if (!userConfirmedCompleteLabel)
           DataQualityReason.userDidNotConfirmCompleteness,
       ],
@@ -69,15 +80,16 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
     final result = _evaluator(
       profile: profile,
       source: source,
-      evidence: evidence,
+      evidence: label.evidence,
       quality: quality,
-    );
+    ).copyWith(checkedFor: household);
     await saveResult(result);
     return result;
   }
 
   @override
   Future<List<ScanResult>> loadHistory() async {
+    if (_historyStore case final store?) return store.loadHistory();
     final raw = (await SharedPreferences.getInstance()).getString(_historyKey);
     if (raw == null) return const [];
     final now = DateTime.now().toUtc();
@@ -92,6 +104,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<void> saveResult(ScanResult result) async {
+    if (_historyStore case final store?) return store.saveResult(result);
     final history = await loadHistory();
     await (await SharedPreferences.getInstance()).setString(
       _historyKey,
@@ -106,6 +119,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<void> deleteScan(String scanId) async {
+    if (_historyStore case final store?) return store.deleteScan(scanId);
     final history = await loadHistory();
     await (await SharedPreferences.getInstance()).setString(
       _historyKey,
@@ -120,6 +134,7 @@ class LocalScanRepository implements ScanRepository, ScanResultStore {
 
   @override
   Future<void> deleteAllScans() async {
+    if (_historyStore case final store?) return store.deleteAllScans();
     await (await SharedPreferences.getInstance()).remove(_historyKey);
   }
 }
@@ -155,9 +170,10 @@ class RemoteScanRepository implements ScanRepository {
     required String barcode,
     required SafetyProfile profile,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) => _post('/v1/scans/barcode', {
     'barcode': barcode,
-    'profileId': profile.id,
+    ..._profileFields(profile, household),
     if (includeProfileInRequest) 'profile': profile.toJson(),
   }, locale);
 
@@ -168,13 +184,27 @@ class RemoteScanRepository implements ScanRepository {
     required SafetyProfile profile,
     required bool userConfirmedCompleteLabel,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) => _post('/v1/scans/ingredients', {
     'text': text,
     'source': source.name,
-    'profileId': profile.id,
+    ..._profileFields(profile, household),
     if (includeProfileInRequest) 'profile': profile.toJson(),
     'userConfirmedCompleteLabel': userConfirmedCompleteLabel,
   }, locale);
+
+  // A household scan names its saved profiles. A server without household
+  // support ignores the list and checks the account owner, and the client
+  // then completes the check from the returned evidence.
+  Map<String, Object?> _profileFields(
+    SafetyProfile profile,
+    List<CheckedPerson> household,
+  ) => household.isEmpty
+      ? {'profileId': profile.id}
+      : {
+          'profileId': 'primary',
+          'profileIds': [for (final person in household) person.id],
+        };
 
   Future<ScanResult> _post(
     String path,

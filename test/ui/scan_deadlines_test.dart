@@ -13,6 +13,7 @@ import 'package:allergy_scanner/ui/features/scan/scan_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fakes.dart';
 
@@ -41,6 +42,8 @@ Future<ScanResult?> analyze(ScanViewModel vm) => vm.analyzeIngredients(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   test(
     'timeout allows retry and late completion cannot replace new result',
     () async {
@@ -238,6 +241,7 @@ class PendingRepository implements ScanRepository {
     required String barcode,
     required SafetyProfile profile,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) => scan;
   @override
   Future<ScanResult> analyzeIngredients({
@@ -246,6 +250,7 @@ class PendingRepository implements ScanRepository {
     required SafetyProfile profile,
     required bool userConfirmedCompleteLabel,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) => scan;
   @override
   Future<List<ScanResult>> loadHistory() => history;

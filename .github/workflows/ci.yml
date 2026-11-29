@@ -19,12 +19,27 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: "3.44.0"
           cache: true
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
+      - name: Build Android release bundle
+        env:
+          ANDROID_SIGNING_PROPERTIES: ${{ runner.temp }}/allergy-ci-signing.properties
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/allergy-ci.jks" -storetype JKS \
+            -storepass ci-build-only -keypass ci-build-only -alias allergy-ci \
+            -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Allergy Scanner CI'
+          cat > "$ANDROID_SIGNING_PROPERTIES" <<EOF
+          storeFile=allergy-ci.jks
+          storePassword=ci-build-only
+          keyAlias=allergy-ci
+          keyPassword=ci-build-only
+          EOF
+          flutter build appbundle --release --dart-define-from-file=config/offline.example.json
 
   ios-integration:
     runs-on: macos-15
@@ -33,9 +48,30 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: "3.44.0"
           cache: true
       - run: flutter pub get
-      - run: flutter test integration_test/app_test.dart
+      - name: Boot an iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          for runtime, devices in reversed(list(runtimes.items())):
+              if ".iOS-" not in runtime:
+                  continue
+              for device in devices:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"], device["state"])
+                      sys.exit(0)
+          sys.exit("No iPhone simulator is available")
+          ')
+          read -r device_id state <<< "$device"
+          if [ "$state" != Booted ]; then
+            xcrun simctl boot "$device_id"
+          fi
+          xcrun simctl bootstatus "$device_id" -b
+          echo "IOS_TEST_DEVICE=$device_id" >> "$GITHUB_ENV"
+      - run: flutter test -d "$IOS_TEST_DEVICE" integration_test/app_test.dart
 
   backend:
     runs-on: ubuntu-latest
@@ -76,16 +112,34 @@ jobs:
         run: docker compose --env-file backend/deploy/.env.example -f backend/deploy/compose.yaml config --quiet
       - name: Build backend image
         run: docker build -t allergy-scanner-api:test backend
+      - name: Read a label using the bundled Polish and English models
+        run: |
+          docker run --rm -i allergy-scanner-api:test python - <<'PYTHON'
+          import io
+          from PIL import Image, ImageDraw, ImageFont
+          from app.label_ocr import recognize_label
+
+          crop = Image.new("RGB", (900, 130), "white")
+          ImageDraw.Draw(crop).multiline_text(
+              (15, 10), "Składniki: mleko, sól.\nMay contain peanuts.",
+              fill="black", font=ImageFont.load_default(size=36),
+          )
+          png = io.BytesIO()
+          crop.save(png, "PNG")
+          for layout in (3, 6, 11):
+              text = recognize_label(png.getvalue(), psm=layout).lower()
+              assert "mleko" in text and "peanuts" in text, layout
+          PYTHON
       - name: Verify startup, custom port, and graceful shutdown
         run: |
           docker network create allergy-smoke
           trap 'docker logs api-smoke || true; docker rm -f api-smoke pg-smoke; docker network rm allergy-smoke' EXIT
           docker run -d --name pg-smoke --network allergy-smoke -e POSTGRES_PASSWORD=ci-test-only -e POSTGRES_DB=allergy_scanner postgres:17-bookworm
           for attempt in $(seq 1 30); do
-            docker exec pg-smoke pg_isready -U postgres -d allergy_scanner && break
+            docker exec pg-smoke pg_isready -h 127.0.0.1 -U postgres -d allergy_scanner && break
             sleep 1
           done
           docker run -d --name api-smoke --network allergy-smoke -e PORT=9090 -e DATABASE_URL=postgresql://postgres:ci-test-only@pg-smoke:5432/allergy_scanner -p 127.0.0.1:18080:9090 allergy-scanner-api:test
-          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:18080/health
+          curl --fail --max-time 5 --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:18080/health
           docker stop --time 10 api-smoke
           test "$(docker inspect --format '{{.State.ExitCode}}' api-smoke)" = 0

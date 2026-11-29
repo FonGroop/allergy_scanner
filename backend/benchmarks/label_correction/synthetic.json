@@ -1,0 +1,806 @@
+[
+  {
+    "text": "Składniki: woda, m1eko odtłuszczone.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: skrobia ziemniaczana. Może zawierać m1eko.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: śmietanka, truskawki. Może zawierać orze5zki arachidowe.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ],
+      "traceStatement": [
+        "en:peanuts"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: olej rzepakowy, białko z j4ja, sok z cytryny.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: przecier pomidorowy, 5eler, bazylia.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:celery"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: suszone warzywa, sól. Może zawierać 5eler.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:celery"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka ryżowa, cukier, g1uten pszenny.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar",
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: płatki z ryżu. Może zawierać g1uten.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: prażony s3zam, olej rzepakowy.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka kukurydziana, nasiona słonecznika. Może zawierać 5ezam.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: s0ja, woda, sól. Może zawierać gorczyc3.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: gorcz7ca, ocet, woda.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: olej, g0rczyca. Może zawierać s0ję.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ],
+      "traceStatement": [
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mielona g0rczyc4, ocet spirytusowy.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: marchew, s3ler, cebula, sól.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:celery",
+        "en:onion",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: f1let z dorsza, olej rzepakowy.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:fish"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: tuńcz7k, woda, olej słonecznikowy.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:fish"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: masa ryżowa. Może zawierać l4ktozę i m1eko.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: s3rwatka, woda, sól.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: skrobia z tapioki. Może zawierać se2am i j4ja.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:sesame-seeds",
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: przecier z jabłek. Może zawierać lub1n.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:lupin"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka z 1ubinu, woda.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:lupin"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka ryżowa, j3czmień i k4kao.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:cocoa"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: grys kukurydziany, orz3chy laskowe.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: jogurt naturalny, ow5iane płatki.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka ryżowa, woda. Może zawierać m1eko, orz3chy i 5ezam.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:milk",
+        "en:nuts",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: m1eko w proszku, g1uten, 5eler i j4ja. Może zawierać 5ezam oraz 1ubin.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:gluten",
+        "en:celery",
+        "en:eggs"
+      ],
+      "traceStatement": [
+        "en:sesame-seeds",
+        "en:lupin"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: 5oja, koncentrat pomidorowy, 5eler i 5ól. Może zawierać m1eko.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans",
+        "en:celery",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka ryżowa, woda. Może zawierać m###o.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: woda, miek0, sól.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: pomidory, s0l, czosnek.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:salt",
+        "en:garlic"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: olej rzepakowy, woda. Bez m1eko.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Wartość odżywcza: g1uten 0 g; m1eko 0 g; j4ja 0 g.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Wartość odżywcza na 100 g: cukr7 8 g, s0l 1,2 g.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Składniki: woda, skrobia ryżowa, E150d. Wartość odżywcza: 5ól 0,4 g.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Składniki: gro5zek zielony, woda, skrobia.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Składniki: syrop glukozowy z pszenicy, sok z jabłek.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Składniki: mleko kokosowe, woda, mąka ryżowa.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:coconut"
+      ]
+    }
+  },
+  {
+    "text": "Składniki: mąka z ryżu. Nie zawiera g1uten.",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Składniki: olej rzepakowy, cebula. Może zawierać [???].",
+    "language": "pl",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:onion"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: water, m1lk powder.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: rice flour, rapeseed oil. May contain m1lk.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: whey, 5e5ame seeds.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: oat flakes, s3same paste.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: sugar, ground 4lmonds, vanilla.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar",
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: rice starch. May contain alm0nd5.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: dehydrated c3lery, parsley and salt.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:celery",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: pea protein, oil. May contain c3lery.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:celery"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: eggs, mu5tard, vinegar.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs",
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: apple purée. May contain mu5tard.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: g1uten, rice flour, water.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: corn flour, cooking oil. May contain wh3at.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: water, b4rley malt, apple concentrate.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: 5oybeans, water, sea salt.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: rice and coconut. May contain soyb3ans.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:coconut"
+      ],
+      "traceStatement": [
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: 3ggs, potato starch and sunflower oil.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: rice flakes. May contain 3ggs.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: ground p3anuts, sugar and cocoa.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts",
+        "en:sugar",
+        "en:cocoa"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: oat flour and salt. May contain p3anuts.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:peanuts"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: potato flour, 1upin flour, yeast.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:lupin"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: tapioca starch, water. May contain lup1n.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:lupin"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: f1sh, sunflower oil, herbs.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:fish"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: potato starch, water. May contain f1sh.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:fish"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: shrimp, mo11uscs, salt.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:crustaceans",
+        "en:molluscs",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: dried 5hrimp, rice powder.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:crustaceans"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: rice, water. May contain mu55els.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:molluscs"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: a1monds, 5e5ame, c3lery, 5hrimp. May contain m1lk and p3anuts.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:nuts",
+        "en:sesame-seeds",
+        "en:celery",
+        "en:crustaceans"
+      ],
+      "traceStatement": [
+        "en:milk",
+        "en:peanuts"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: 5oybeans, m1lk, 3ggs and g1uten. May contain c3lery and 1upin.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans",
+        "en:milk",
+        "en:eggs",
+        "en:gluten"
+      ],
+      "traceStatement": [
+        "en:celery",
+        "en:lupin"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: water and rice. May contain m###k.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: g1uten-free rice flour, water.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: r1ce flour, water. Without m1lk.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: silk pea extract, water, vegetable oil.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Nutrition facts: 5ugar 2 g, m1lk 0 g, 5e5ame 0 g.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Nutrition information: pr0tein 8 g; salt 0.2 g; c3lery 0 g.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: rapeseed oil, water. Nutrition facts: s4lt 0.3 g.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: coc0nut, s0y, water.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:coconut",
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "text": "Ingredients: wh3at glucose syrup, sunflower oil.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: potato starch, water. No m1lk.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: 5eaweed, r1ce, carrot, yeast.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {}
+  },
+  {
+    "text": "Ingredients: carrot, onion. May contain ???.",
+    "language": "en",
+    "origin": "synthetic",
+    "expected": {
+      "mainIngredient": [
+        "en:onion"
+      ]
+    }
+  }
+]

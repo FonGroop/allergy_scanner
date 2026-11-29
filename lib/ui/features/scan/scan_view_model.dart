@@ -9,6 +9,7 @@ import '../../../domain/models/scan_failure.dart';
 
 import '../../../domain/models/allergy_models.dart';
 import '../../../domain/repositories/repositories.dart';
+import '../../../domain/use_cases/household.dart';
 
 enum ScanLoadState { idle, processing, success, failure }
 
@@ -16,9 +17,11 @@ class ScanViewModel extends ChangeNotifier {
   ScanViewModel({
     required ScanRepository repository,
     required SafetyProfile profile,
+    List<SafetyProfile> people = const [],
     this.analysisTimeout = const Duration(seconds: 20),
   }) : _repository = repository,
-       _profile = profile;
+       _profile = profile,
+       _people = people;
 
   final Duration analysisTimeout;
   bool _disposed = false;
@@ -33,6 +36,10 @@ class ScanViewModel extends ChangeNotifier {
 
   final ScanRepository _repository;
   final SafetyProfile _profile;
+
+  /// The household members this scan is for; empty for a single profile.
+  final List<SafetyProfile> _people;
+  List<CheckedPerson> get _household => Household.snapshot(_people);
 
   ScanLoadState _state = ScanLoadState.idle;
   ScanLoadState get state => _state;
@@ -65,6 +72,7 @@ class ScanViewModel extends ChangeNotifier {
         barcode: normalized,
         profile: _profile,
         locale: locale,
+        household: _household,
       ),
     );
   }
@@ -74,13 +82,15 @@ class ScanViewModel extends ChangeNotifier {
     required ScanSource source,
     required bool confirmedComplete,
     required String locale,
+    SafetyProfile? profile,
   }) => _run(
     () => _repository.analyzeIngredients(
       text: text,
       source: source,
-      profile: _profile,
+      profile: profile ?? _profile,
       userConfirmedCompleteLabel: confirmedComplete,
       locale: locale,
+      household: _household,
     ),
   );
 
@@ -92,8 +102,9 @@ class ScanViewModel extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final result = await Future.sync(action).timeout(analysisTimeout);
+      var result = await Future.sync(action).timeout(analysisTimeout);
       if (_disposed || attempt != _attempt) return null;
+      if (_people.isNotEmpty) result = Household.apply(result, _people);
       _result = result;
       _state = ScanLoadState.success;
       notifyListeners();
