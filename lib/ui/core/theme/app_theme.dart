@@ -63,15 +63,14 @@ abstract final class AppTheme {
     );
     // One type scale: Rubik Bold for headings (title large and up), the
     // platform sans for everything a person reads or taps.
-    TextStyle display(double size, double tracking, double height) =>
-        TextStyle(
-          fontFamily: displayFamily,
-          fontWeight: FontWeight.w700,
-          fontSize: size,
-          letterSpacing: tracking,
-          height: height,
-          color: colors.onSurface,
-        );
+    TextStyle display(double size, double tracking, double height) => TextStyle(
+      fontFamily: displayFamily,
+      fontWeight: FontWeight.w700,
+      fontSize: size,
+      letterSpacing: tracking,
+      height: height,
+      color: colors.onSurface,
+    );
     final text = base.textTheme;
     final type = text.copyWith(
       displaySmall: display(34, -1, 1.12),

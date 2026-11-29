@@ -45,7 +45,9 @@ class _AccountUpgradeCardState extends State<AccountUpgradeCard> {
           onPressed: _busy
               ? null
               : () => _emailDialog(
-                  signingIn ? _auth.createEmailPassword : _auth.linkEmailPassword,
+                  signingIn
+                      ? _auth.createEmailPassword
+                      : _auth.linkEmailPassword,
                   signingIn: false,
                 ),
           icon: const Icon(Icons.mail_outline),
@@ -56,10 +58,8 @@ class _AccountUpgradeCardState extends State<AccountUpgradeCard> {
           TextButton(
             onPressed: _busy
                 ? null
-                : () => _emailDialog(
-                    _auth.signInEmailPassword,
-                    signingIn: true,
-                  ),
+                : () =>
+                      _emailDialog(_auth.signInEmailPassword, signingIn: true),
             child: Text(l10n.text('signInWithEmail')),
           )
         else
@@ -427,7 +427,8 @@ String _authErrorKey(
   return switch (error.code) {
     'invalid-email' => 'authInvalidEmail',
     'weak-password' => 'authWeakPassword',
-    'email-already-in-use' => guest ? 'emailAlreadyUsedGuest' : 'emailAlreadyUsed',
+    'email-already-in-use' =>
+      guest ? 'emailAlreadyUsedGuest' : 'emailAlreadyUsed',
     'credential-already-in-use' ||
     'account-exists-with-different-credential' => 'authAlreadyUsed',
     'web-context-cancelled' ||

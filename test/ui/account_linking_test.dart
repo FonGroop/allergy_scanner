@@ -441,6 +441,7 @@ class RecordingAuth extends FakeAuthRepository {
     googleSignIns++;
     linked = true;
   }
+
   @override
   Future<void> linkGoogle() => _link();
 

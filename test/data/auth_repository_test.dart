@@ -143,6 +143,7 @@ class TestAuth implements FirebaseAuth {
     currentUser = TestUser(uid: 'account-uid', isAnonymous: false);
     return TestUserCredential(currentUser!);
   }
+
   @override
   Future<UserCredential> createUserWithEmailAndPassword({
     required String email,
