@@ -5,6 +5,24 @@ class MemoryProfileRepository implements ProfileRepository {
   SafetyProfile? profile;
   ConsentRecord? consent;
 
+  List<SafetyProfile> members = [];
+
+  @override
+  Future<List<SafetyProfile>> loadMembers() async => [...members];
+
+  @override
+  Future<void> saveMember(SafetyProfile value) async => members = [
+    for (final item in members)
+      if (item.id != value.id) item,
+    value,
+  ];
+
+  @override
+  Future<void> deleteMember(String id) async => members = [
+    for (final item in members)
+      if (item.id != id) item,
+  ];
+
   @override
   Future<void> deletePrimaryProfile() async => profile = null;
 
@@ -22,6 +40,16 @@ class MemoryProfileRepository implements ProfileRepository {
 }
 
 class FakeAuthRepository implements AuthRepository {
+  @override
+  Future<void> signOut() async {}
+  @override
+  Future<void> createEmailPassword(String email, String password) async {}
+  @override
+  Future<void> signInEmailPassword(String email, String password) async {}
+  @override
+  Future<void> signInGoogle() async {}
+  @override
+  Future<void> signInApple() async {}
   @override
   String? get email => null;
   @override

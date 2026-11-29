@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
@@ -27,22 +28,42 @@ class BackendClient {
     String path, {
     Object? body,
     String locale = 'pl',
+    Duration? deadline,
+    Future<void>? cancelled,
+    String contentType = 'application/json',
   }) async {
-    var active = true;
+    final abort = Completer<void>();
+    cancelled?.then((_) {
+      if (!abort.isCompleted) abort.complete();
+    });
+    final auth = authRepository;
+    final identity = auth is AccountIdentity ? auth as AccountIdentity : null;
+    final owner = identity?.currentUid;
     Future<Object?> send() async {
-      final token = await authRepository.idToken();
-      final appCheck = await authRepository.appCheckToken();
-      if (!active) throw TimeoutException('Backend request deadline');
-      final request = http.Request(method, Uri.parse('$_baseUrl$path'));
+      final token = await auth.idToken();
+      final appCheck = await auth.appCheckToken();
+      if (abort.isCompleted) throw TimeoutException('Backend request deadline');
+      if (identity?.currentUid != owner) {
+        throw const ScanFailure(ScanFailureKind.authenticationFailed);
+      }
+      final request = http.AbortableRequest(
+        method,
+        Uri.parse('$_baseUrl$path'),
+        abortTrigger: abort.future,
+      );
       request.headers.addAll({
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
+        'Content-Type': contentType,
         'Accept-Language': locale,
         'X-Client-Request-Id': const Uuid().v4(),
         'Authorization': ?(token == null ? null : 'Bearer $token'),
         'X-Firebase-AppCheck': ?appCheck,
       });
-      if (body != null) request.body = jsonEncode(body);
+      if (body is Uint8List) {
+        request.bodyBytes = body;
+      } else if (body != null) {
+        request.body = jsonEncode(body);
+      }
       final response = await http.Response.fromStream(
         await _client.send(request),
       );
@@ -59,9 +80,9 @@ class BackendClient {
     }
 
     try {
-      return await send().timeout(timeout);
+      return await send().timeout(deadline ?? timeout);
     } finally {
-      active = false;
+      if (!abort.isCompleted) abort.complete();
     }
   }
 }

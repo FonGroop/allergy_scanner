@@ -176,6 +176,74 @@ void main() {
     expect(find.text('late text'), findsNothing);
   });
 
+  testWidgets('camera and gallery add photos to one label review', (
+    tester,
+  ) async {
+    await _useTallSurface(tester);
+    final ocr = ControlledOcr()
+      ..next = Future.value(_document('Ingredients:  oats, mi-\nlk powder,'));
+    final repository = _PendingScanRepository();
+    final sources = <ImageSource>[];
+    await tester.pumpWidget(
+      _harness(
+        IngredientScannerScreen(
+          ocrService: ocr,
+          pickImage: (source) async {
+            sources.add(source);
+            return XFile('/tmp/absent-label-original');
+          },
+          cropImage: (_) async => CroppedFile('/tmp/absent-label-crop'),
+        ),
+        repository,
+        locale: 'en',
+      ),
+    );
+
+    final camera = find.byKey(const ValueKey('take-label-photo'));
+    final gallery = find.byKey(const ValueKey('choose-label-photo'));
+    final review = find.byKey(const ValueKey('ingredient-text'));
+    final confirm = find.byKey(const ValueKey('complete-label-confirmation'));
+    await tester.tap(camera);
+    await tester.pumpAndSettle();
+    expect(find.text('Add photo'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(review).controller!.text,
+      'Ingredients: oats, milk powder,',
+    );
+    const edited = 'Ingredients: oats, MILK powder,';
+    await tester.enterText(review, edited);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    ocr.next = Future.value(_document(''));
+    await tester.tap(gallery);
+    await tester.pumpAndSettle();
+    expect(find.text(edited), findsOneWidget);
+
+    ocr.next = Future.value(_document('milk powder, salt. May contain nuts.'));
+    await tester.tap(gallery);
+    await tester.pumpAndSettle();
+    const merged = '$edited salt. May contain nuts.';
+    expect(find.text(merged), findsOneWidget);
+    expect(tester.widget<CheckboxListTile>(confirm).value, isFalse);
+
+    ocr.next = Future.value(_document('May contain nuts.'));
+    await tester.tap(camera);
+    await tester.pumpAndSettle();
+    expect(find.text(merged), findsOneWidget);
+    expect(sources, [
+      ImageSource.camera,
+      ImageSource.gallery,
+      ImageSource.gallery,
+      ImageSource.camera,
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('analyze-ingredients')));
+    expect(repository.analyzedText, merged);
+    expect(repository.analyzedSource, ScanSource.labelOcr);
+    repository.pending.completeError(StateError('Test finished'));
+    await tester.pumpAndSettle();
+  });
+
   for (final scenario in ['empty', 'permission', 'cancel crop', 'leave']) {
     testWidgets('label recovery: $scenario', (tester) async {
       await _useTallSurface(tester);
@@ -423,12 +491,15 @@ class _PendingScanRepository implements ScanRepository {
   final Completer<ScanResult> pending = Completer<ScanResult>();
   int barcodeCalls = 0;
   bool stallHistory = false;
+  String? analyzedText;
+  ScanSource? analyzedSource;
 
   @override
   Future<ScanResult> analyzeBarcode({
     required String barcode,
     required SafetyProfile profile,
     required String locale,
+    List<CheckedPerson> household = const [],
   }) {
     barcodeCalls++;
     return pending.future;
@@ -441,7 +512,12 @@ class _PendingScanRepository implements ScanRepository {
     required SafetyProfile profile,
     required bool userConfirmedCompleteLabel,
     required String locale,
-  }) => pending.future;
+    List<CheckedPerson> household = const [],
+  }) {
+    analyzedText = text;
+    analyzedSource = source;
+    return pending.future;
+  }
 
   @override
   Future<void> deleteAllScans() async {}

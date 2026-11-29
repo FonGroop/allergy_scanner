@@ -28,7 +28,7 @@ class AccountService {
         )
         .timeout(const Duration(seconds: 20));
     _ensureSuccess(response);
-    final value = jsonDecode(response.body);
+    final value = jsonDecode(utf8.decode(response.bodyBytes));
     return const JsonEncoder.withIndent('  ').convert(value);
   }
 

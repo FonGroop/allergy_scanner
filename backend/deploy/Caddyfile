@@ -1,5 +1,10 @@
 {$API_DOMAIN} {
-    request_body {
+    @ocr path /v1/ocr
+    request_body @ocr {
+        max_size 16777216
+    }
+    @other not path /v1/ocr
+    request_body @other {
         max_size 64kB
     }
     reverse_proxy api:8080

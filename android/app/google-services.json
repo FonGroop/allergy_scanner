@@ -12,7 +12,20 @@
           "package_name": "com.example.allergy_scanner"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "755697336560-h517v29ebjlqaevr4i6nlpija3vvn4k8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.allergy_scanner",
+            "certificate_hash": "31227f7edd1a1d978fbcd497a7949980da28a0f8"
+          }
+        },
+        {
+          "client_id": "755697336560-3b2qp9j66eck2sqsjh2d6pubclnacghp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDv3gZYoIWdasBHO3GMGuoOuizs9_TALXY"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "755697336560-3b2qp9j66eck2sqsjh2d6pubclnacghp.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "755697336560-5h68h9d2fbmc3k5h499j88s7u2rvh4e4.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.victorklovak.allergyscanner"
+              }
+            }
+          ]
         }
       }
     }

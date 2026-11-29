@@ -280,3 +280,177 @@ def test_account_deletion_clears_data_and_calls_firebase(monkeypatch: Any) -> No
     assert response.status_code == 204
     assert storage.profiles == {}
     assert deleted == ["user-1"]
+
+
+def test_resolver_returns_polish_allergen_and_bilingual_custom() -> None:
+    client, _ = configured_client()
+    for query, expected_id, expected_name in [
+        ("sojowe", "en:soybeans", "Soja"),
+        ("cukier", "en:sugar", "Cukier"),
+    ]:
+        response = client.post(
+            "/v1/restrictions/resolve",
+            json={"query": query, "locale": "pl"},
+            headers=post_headers("resolve-" + query),
+        )
+        assert response.status_code == 200
+        candidate = response.json()[0]
+        assert candidate["restriction"]["id"] == expected_id
+        assert candidate["restriction"]["displayName"] == expected_name
+        assert candidate["canonical"] is True
+
+
+def test_polish_ocr_uses_current_aliases_for_saved_profile() -> None:
+    from app.models import Restriction, RestrictionKind
+
+    client, storage = configured_client()
+    storage.profiles[("user-1", "primary")].restrictions = [
+        Restriction(id="en:soybeans", display_name="Soy", kind=RestrictionKind.EU_ALLERGEN),
+        Restriction(id="en:gluten", display_name="Gluten", kind=RestrictionKind.EU_ALLERGEN),
+    ]
+    response = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("polish-ocr"),
+        json={
+            "text": "Składniki: mąka PSZENNA, lecytyny SOJOWE.",
+            "source": "labelOcr",
+            "userConfirmedCompleteLabel": True,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "danger"
+    assert {m["restriction"]["id"] for m in response.json()["matches"]} == {
+        "en:gluten",
+        "en:soybeans",
+    }
+    assert response.json()["ruleSetVersion"] == "eu14-pl-en-label-9"
+
+
+def test_misspelled_sugar_is_saved_as_review_not_negative_or_confirmed() -> None:
+    from app.models import Restriction, RestrictionKind
+
+    client, storage = configured_client()
+    storage.profiles[("user-1", "primary")].restrictions = [
+        Restriction(
+            id="custom:cukier",
+            display_name="cukier",
+            kind=RestrictionKind.CUSTOM_AVOID,
+            exact_match_only=True,
+        )
+    ]
+    response = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("sugar-typo"),
+        json={
+            "text": "Składniki: ckier, woda.",
+            "source": "manual",
+            "userConfirmedCompleteLabel": True,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "caution"
+    assert body["matches"][0]["strength"] == "ambiguous"
+    assert body["matches"][0]["evidence"]["text"] == "ckier"
+    assert len(storage.scans) == 1
+
+
+def _member(profile_id: str, alias: str, subject: str, allergen: str) -> dict[str, Any]:
+    restriction = next(item for item in EU_ALLERGENS if item.id == allergen)
+    return {
+        "id": profile_id,
+        "subjectType": subject,
+        "alias": alias,
+        "restrictions": [restriction.model_dump(by_alias=True, mode="json")],
+    }
+
+
+def test_household_profiles_can_be_added_listed_and_removed() -> None:
+    client, storage = configured_client()
+    child = _member("m-child", "Zosia", "child", "en:peanuts")
+    response = client.put("/v1/profiles/m-child", headers=post_headers(), json=child)
+    assert response.status_code == 200
+    assert response.json()["updatedAt"] is not None
+    partner = _member("m-partner", "Ola", "partner", "en:gluten")
+    assert (
+        client.put("/v1/profiles/m-partner", headers=post_headers(), json=partner).status_code
+        == 200
+    )
+
+    listed = client.get("/v1/profiles", headers=post_headers()).json()
+    assert [item["id"] for item in listed] == ["primary", "m-child", "m-partner"]
+
+    mismatch = client.put("/v1/profiles/other", headers=post_headers(), json=child)
+    assert mismatch.status_code == 422
+    assert client.delete("/v1/profiles/primary", headers=post_headers()).status_code == 422
+    assert client.delete("/v1/profiles/m-partner", headers=post_headers()).status_code == 204
+    assert ("user-1", "m-partner") not in storage.profiles
+    assert ("user-1", "primary") in storage.profiles
+
+
+def test_household_is_limited_to_eight_profiles() -> None:
+    client, _ = configured_client()
+    for index in range(7):
+        member = _member(f"m-{index}", f"Person {index}", "other", "en:milk")
+        assert (
+            client.put(f"/v1/profiles/m-{index}", headers=post_headers(), json=member).status_code
+            == 200
+        )
+    extra = _member("m-extra", "Extra", "other", "en:milk")
+    assert client.put("/v1/profiles/m-extra", headers=post_headers(), json=extra).status_code == 409
+    # Updating an existing member is still allowed at the limit.
+    update = _member("m-0", "Renamed", "other", "en:milk")
+    assert client.put("/v1/profiles/m-0", headers=post_headers(), json=update).status_code == 200
+
+
+def test_household_scan_checks_every_selected_person() -> None:
+    client, storage = configured_client()
+    client.put(
+        "/v1/profiles/m-child",
+        headers=post_headers(),
+        json=_member("m-child", "Zosia", "child", "en:peanuts"),
+    )
+    response = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("household-1"),
+        json={
+            "text": "Składniki: mąka pszenna, orzeszki ziemne.",
+            "source": "manual",
+            "profileIds": ["primary", "m-child"],
+            "userConfirmedCompleteLabel": True,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "danger"
+    assert {match["restriction"]["id"] for match in body["matches"]} == {"en:peanuts"}
+    assert [person["id"] for person in body["checkedFor"]] == ["primary", "m-child"]
+    assert body["checkedFor"][1]["restrictionIds"] == ["en:peanuts"]
+    stored = next(iter(storage.scans.values()))
+    assert [person.alias for person in stored.checked_for] == ["Me", "Zosia"]
+
+
+def test_household_scan_only_checks_the_selected_people() -> None:
+    client, _ = configured_client()
+    client.put(
+        "/v1/profiles/m-child",
+        headers=post_headers(),
+        json=_member("m-child", "Zosia", "child", "en:peanuts"),
+    )
+    response = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("household-2"),
+        json={
+            "text": "Składniki: mleko.",
+            "source": "manual",
+            "profileIds": ["m-child"],
+            "userConfirmedCompleteLabel": True,
+        },
+    )
+    assert response.json()["status"] == "noConflictDetected"
+    missing = client.post(
+        "/v1/scans/ingredients",
+        headers=post_headers("household-3"),
+        json={"text": "Składniki: mleko.", "source": "manual", "profileIds": ["m-unknown"]},
+    )
+    assert missing.status_code == 404

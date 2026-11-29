@@ -1,0 +1,899 @@
+[
+  {
+    "id": "IMG_7436",
+    "text": "MARCHEW, GROSZEK ZIELONY. Produkt sterylzoway\nSkladniki: Warzywa (w tym\ngroszek zielony 50 %), woda, sól.\nNail\n50%,",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  },
+  {
+    "id": "IMG_7448",
+    "text": "Hulled Wine and Beer Seasonlng WiL\nhgredients: sugar, dove (1,596), nutmeg (0,3596), ginger (0.396), allspice, coriander\ncnnamon.\nThe product may contain: eggs, milk (induding lactose), soybeans, mustard seeds\ncelery and peanuts. Suggested dosage: 1 package of seasoning per 500 ml or wine/ beer.",
+    "language": "en",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:milk",
+        "en:soybeans",
+        "en:mustard",
+        "en:celery",
+        "en:peanuts"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7450",
+    "text": "Składniki: pełnoziarniste płatki owsiane 41,2 %,\nmaka: jęczmienna, owsiana, kukurydziana:\ncukier, olej słonecznikowy, czekolada w proszku 6%\n(cukier, kakao), czekolada biała 5% (cukier,\ntłuszcz kakaowy, mleko petne w proszku,\nserwatka w proszku (z mleka), laktoza (2\nmleka), emulgator: lecytyny (z soi): ekstrakt\nZ wanili), kasza kukurydziana, truskawka\nz\nliofilizowana 1,2%, melasa trzcinowa,\nmorska, kakao o obniżonej zawartości thuszczu\nSodu;\nsubstancje spulchniające: weglany\nemuigator: lecytyny (z soi): aromat. Produkt\noraz\nmože zawierać: orzeszki arachidowe oa\norzechy.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sugar",
+        "en:cocoa",
+        "en:milk",
+        "en:soybeans",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7451",
+    "text": "Składniki: pełnoziarniste płatki\nowsiane 48,7 %, mąka: owsiana,\njęczmienna, kukurydziana; cukier, olej\nstonecznikowy, owOCe liofilizowane 2,5 %\nzmiennych proporcjach (wiśnia,\ntruskawka, żurawina), grys kukurydziany\nmelasa trzcinowa, sól morska, emulgator:\nlecytyny (z soi); substancja spulchniająca:\nweglany sodu; aromat.\nProdukt może zawierać mleko, orzeszki\narachidowe oraz orzechy.\nW",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sugar",
+        "en:soybeans",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:milk",
+        "en:peanuts",
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7452",
+    "text": "Składniki: pełnoziarniste płatki\nowsiane 40,8 %, maka: jęczmienna,\nowsiana, kukurydziana; cukier, olej\nstonecznikowy, czekolada 7 % (cukier,\nmiazga kakaowa, tłuszcz kakaowy,\nemulgator: lecytyny (z soi); naturalny\naromat waniliowy), grys kukurydziany,\nkakao 0 obniżonej zawartości\ntłuszczu 2.4 %. melasa trzcinowa, sol\nmorska, substancja\nweglany sodu (soda\nemulgator: lecytyny (Z soi), aromat.\nspulchniająca:\nOCzyszczona):\nProdukt może zawierać mleko,\nsól\narachidowe oraz orzechy.\norzeszki",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sugar",
+        "en:cocoa",
+        "en:soybeans",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:milk",
+        "en:peanuts",
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7453",
+    "text": "Składniki: płatki zbożowe 81% [płatki owsiane 46 %, płatki pszenne pieczone 35 % (pSzenica, cukie,\nsól, ekstrakt słodu jeczmiennego, emulgator: mon0-idiglicerydy kwasów thuszczowych)],\nkawałki suszonych jabłek 8 %, kawałki czekolady mleCznej 8%(cukier, miazga kakaowa, mleko pełne\nw proszku, tuszcz kakaowy, emulgator: lecytyny), platki migdałów 3 %.\nProdukt može zawierać orzeszki zienmne, inne orzechy, soje oraz nasiona sezamu.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sugar",
+        "en:salt",
+        "en:cocoa",
+        "en:milk",
+        "en:nuts"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts",
+        "en:soybeans",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7454",
+    "text": "Składniki: petnoziarniste płatki zbożowe 25,5% (pszenne, owsiane); płatki sojowe 22%, orzeszli\narachidowe 16%, płatki czekoladowe 10% [cukier, miazga kakaowa, tłuszcz kakaowy, emulgator: le-\nCytyna sojowa, aromat], rodzynki (rodzynki, olej słonecznikowy i/lub bawetniany), chrupki sojowe\n98% (zolat biatka sojowego, kakao w proszku), ciasteczka kakaowe (maka pszenna, cukier, olej sto-\nnecznikowy, kakao o obnižonej zawartości tłuszczu, sól, substancje spulchniające: weglany amonu,\nwęglany sodu, węglany potasu), pszenica durum ekspandowana w polewie z miodem (pszenica durum\nekspandowana, cukier, miód, olej rzepakowy), kakao w proszku o obnižonej zawartości tłuszczu 0,5%.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:soybeans",
+        "en:peanuts",
+        "en:cocoa",
+        "en:sugar",
+        "en:salt",
+        "en:honey"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7456",
+    "text": "(16\n16 %) I przekąsskami kUkurydzla\nSkladniki: cukier, MLEKO W proszků, tuszcz kakaowy\", syrop glukozowy, maka\nkukurydziana, miazga kakaowa\", olej kokosowy. całkowicie utwardzony oléj shea,\nMLEKO zagęszczone słodzone, olej słonecznikowy, całkowicie utwardzony olej\nkokosowy catkowiçie utwardzony olej rzepakowy, skrobia z tapioki, emulgatory (lecytyny\n(SOJA), E471), substancja utrzymujaca wilgoć (sorbitol), substancja spulchniajaca\n(wodoroweglan sodu), sól, aromaty. Może zawierać MIGDALY, ORZECHY LASKOWE,\nORZECHY NERKOWCAI PSZENMCE. 'Certyfikowane przez Rainforest Alliance.\nkakaOWA n nimum 30 %, masaiS3o kcal:Tuszcze; 31 g.\nmleczna minimum 20 %.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar",
+        "en:milk",
+        "en:cocoa",
+        "en:coconut",
+        "en:soybeans",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:nuts",
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7457",
+    "text": "PL: Składniki: Oleje roślinne (rzepakowy, słonecznikowy), woda, thuszCz kokosowy,\nsól 0,3%, emulgator (lecytyna słonecznikowa), naturalny aromat, barwnik (karoten),\nwitaminy (A, DÍ. LT: Sudètis: Augaliniai aliejai (rapsų, saulēgrąžy), vanduo, kokosų\nriebalai. druska 0,3%, emulsiklis (saulégražų lecitinas), natürali kvapioji medžiaga,\ndažiklis (karotinas), vitaminai (A, D). / ÎV: Sastävdalas: Auqu elas (rapšu.\nsaulespuku), üdens, kokosriekstu tauki, säls 0,3%, emulgators (saulespuku leitins),\ndabigs aromatizētājs, kräsviela (karotins), vitamini (A, D)",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:coconut",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7458",
+    "text": "Serek wiejski lekki\nSkiadniki: twaróg ziarnisty, śmietanka pasteryzowana, bialka\nmleka, sól. Nalezy spożýć do: data i 'nr partii, na wieczku\nRechowywaćw témperaturze od+1°Cdo +6 °C. Nie zamražać\nNie podgrzewać w opakowaniu. Wymieszać przed şpozycem.\nObnizöna o 40 % zawartość tłuszczu W stosunku do serka\nwiejskiego 5% tłuszczu.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7459",
+    "text": "MASŁO EKSTRA\nZawartość tłuszczu 82%\nSkładniki: śmietanka pasteryzowana.\nnrzed data inumer pa",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7460",
+    "text": "Sktadniki: woda, oleje i thuszcze roślinne (rzepakowy\npalmowy, slonecznikowy) (w zmiennych proporçjach), sốl\n(0,3%6), emulgatory (mono-i diglicerydy kwasów\nthuszczowyhi lecytyna), aromat, regulator kwasowośd\n(kwas cytrynowy), witaminy (A i D).",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:palm-oil",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7461",
+    "text": "PIECZYWUPSZENNE DRUZDZUWE LZ070 MLL\nLADY MLECZNEJ. Składniki: mąka pszenna (50%), 0dtworzone mleko odthuszZone, cukier\nolej rzepakowy, masa jajowa, ,drożdże, mleko w proszku pene, tłusza kakaowy, miazga\nkakaowa, laltoza (z rmleka), sól, słodka serwatka w proszku (2 mleka), emulgatory:\nmono- i diglicerydy kwasów thuszzowych, lecytyny; syrop\nglukozowy, naturalny aromat.\nProdukt noże zawierać orzechy, nasiona sezamu i soję. Najlepiej spożyć (przed:\np data\nf w mieiscu suchym",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:sugar",
+        "en:eggs",
+        "en:cocoa",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:nuts",
+        "en:sesame-seeds",
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7462",
+    "text": "Skadnikt: maka razowa tyD 2000 (32,26), woda, maka żytnia (2496), maka\npszenna (6,0%), mieszanka piekarnicza (suszony zakwas żytni, mąka\npszenna, gluten pszenny, enzymyl, zakwas (mąka żytnia, woda, kultura\nstarterowa),sól, drożdże piekarskie.\nProdukt moŽe dodatkowO Zawierat:\njaja, mleko (zawiera laktozę), orzechy, soję, sezam.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:milk",
+        "en:nuts",
+        "en:soybeans",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7463",
+    "text": "PL -BUEKI PSZENME DO PRZYGOTOWYWANJA HAMBURGERÓW POSYPANE NASIONAMI SEZAMU. PRZECIĘTE.\nSkładniki: Maka PSZEANA, wo4, cukier, droite, olej rzepakowy, NASIONA SEZAMU (2 96), sól, ocet srodek do przetwarzania mąkiż\nkwas askorbinowy. Powiezcbaia bułek spryskana etanolem podczas pakowania. Może zawierać SOJĘ iIMLEKO. Najlepiej spożyć przed\n(BBD) / Numer partii (l: Nadrukowano na froncie opakowania. Warunki przechowywania: Przechowyyaé zamkręyT\nopakowaniu w tempegdturze do 25°C. Po otwarầu opakowania spożyć w dagu 24 godzin. Sposób przygotowamia: Po wyjsci\npakowania bułkę opiekamy w piekarmiku w temperaturze 230C przez około 1-2 minuty. Następnie wkładamy ulubione dodatki.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sugar",
+        "en:sesame-seeds",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:soybeans",
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7464",
+    "text": "Olej Qliwjer. Mieszanka oleju rzepakowegoiioliwy\nvirgin 5?%. S Składniki: rafinowany\nolej rzepakowy tłoczenia (95 %)\noliwa z oliwek najv iz pierwszego\nzoliwek extra virgin 57%.\nVzpierwszego\nroczenia (5%). Butelka\nzawiera 82 tyžki stołoWe.\nduslkowana w gorne",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  },
+  {
+    "id": "IMG_7465",
+    "text": "Olejz pestek winogron\nSkladniki: rafinowany olej z pestek winogron 100%.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  },
+  {
+    "id": "IMG_7466",
+    "text": "Składniki: pełnoziarnista mąka żytnia 110 g*, sSó. \"wg na 100 g produktu.\nMoże zawierać łubin, mleko, gorczycę, nasiona sezamu i soję.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:lupin",
+        "en:milk",
+        "en:mustard",
+        "en:sesame-seeds",
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7467",
+    "text": "SKŁADNIKI: baza SOJOWA [84,8%) [woda, obłuszczone ziarno SOI\n(8,6%)), cukier, skrobia modyfikowana, maltodekstryna, wapń, sok z\nmarchwi zagęszCZony, aromat, substancje zagęszczające [pektyny,\nkaragen), sól morska, witaminy B2, B12, D2. Produkt bezglutenowy.\nNaturalnie nie zawiera laktozy. Pakowany w atmosferze ochronnej.\nWanoii zhilansowa-",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans",
+        "en:sugar",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7468",
+    "text": "Budyń w proszku. Skladniki: skrobia kukurydziana, skrobia ziemnia-\nCzana, kakao o obniżonej zawartości thuszczu, 1,1% czekolada w prosz-\nku kakao w proszku, cukier, dekstroza), aromat (zawiera LAKTOZĘ)",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:cocoa",
+        "en:sugar",
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7469",
+    "text": "PLD Mumhka\nSkkadniki: Ciasto biszkoptowe (87 %): masa jaiowa pasteryzowana, 0lej\ntruskawkowym.\nroslinny (rzepakowy), cukier, Skrobia (kukurydziana, ryžOWa, ziemniaczana), maka ryźowa, błonnik:\nziemniaczany, z babki jajowatej (Plantag0 ovatal; emulgatory: mono- i diglicerydý kwasów tłhusz-\nCZOWych; substancje spulchniające: węglany sodu; substancja zagęszczająa: quma ksantanowa;\nsubstancja konserwua.a: propionian wapnia; aromat. Nadzienie truskawkowe (13 %): cukier,\nprzecier truskawkowy, 35 %, woda, substancja zelująca: pektyny; regulator kwasowości: kwas\ncytrynowy: substanga KONSerwująca: sorbinian potasu. Može zawierać: qorczVCe, nasiona sezamu\nmleko. orzeszkizietneiinne orzechy. Odpowiednie dla osób nietolerujacych glutenu.\nin aluten free. Guten free sponge cupcake with: strawberry\ntahle oil (apeseed",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs",
+        "en:sugar"
+      ],
+      "traceStatement": [
+        "en:mustard",
+        "en:sesame-seeds",
+        "en:milk",
+        "en:peanuts",
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7470",
+    "text": "Składniki: pomidory (60 %), sok pomidorowy, S0,\nregulator kwasowosci: kwas cytrynowy",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7471",
+    "text": "PL SOS POMIDOROWO-WARZYWNY DO MAKARONU. Produkt pasteryzowany. Sktadniki: pomidory 85% (krojone\npomidory, przecier pomidorowy), cebula 5'%, marchew 3,5%, cukie, oliwa zoliwek exta virgin, skrobia modyfikowana, sól,\naomatyczne zioła,SELER 0,5%, CzOSnek 0,5%,regulator kwasowośc: kvas cytynowy. Pochodzenie pomidorów: Mochy.\nMoże zawierać GORCZYCE SEZAM, Najlepiej spoży( przed patrz góra opakowania. Przechowywać w suchym l chlodnym",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:onion",
+        "en:sugar",
+        "en:celery",
+        "en:garlic"
+      ],
+      "traceStatement": [
+        "en:mustard",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7472",
+    "text": "Skoncentrowany smak. Składniki: Sokz pieczarek z koncentratu 30 0),\nOlej sonecznikowy, ocet, woda, sól, skrobia modyfikowana, pieczony czosnek\nczoSnek (2.69%), blonnik cytrusowy\nglutaminian monosodowY, maltodekstryna, cebula, biale wino (1,2 9%), rozmary\nM,aomaty, tymianek (0,8 9%), kwas: kwas mlekowy; biay pieorz, syrop karmel0W)\nkarmelowgy.\nEdni dla wegan. Sposób przygotowania: Dodaj do makaronu, SOSU, mięsa uo\n666), cukie, mineralna sól potasOWa, WZmacniag\nTakur",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:salt",
+        "en:garlic",
+        "en:sugar",
+        "en:onion"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7473",
+    "text": "Garybna sterylizowana. Składnikí: Tuńczyk pasas\nuynnus (KatsuwonuS pelamisl)*, olej slonecznikowmotä\n*Zowione W obszarze FAO: 34,41,47,51,77,81,87 za\nsied okrążajacych i podrywek. Najlepiej spożyć przed: data i\nNumer partii\nraturze",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:fish",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7474",
+    "text": "Składniki: filety 2 makreli* (yba) 55 % [Somber sonbrıs) (MAO\nI (Somber japonias) (MAS) /(Scomber colics) (MAZ), sos pomidorowy 45 % (woda,\nkoncentat pomidorowy 35 %, aukie, oleje epakowy i sonecznikowy, ocet\nspirytısowy, susZONe pomidory 3 %, ser mazarela, sá, skrobia modhfikowana,\nprzyprawy, ekstakt papryki, substanja ZageszCająa (quma guar). Może zawierać\nZDOŽa Zawierające gluten, gorzycę, jaja, seler, soję, sezam. Najlepiejspożyć",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:fish",
+        "en:sugar",
+        "en:milk",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:gluten",
+        "en:mustard",
+        "en:eggs",
+        "en:celery",
+        "en:soybeans",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7475",
+    "text": "Oniki: Olej Zepakowy. wod. žótko jaja (6%), cukie, musza\n,OCet spirytusowy, gorczyca biała, sól), ocet spirytusowy,\nWWasOWwośi(kwas cytrvnowv), przeciwutleniacz s01api\nWO-disodowa fDTA).",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs",
+        "en:sugar",
+        "en:mustard",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7477",
+    "text": "Składniki: woda, GORCZYCA, ocet\nspirytusowy, cukier, sól, przyprawý, ziola.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:mustard",
+        "en:sugar",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7478",
+    "text": "Maka pszenna', skrobia kukurydziana, odtłuszCzone mleko w\npròszku, sól, zagęszczony sokz pieczarki* 6,4%, thuszcz palmowy.\nekstraktdrożdży petne mleko w proszku*, suszona cebula* 3,5%,\nsuszona pieczarka* 2,3%, olej słonecznikowy, aromat, liść pietruszki\"\nbarwnik (karmel\"), pieprz czarny\".\nMoże zawierać: jaja, soję, seler, gorczycę.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:salt",
+        "en:palm-oil",
+        "en:onion"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:soybeans",
+        "en:celery",
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "id": "IMG_7479",
+    "text": "Składniki: Sól morska NaCI- 99,5%\nsübstancia wzbogacojqca:\nKIO,- jodan potasu\nSubstancja przeciwzbrylajqca:\nE 536 - max. 10 mg/kg\nsoli zawiera 3,9 mg ±1,33 mg\n100 g\njodanu potasu.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "photo_10_2026-05-12_02-18-30",
+    "text": "ZELKI 0 SMAKU OWOCOWYM / Skadniki: syrop glukozowy; cukier; żelatyna;\ndekstroza; kwas: kwas cytrynowy; olej słonecznikowy; aromat; koncentraty owOCowe i\nroślinne: zarny bez, aronia, winogrona, zarna porzezka, pomarańza, cytryna,\nmango, marakuja, jabłko, kiwi, spirulina, krokosz barwierski, marchew, hibiskus;\nsubstancja glazurująca: wosk pszczeli, bialy i żóty; syrop cukru karmelizowanego,7\nekstrakt z zarnego bzu; Najepiej spożyć przed końcem ...patrz nadruk z tyłu",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar"
+      ]
+    }
+  },
+  {
+    "id": "photo_11_2026-05-12_02-18-30",
+    "text": "Pizza chłodzona z serem mozzarella, ementalevuda i edamskim, na podpieczonym spodzie.\nChłodzony półprodukt garmażeryjny do spożycia po obróbce termicZnej zgodnie z podanym sp0Sobem\nprzygotowania. Pakowano w atmosferze ochronnej.\nSkładniki: maka pszenna, ser mozzarella 24 %, woda, pulpa pomidorowa 14 %, ser ementaler 7 %, ser gouda\n5 %, maka kukurydziana, ser edamski 2 %, cukier, drożdże, sól, oliwa Z oliwek, zakwas pszenny (maka pszenna, só.,\nekstrakt słodu jeczmiennego), skrobia, przyprawy, naturalny aromat oregano, środek do przetwarzania maki: kwas\nasknrbinoWwy. Produkt może zawierać soje, seler, gorczyce, jaja i ryby. Wyprodukowano w Polsce. Sery pochodza z UE.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:sugar",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:soybeans",
+        "en:celery",
+        "en:mustard",
+        "en:eggs",
+        "en:fish"
+      ]
+    }
+  },
+  {
+    "id": "photo_12_2026-05-12_02-18-30",
+    "text": "PL An\nAnanas\nSkładniki: ananas suszony 99,6%, mąka\nz ananasa, substancja konserwująca: dwutlenek siarki.\nProdukt może zawierać orzeszki ziemne, orzechy\nnasiona sezamu, SOję, mleko, gluten.\n*Zawiera naturalnie wystęujące cukry.\nple pieces",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sulphur-dioxide-and-sulphites"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts",
+        "en:sesame-seeds",
+        "en:soybeans",
+        "en:milk",
+        "en:gluten"
+      ]
+    }
+  },
+  {
+    "id": "photo_13_2026-05-12_02-18-30",
+    "text": "olg sfoneanIkowý, maitodKstryt\nw proszku, cukier trzcinowy, karmel 2,3 skarmeizOwany\nJcukier), skrobia z tapioki, sól morska, sól, aromaty, emulgator:\n|lecytyny (Zsoi). Może zawierać orzeszki arachidowe i\n|orzechy. 0pakowanie zawiera 1 porcję produktu. Produkt",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:sugar",
+        "en:salt",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts"
+      ]
+    }
+  },
+  {
+    "id": "photo_14_2026-05-12_02-18-30",
+    "text": "Składniki: woda, przeciery warzywne w 2miennych popornn\nziemniaków), odtłuszczone mleko w proszku, naturalny zans ot\nwieprzowy, mąki:żytnia ipszenna, laktoza, biało mleka ltait\nIeKstrakty przypraw (wtym cz0Snek), regulatory kwasowośčikvatk\nMajeranek (0,12 %), aromaty (zawieraja seler, laktoze). Sposábyrqy",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:gluten",
+        "en:garlic",
+        "en:celery"
+      ]
+    }
+  },
+  {
+    "id": "photo_15_2026-05-12_02-18-30",
+    "text": "KRY Warzywne w zmiennych proporcjach (12 %) (z ebuli,\nmleko w proszku, naturalny zakwas żytni (2,9 %), sól, thuszcz\nS2enna, laktoza, biatko mleka, ekstrakt grzybowy, przyprawy\nhCOSNek, regulatory kwasowości: kwas mlekowy, kwas cytrynowy;\naty (7auiorain col",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:onion",
+        "en:milk",
+        "en:salt",
+        "en:gluten",
+        "en:garlic"
+      ]
+    }
+  },
+  {
+    "id": "photo_16_2026-05-12_02-18-30",
+    "text": "PL HOCHLAND CHEDDAR. Ser kremowy topiony w plastrach z Cheddarem. & plastróy:\nSKkadnik:ser48 % (wtym 6%serg Cheddar),odtworzone mleko odtiuszzone, odtuSzCTOe\nmleko w proszku, białka mleka, sole emulgujae: E331, E4S0, E452, masto, s6l, nauraly\naromat (zawiera imleko), regulator kwasowości: kwas cytrynowy, barwnik: ekstraktz papryu\nkaroteny, Wartość odžywcza w 100 g: wartość energetyzna 1013 KJ/243 kcal;thusza 1\nWtym kwasy tuszczowe nasycone 11 g; węgowodany 6,6g, wtym cukry 6,6g; biako 39\nSól 3,0g, Wapíń 49| mg (61°% RWS- Referencyjna wartoś spozyda dla przediętnej osti\ndorostej (8400 K/ 2000 kcal), Hochland Polska Sp.z 0.0, ul. Okręźžna 2,64-530 Kaźmied",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "photo_17_2026-05-12_02-18-30",
+    "text": "WANILIOWYM (29%), Skadniki: maka PSZENNA, cukier, olej palmowy, olej rzepakowy, skrobia PSZENNA, kakao w proszku o obniżonej\nzavartoścituszcau 4,7 %, 5y19p glukozowo fruktozowy, substangje spulchniające (węglany amonu, weglany potasu, węglany sodu), sol,\nemulgator (lecytyny S0/0WE), regulator kwasowośi (wodorotlenek sodu), aromaty. MOŽE ZAWIERAĆ MLEKO.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:sugar",
+        "en:palm-oil",
+        "en:cocoa",
+        "en:salt",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "id": "photo_18_2026-05-12_02-18-30",
+    "text": "Pikantny sos na bazie pomidorów, zerwonej\nfasoli ikukurydzy. Proóuát pasteyaoNary Skodniki\npeóe pomidorowy 49%, warywa (ebua, papryja\nCErwOna S%, kukurydz 4%,fsola cewona 49), pomidoy\nSktadhit\n2%, alker, ,aosnek\no 3%,ss0, pasta dhii(,19lpapyla thí,\nCewOna papyka, koncentrat oomidorow, số, woda, oxet\nDiyusowy), dlj nepakowy, przyorawy (woym pegrz camy\nequlator kwasoWOSd (Jkwas Sotynowy), koncentat soku\nZoftyny, nata pietruscki,natualıy yaromat. Bez substangi\nlonservujacy, barvíącyh i mgęszCajągıdi.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:onion",
+        "en:sugar",
+        "en:garlic",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "photo_19_2026-05-12_02-18-30",
+    "text": "OHerbatnik (13 96), kremowe nadzienie kakaowe (28 9%) i kremowe nadzienie mleczne (18 %) w czekoladzie mlecznej z mieka alpejskiego. Sktadniki: cukier, olej\npalmowy, maka PSZENNA, miazga kakaowa, tuszcz kakaowy, odtluszczone MLEKO w proszku, serwatka w proszku (z MLEKA), thuszcz MLECZNY, kakao w proszku (1 9%),\nemulgator (lecytyny s0J0WE), Syrop glukozowy, pasta z 0RŹECHÓW LASKOWYCH, sol, substancje spulchniające (E 500, E S03), aromaty (zawierają MLEKO), Nadzienie\nmleczne zawiera 7% odtłuszczonego mleka w proszku. MOŽE ZAWIERAC INNE ORZECHY ORAZ JAJA.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar",
+        "en:palm-oil",
+        "en:gluten",
+        "en:cocoa",
+        "en:milk",
+        "en:soybeans",
+        "en:nuts",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:nuts",
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "id": "photo_1_2026-05-12_02-18-30",
+    "text": "Makaron świderki z semoliny\nz pszenicy durum.\nSkładniki: semolina z pszenicy durum.\nProdukt może zawierać jaja.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ],
+      "traceStatement": [
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "id": "photo_20_2026-05-12_02-18-30",
+    "text": "Składniki: mleko pasteryzowane, sól,\nregulator kwasowości: E575.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "photo_21_2026-05-12_02-18-30",
+    "text": "Filet z piersi kurczaka, inieży. klasa A.\nSktadniki: filet z piersi kurczaka 100%.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  },
+  {
+    "id": "photo_22_2026-05-12_02-18-30",
+    "text": "UHT. SKŁADNIKE woda, obłuszCZONe ziano\nsoi 79 %, Cukier, wapń, aromaty, sok z czarmej\nmarchwi zageszczony, söl morska, requlator\nkwasowośd fostorany potasu, sablzator (guma\ngelan, witaminy,. B2, BI2, D2. Produkt\nbezglutenowy. Naturalnie nie zawiera laktozy,",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans",
+        "en:sugar",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "photo_23_2026-05-12_02-18-30",
+    "text": "Składniki: ryż biały -preparowany termicznie (parboiled).\nPrzechowywać w suchym i chłodnym miejscu.\nSposób przygotowania: llość wody w garnku dobrać tak,",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  },
+  {
+    "id": "photo_24_2026-05-12_02-18-30",
+    "text": "Składniki: maka pszenna, tłuszcz palmowy, cukier, miazga z orzechów\nlaskowych 10%, serwatka w proszku (z mleka), kakao o obniżonej\nzawartości thuszczu, mleko w proszku odtłuszczone, olej rzepakowy, sól,\nemulgator: lecytyny; aromat, substancje spulchniające: węglany sodu,\nweglany amonu; skrobia ziemniaczana.\nProdukt może zawierać jaja, soję, orzeszki arachidowe, inne orzechy,\nnasiona sezamu.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:palm-oil",
+        "en:sugar",
+        "en:nuts",
+        "en:milk",
+        "en:cocoa",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:soybeans",
+        "en:peanuts",
+        "en:nuts",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "id": "photo_25_2026-05-12_02-18-30",
+    "text": "D in: cogaliki z dasta francuskiego z nadzieniem kakaowym (33%6). Składniki: mąka PSZENNA, tłuszczpalmowy, cukier, woda, kakao w proszku o obniżonej zawartości ttuszczu 2%, drożdže,\nemulgatory (mono-i diglicerydy kwasow tuszaowych, estry kwasów tłuszzowych iooliglicerolu, stearoilomleczan sodu), odtłuszczone MLEKO W proszku, olej słonecznikowy, gluten PSZENNY, sÖ\nindowana.alkohol etylowy, aromat, substange Konserwujące (propionian wapnia, sorbinian potasu), substancja želujaąca (alginian sodu), słodowana mąka PSZENNA, Šrodki do przetwarzania mąi\n(-cysteina, kwas askorbinowy). MOŻE ZAWIERAČ JAJA, ORZESZKI ZIEMNE, ORZECHY, SELER, NASIONA SEZAMU.\n1acanai su kakaviniu jdaru (33%). Sudedamosios dalys: KVIETINIAI miltai, alvvpalmiu riebalai, cukrus, vanduo, liesi kakavos milteliai (2%), mielės, emulsikliai (riebaly rügia\nlinrolin estenai, natrio stearoil-2-laktilatas), nugriebto PIENO milteliai, saulėgražy aliejus, KVIEČIŲ glitimas, joduotoji druska, etilo alkoholis, kvapioji mets\neiuu nuEČl mniltai. miltų a apdorojimo medžiagos (L-isteinas, askorbo rügštis). GALI BŪTI KIAUŠINIŲ,.\nWiu monogliceridi un",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:palm-oil",
+        "en:sugar",
+        "en:cocoa",
+        "en:milk",
+        "en:salt"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:peanuts",
+        "en:nuts",
+        "en:celery",
+        "en:sesame-seeds"
+      ]
+    }
+  },
+  {
+    "id": "photo_26_2026-05-12_02-18-30",
+    "text": "Twaróg póftfusty\nSkkadniki: mleko pasteryzowane,\nkultury bakteríi mlekowych.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    }
+  },
+  {
+    "id": "photo_27_2026-05-12_02-18-30",
+    "text": "bgurt kremowy z jogurt (mleko\nodhuszczone, Smietanka, cukier,\nZ wiśniami. Skladniki: jo\nWpOszku, żywe kultury y bakterii joqurtowyh), ,WSad owocowy 3%\nwisnie 47 %, modyfikowana, requlatory\nWoda, cukier, skrobia\nVSONOŚCi: kwas cytrynowy, oJtynay\nageszczone: z hibiskusa\nCzarnej marchwi;\nI marchwi, Z\nmleko odthuszczone\nslhsangeZageszczające: karagen, guma\nKSantanowa;? zawierać\nehy, orzeszkiziemne, jaja.\nzawierające gluten, soję,\naromat). Może\n5\nW900643",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:sugar"
+      ],
+      "traceStatement": [
+        "en:gluten",
+        "en:soybeans",
+        "en:nuts",
+        "en:peanuts",
+        "en:eggs"
+      ]
+    }
+  },
+  {
+    "id": "photo_28_2026-05-12_02-18-30",
+    "text": "roslinnych. Bez substancji konserwujacych. Skladniki: woda, oleje\ni thuszcze roślinne (rzepakowy, słonecznikowy, kokosowy, Iniany), estry steroli\nroslinnych 9% (odpowiada 5,4% steroli roslinnych), sôl(0,2%), emulgator\n(lecytyny), naturalnymi aromatami, witaminy Ai b.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:salt",
+        "en:coconut"
+      ]
+    }
+  },
+  {
+    "id": "photo_29_2026-05-12_02-18-30",
+    "text": "Skadniki: mleko, śmietanka, cukier, naturalny aromat waniliowy, laska wanll\n0,10 %, koncentrat marchwi, bakterie fermentacjí mlekowej. Należy spożyĆ do: đata\nZnajduje się na wieczku. Ostatnie trzy znaki określaja numer partii produkcyjnej.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:sugar"
+      ]
+    }
+  },
+  {
+    "id": "photo_2_2026-05-12_02-18-30",
+    "text": "Buracki zasmažane.\nProdukt pasteryzowany. Składniki: buraki ówikłowe\n(6896), cebula, olej zepakowy, cukier, woda, ocet\nspirytusowy, sól, skrobia modfikowana\nkukurydziana, pieprz czarny mielony.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:onion",
+        "en:sugar",
+        "en:salt"
+      ]
+    }
+  },
+  {
+    "id": "photo_30_2026-05-12_02-18-30",
+    "text": "CUKIER SUBSTANCJE SŁODZACE. Składniki: woda, cukier,\nekstrakty z pomarańczy (0,9%), dwutlenek węgla, kwas: kwas\nDuynowy: naturalny aromat limonki, naturalny aromat,\nhaturalne aromaty pomarańczy, substancja konserwüjąca:\nsorbinian potasu; przeciwutleniacz: kwas askorbinowy;: skrobia\nmodyfikowana, stabilizatory: E445, E44; substancje stodzące:\nacesulfam K, sukraloza; barwniki: karoteny, kwas karminoWY.\nEwentualny osad jest zjawiskiem występujacym naturalnie.\nnowvzel",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar"
+      ]
+    }
+  },
+  {
+    "id": "photo_31_2026-05-12_02-18-30",
+    "text": "Sktadniki: woda, sok jabłkowy Z Zagęszczonego soku jabikowego\n16 %,\nCukier, sok cytrynowy 2 zagęszczonego soku cytrynowego 4 %, dwutlenek\nwegla, naturalny aromat limonkowo-cytrynowy, regulator kwasowośti:\nytrynowy, naturalny aromat, przeciwutleniacz: kwas askorbinow)y.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:sugar"
+      ]
+    }
+  },
+  {
+    "id": "photo_3_2026-05-12_02-18-30",
+    "text": "Makaron z sosem šmietanowo-serowym z bozkiem.\nSadnilki: makaron (56 %) (semolina z PSZENICY durum, mąka PSZENNA), Sroba,\nothiszzone MLEKO W proszku, SER topiony (6 9%) (w tym: typu Blue, dojzewajay,\nCescenza, preparat serwatkowy (z MLEKA)Í, olej stonecznikowy, SMIETANA G2N,\nwedzony boczek (2,4 96) (boczek, söl), syrop glukozovy, aronaty\nW tym MLEKO), LAKTOZA, Sól jodowana, mineralna sol potasowa,\nRE dkier, sZCzypiorek (0,8 %), sól, wędzona stonina (0,5 %) (-onit, sl,\nekstrakt drożdźowy, ,białka MLEKA, cebula, kurkuma. Może zawieać\n2Y10,JĘCZMIEŃ, OWIES,.\n,JAJA, SOJĘ, SELER i GORYCĘ\nNailonioi",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:salt",
+        "en:sugar",
+        "en:onion"
+      ],
+      "traceStatement": [
+        "en:gluten",
+        "en:eggs",
+        "en:soybeans",
+        "en:celery",
+        "en:mustard"
+      ]
+    }
+  },
+  {
+    "id": "photo_4_2026-05-12_02-18-30",
+    "text": "O Skadriki: mleko ześcowo odthuszazon maslant\nka, cukier, produkt serwatkowy mleka),\nskrobia modyfikowana, 0,09 % p ecer bà-\nnanpwy, 0,02% zagęszczony przedie vand-\nnowy, Stabilizator: karagen; śmietanka rO\nmat (zhwieramleko), tiamina, rybofia à,\nwitamin B6, , witamina B12. D Slož ni/\nZložonio",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:sugar"
+      ]
+    }
+  },
+  {
+    "id": "photo_5_2026-05-12_02-18-30",
+    "text": "OWafel pokrvty białą czekoladą wypeniony delikatnym mleczno-orzechowym nadzieniem (5396). Składnikl: biała czekolada 28% (thuszcz kakaowy, cukier,\nMLEKO DdusSzcZone\nwproszkU, MASLO Odwodnione, emulgator: lecytyny (s0JAJ: wanilina), cukier, olej palmowy, mąka P$ZENNA, MLEKO OdtuSzczone w proszku\n(8,590, MLEKO pelne wproszkU (5,56), ORZECHY LASKOWE (59%0), SERWATKA Wproszku, skrobia PSZENNA, kakao w proszku o obniżonej zawartości tluszczu, olej\nsłonecznikowy, MLEKA, emulgator: lecytyny (S0JA);\nsubstancje spulchniające (wodorowęglan amonu, wodorowęglan sodu), aromaty, sól. Składniki mleka:\n21,5%. Ferrero Polska Commercial Sp.z0.0., ul. Wiertnicza 126, 02-952 Warszawa.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:cocoa",
+        "en:sugar",
+        "en:milk",
+        "en:palm-oil",
+        "en:gluten",
+        "en:nuts",
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "id": "photo_6_2026-05-12_02-18-30",
+    "text": "PL Proteinowy baton z iastezkami i karmelem,\nw polewie. Skadniki: ciasteczka 21% (maka pszenna,\nCukier, masto klarowane (Ghee) (mleko), karob pröszek, sól\nmorska, substancja spulchniajaca: weglany sodu, aromaty).\nsyrop glukozowy, białka mleka, izolat sojowy, tuszćze\nroslinne (palmówy nieutwardzony*, shea w zmiennych\nproporçjach, cukier, substanja utrzymująca wilgoć: glicerol;\nlolej slonecznikowy, maltodekstryna, odthuszczone mleko\nmkirrrzcinowy, karmel 2,3% (skarmelizowany",
+    "language": "pl",
+    "origin": "android",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:salt",
+        "en:palm-oil",
+        "en:soybeans"
+      ]
+    }
+  },
+  {
+    "id": "photo_8_2026-05-12_02-18-30",
+    "text": "Skladniki: woda, dwutlenek wegla. wtym cukry\nbarwnik E 150d., kwas: kwas fosforowy: Bialko\nstbslancje slodzące: cyklaminiany. S0l\natesutam K, aspartam: naturalne aromaly gnn ml =2x 250 ml\n500\nT\naronat kofeina, regulator kwasOWOŚCİ:\ngftyniany sodu Zawiera źródło fenyloalaníny.Nie zawiera ciktow.\nhuliocio",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  },
+  {
+    "id": "photo_9_2026-05-12_02-18-30",
+    "text": "zagęszczonego\nSKŁADNIKI: sok z czerwonych grejpfrutów\nsoku (50 %), wodo, regulator kwasowości - kwas cytrynowy.\nsubstancja słodzqca - sukraloza, witamina E.",
+    "language": "pl",
+    "origin": "android",
+    "expected": {}
+  }
+]

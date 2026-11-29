@@ -40,7 +40,11 @@ services:
       GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase-service-account.json
       ALLOW_UNAUTHENTICATED: "false"
       ENFORCE_APP_CHECK: "true"
-      ENABLE_LLM_FALLBACK: "false"
+      OCR_LAYOUT: ${OCR_LAYOUT:-block}
+      ENABLE_LLM_FALLBACK: ${ENABLE_LLM_FALLBACK:-false}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      CLOUDFLARE_MODEL: ${CLOUDFLARE_MODEL:-@cf/openai/gpt-oss-20b}
       OPEN_FOOD_FACTS_USER_AGENT: ${OPEN_FOOD_FACTS_USER_AGENT:?Set a real support contact in .env}
     volumes:
       - type: bind

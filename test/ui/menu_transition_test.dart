@@ -70,7 +70,7 @@ void main() {
       expect(find.text('milk'), findsOneWidget);
       await tester.tap(find.byType(NavigationDestination).at(0));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byKey(const ValueKey('scan-barcode-action')));
       await tester.pumpAndSettle();
       expect(find.text('Skaner kodu kreskowego'), findsOneWidget);
       await tester.tap(find.byType(BackButton));

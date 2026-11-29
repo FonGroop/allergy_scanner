@@ -1,0 +1,48 @@
+{
+  "cases": 60,
+  "diagnostic_only": true,
+  "languages": {
+    "pl": 59,
+    "en": 1
+  },
+  "origins": {
+    "android": 60
+  },
+  "rules": {
+    "missed_warnings": 62,
+    "false_warnings": 42
+  },
+  "models": {
+    "@cf/openai/gpt-oss-20b": {
+      "provider_attempts": 0,
+      "provider_failures": 0,
+      "provider_failure_reasons": {},
+      "provider_abstentions": 0,
+      "provider_p95_seconds": null,
+      "valid_within_three_seconds_fraction": null,
+      "noisy_missed_warnings_rules": 5,
+      "noisy_missed_warnings_with_model": 5,
+      "relative_reduction_in_misses": 0.0,
+      "new_false_warnings": 0,
+      "lost_true_warnings": 0,
+      "recovered_warnings": 0,
+      "passes": false
+    },
+    "@cf/google/gemma-4-26b-a4b-it": {
+      "provider_attempts": 0,
+      "provider_failures": 0,
+      "provider_failure_reasons": {},
+      "provider_abstentions": 0,
+      "provider_p95_seconds": null,
+      "valid_within_three_seconds_fraction": null,
+      "noisy_missed_warnings_rules": 5,
+      "noisy_missed_warnings_with_model": 5,
+      "relative_reduction_in_misses": 0.0,
+      "new_false_warnings": 0,
+      "lost_true_warnings": 0,
+      "recovered_warnings": 0,
+      "passes": false
+    }
+  },
+  "qualified_model": null
+}

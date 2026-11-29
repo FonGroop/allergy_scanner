@@ -1,17 +1,35 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/repositories/auth_repositories.dart';
 import '../../../domain/catalog/eu_allergen_catalog.dart';
+import '../../../domain/catalog/ingredient_vocabulary.dart';
 import '../../../domain/models/allergy_models.dart';
 import '../../app_view_model.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/person_avatar.dart';
+import 'account_upgrade_card.dart';
 
 class ProfileEditorScreen extends StatefulWidget {
-  const ProfileEditorScreen({super.key, this.isOnboarding = false});
+  const ProfileEditorScreen({
+    super.key,
+    this.isOnboarding = false,
+    this.memberId,
+  });
 
   final bool isOnboarding;
+
+  /// Null edits the account owner; [newMemberId] adds a household member.
+  final String? memberId;
+
+  static const newMemberId = 'new';
 
   @override
   State<ProfileEditorScreen> createState() => _ProfileEditorScreenState();
@@ -21,21 +39,34 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   late final TextEditingController _aliasController;
   final TextEditingController _customController = TextEditingController();
   final Set<String> _selectedIds = {};
-  final List<String> _customAvoids = [];
+  final List<Restriction> _customAvoids = [];
   ProfileSubjectType _subjectType = ProfileSubjectType.self;
   bool _saving = false;
+  bool _resolvingIngredient = false;
+
+  bool get _isMember => widget.memberId != null;
+  String? _memberId;
 
   @override
   void initState() {
     super.initState();
-    final existing = context.read<AppViewModel>().profile;
+    final app = context.read<AppViewModel>();
+    final memberId = widget.memberId;
+    final existing = memberId == null
+        ? app.profile
+        : memberId == ProfileEditorScreen.newMemberId
+        ? null
+        : app.member(memberId);
+    _memberId = _isMember ? existing?.id : null;
     _aliasController = TextEditingController(text: existing?.alias ?? '');
-    _subjectType = existing?.subjectType ?? ProfileSubjectType.self;
+    _subjectType =
+        existing?.subjectType ??
+        (_isMember ? ProfileSubjectType.child : ProfileSubjectType.self);
     for (final restriction in existing?.restrictions ?? const <Restriction>[]) {
       if (restriction.kind == RestrictionKind.euAllergen) {
         _selectedIds.add(restriction.id);
       } else {
-        _customAvoids.add(restriction.displayName);
+        _customAvoids.add(restriction);
       }
     }
   }
@@ -51,23 +82,69 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.text('profileTitle'))),
+      appBar: AppBar(
+        title: Text(
+          l10n.text(
+            !_isMember
+                ? 'profileTitle'
+                : _memberId == null
+                ? 'newPerson'
+                : 'editPerson',
+          ),
+        ),
+        actions: [
+          if (_memberId != null)
+            IconButton(
+              key: const ValueKey('remove-person'),
+              tooltip: l10n.text('removePerson'),
+              onPressed: _saving ? null : _remove,
+              icon: const Icon(Icons.delete_outline),
+            ),
+        ],
+      ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: AppTheme.pageInsets(
+          context,
+          top: 12,
+          bottom: 28 + MediaQuery.paddingOf(context).bottom,
+        ),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
+          Text(
+            l10n.text(_isMember ? 'whoIsThis' : 'whoFor'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 10),
           SegmentedButton<ProfileSubjectType>(
-            segments: [
-              ButtonSegment(
-                value: ProfileSubjectType.self,
-                label: Text(l10n.text('self')),
-                icon: const Icon(Icons.person_outline),
-              ),
-              ButtonSegment(
-                value: ProfileSubjectType.child,
-                label: Text(l10n.text('child')),
-                icon: const Icon(Icons.child_care),
-              ),
-            ],
+            showSelectedIcon: false,
+            expandedInsets: EdgeInsets.zero,
+            segments: _isMember
+                ? [
+                    ButtonSegment(
+                      value: ProfileSubjectType.partner,
+                      label: Text(l10n.text('partner')),
+                    ),
+                    ButtonSegment(
+                      value: ProfileSubjectType.child,
+                      label: Text(l10n.text('child')),
+                    ),
+                    ButtonSegment(
+                      value: ProfileSubjectType.other,
+                      label: Text(l10n.text('otherPerson')),
+                    ),
+                  ]
+                : [
+                    ButtonSegment(
+                      value: ProfileSubjectType.self,
+                      label: Text(l10n.text('self')),
+                      icon: const Icon(Icons.person_outline),
+                    ),
+                    ButtonSegment(
+                      value: ProfileSubjectType.child,
+                      label: Text(l10n.text('child')),
+                      icon: const Icon(Icons.child_care),
+                    ),
+                  ],
             selected: {_subjectType},
             onSelectionChanged: (value) =>
                 setState(() => _subjectType = value.first),
@@ -75,44 +152,92 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
           const SizedBox(height: 20),
           TextField(
             key: const ValueKey('profile-alias'),
+            onChanged: (_) => setState(() {}),
             controller: _aliasController,
             maxLength: 32,
+            textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: l10n.text('alias'),
-              hintText: l10n.text('aliasHint'),
+              labelText: l10n.text(_isMember ? 'personName' : 'alias'),
+              counterText: '',
             ),
           ),
-          const SizedBox(height: 12),
+          const Divider(height: 32),
           Text(
             l10n.text('euAllergens'),
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.text('chooseAllergens')),
+          const SizedBox(height: 6),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              '${l10n.text("selectedCount")} · ${_selectedIds.length}',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final allergen in EuAllergenCatalog.all)
-                FilterChip(
-                  key: ValueKey('allergen-${allergen.id}'),
-                  label: Text(allergen.displayName),
-                  selected: _selectedIds.contains(allergen.id),
-                  onSelected: (selected) => setState(
-                    () => selected
-                        ? _selectedIds.add(allergen.id)
-                        : _selectedIds.remove(allergen.id),
-                  ),
-                ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final minimum = MediaQuery.textScalerOf(context).scale(150);
+              final columns = (constraints.maxWidth / minimum).floor().clamp(
+                1,
+                3,
+              );
+              final width =
+                  (constraints.maxWidth - (columns - 1) * 8) / columns;
+              final colors = Theme.of(context).colorScheme;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final allergen in EuAllergenCatalog.all)
+                    SizedBox(
+                      width: width,
+                      child: Material(
+                        color: _selectedIds.contains(allergen.id)
+                            ? colors.primaryContainer
+                            : colors.surfaceContainerLow,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          side: BorderSide(
+                            color: _selectedIds.contains(allergen.id)
+                                ? colors.primary
+                                : colors.outlineVariant,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: CheckboxListTile(
+                          key: ValueKey('allergen-${allergen.id}'),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
+                          dense: true,
+                          minTileHeight: 48,
+                          title: Text(
+                            l10n.restrictionName(allergen),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          value: _selectedIds.contains(allergen.id),
+                          onChanged: (selected) => setState(
+                            () => selected == true
+                                ? _selectedIds.add(allergen.id)
+                                : _selectedIds.remove(allergen.id),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 24),
           Text(
             l10n.text('customAvoids'),
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 10),
           Row(
@@ -120,16 +245,27 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               Expanded(
                 child: TextField(
                   controller: _customController,
+                  readOnly: _saving || _resolvingIngredient,
+                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addCustom(),
                   decoration: InputDecoration(
-                    hintText: l10n.text('customHint'),
+                    labelText: l10n.text('customHint'),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton.filledTonal(
                 tooltip: l10n.text('add'),
-                onPressed: _addCustom,
-                icon: const Icon(Icons.add),
+                onPressed:
+                    _saving ||
+                        _resolvingIngredient ||
+                        _customController.text.trim().isEmpty
+                    ? null
+                    : _addCustom,
+                icon: Icon(
+                  _resolvingIngredient ? Icons.hourglass_top : Icons.add,
+                ),
               ),
             ],
           ),
@@ -140,36 +276,62 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               children: [
                 for (final item in _customAvoids)
                   InputChip(
-                    label: Text(item),
+                    label: Text(l10n.restrictionName(item)),
                     onDeleted: () => setState(() => _customAvoids.remove(item)),
                   ),
               ],
             ),
           ],
-          const SizedBox(height: 28),
-          FilledButton(
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: AppTheme.pageInsets(context, top: 10, bottom: 10),
+          child: FilledButton(
             key: const ValueKey('save-profile'),
             onPressed:
                 _saving ||
+                    _resolvingIngredient ||
                     _aliasController.text.trim().isEmpty ||
-                    (_selectedIds.isEmpty && _customAvoids.isEmpty)
+                    (_selectedIds.isEmpty &&
+                        _customAvoids.isEmpty &&
+                        _customController.text.trim().isEmpty)
                 ? null
                 : _save,
             child: Text(
-              _saving ? l10n.text('processing') : l10n.text('saveProfile'),
+              _saving
+                  ? l10n.text('processing')
+                  : l10n.text(_isMember ? 'savePerson' : 'saveProfile'),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
   Future<void> _addCustom() async {
     final value = _customController.text.trim();
-    if (value.isEmpty ||
-        _customAvoids.any(
-          (item) => item.toLowerCase() == value.toLowerCase(),
+    if (value.isEmpty || _resolvingIngredient || _saving) return;
+    if (_customAvoids.any(
+      (item) =>
+          normalizeIngredient(item.displayName) == normalizeIngredient(value),
+    )) {
+      setState(_customController.clear);
+      return;
+    }
+    final known = IngredientVocabulary.byText(value);
+    if (known != null) {
+      setState(() {
+        if (known.kind == RestrictionKind.euAllergen) {
+          _selectedIds.add(known.id);
+        } else if (!_customAvoids.any(
+          (item) => IngredientVocabulary.forRestriction(item)?.id == known.id,
         )) {
+          _customAvoids.add(known.restriction);
+        }
+        _customController.clear();
+      });
       return;
     }
     final resolver = context
@@ -177,25 +339,42 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
         .dependencies
         .restrictionResolver;
     if (resolver != null) {
+      setState(() => _resolvingIngredient = true);
       try {
         final candidates = await resolver.resolve(
           value,
           context.read<AppViewModel>().locale.languageCode,
         );
-        if (!mounted || candidates.isEmpty) return;
+        if (!mounted) return;
+        if (candidates.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.text('noIngredientFound'))),
+          );
+          return;
+        }
         final selected = candidates.length == 1
             ? candidates.first
             : await showDialog(
                 context: context,
                 builder: (dialogContext) => SimpleDialog(
-                  title: const Text('Confirm the matching restriction'),
+                  title: Text(context.l10n.text('confirmRestriction')),
                   children: [
                     for (final candidate in candidates)
                       SimpleDialogOption(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
                         onPressed: () =>
                             Navigator.pop(dialogContext, candidate),
-                        child: Text(candidate.restriction.displayName),
+                        child: Text(
+                          context.l10n.restrictionName(candidate.restriction),
+                        ),
                       ),
+                    SimpleDialogOption(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: Text(context.l10n.text('cancel')),
+                    ),
                   ],
                 ),
               );
@@ -205,313 +384,517 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               selected.restriction.kind == RestrictionKind.euAllergen) {
             _selectedIds.add(selected.restriction.id);
           } else {
-            _customAvoids.add(selected.restriction.displayName);
+            if (!_customAvoids.any(
+              (item) => item.id == selected.restriction.id,
+            )) {
+              _customAvoids.add(selected.restriction);
+            }
           }
           _customController.clear();
         });
         return;
       } catch (error) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(error.toString())));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.text('restrictionResolveFailed')),
+            ),
+          );
         }
         return;
+      } finally {
+        if (mounted) setState(() => _resolvingIngredient = false);
       }
     }
     setState(() {
-      _customAvoids.add(value);
-      _customController.clear();
-    });
-  }
-
-  Future<void> _save() async {
-    setState(() => _saving = true);
-    final restrictions = [
-      ..._selectedIds.map(EuAllergenCatalog.byId).whereType<Restriction>(),
-      ..._customAvoids.map(
-        (value) => Restriction(
+      _customAvoids.add(
+        Restriction(
           id: 'custom:${_normalize(value)}',
           displayName: value,
           kind: RestrictionKind.customAvoid,
           aliases: [value],
           exactMatchOnly: true,
         ),
-      ),
+      );
+      _customController.clear();
+    });
+  }
+
+  Future<void> _save() async {
+    if (_saving || _resolvingIngredient) return;
+    if (_customController.text.trim().isNotEmpty) {
+      await _addCustom();
+      if (!mounted || _customController.text.trim().isNotEmpty || _saving) {
+        return;
+      }
+    }
+    setState(() => _saving = true);
+    final restrictions = [
+      ..._selectedIds.map(EuAllergenCatalog.byId).whereType<Restriction>(),
+      ..._customAvoids,
     ];
-    await context.read<AppViewModel>().saveProfile(
-      SafetyProfile(
-        subjectType: _subjectType,
-        alias: _aliasController.text.trim(),
-        restrictions: restrictions,
+    final app = context.read<AppViewModel>();
+    try {
+      if (_isMember) {
+        await app.saveMember(
+          SafetyProfile(
+            id: _memberId ?? '',
+            subjectType: _subjectType,
+            alias: _aliasController.text.trim(),
+            restrictions: restrictions,
+          ),
+        );
+        // Saving refreshes the router, which would restore a popped route;
+        // show the household list with the change instead.
+        if (mounted) context.go('/profile');
+        return;
+      }
+      await app.saveProfile(
+        SafetyProfile(
+          subjectType: _subjectType,
+          alias: _aliasController.text.trim(),
+          restrictions: restrictions,
+        ),
+      );
+      if (!mounted) return;
+      // Setup continues to Home; an edit returns to the household list.
+      context.go(widget.isOnboarding ? '/home' : '/profile');
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.text(
+              error is StateError ? 'householdFull' : 'onlineChangeFailed',
+            ),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _remove() async {
+    final id = _memberId;
+    if (id == null || _saving) return;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.text('removePerson')),
+        content: Text(
+          l10n.format('confirmRemovePerson', {
+            'name': _aliasController.text.trim(),
+          }),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.text('cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.text('delete')),
+          ),
+        ],
       ),
     );
-    if (mounted) context.go('/home');
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await context.read<AppViewModel>().deleteMember(id);
+      if (mounted) context.go('/profile');
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.text('onlineChangeFailed'))),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   String _normalize(String value) =>
       value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9ąćęłńóśźż]+'), '-');
 }
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _busy = false;
+  bool _exporting = false;
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<AppViewModel>();
-    final profile = viewModel.profile!;
+    final profile = viewModel.profile;
+    if (profile == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final hosted = viewModel.dependencies.accountService != null;
+    final deleteLabel = l10n.text(hosted ? 'deleteAccount' : 'deleteData');
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: AppTheme.pageInsets(context),
           children: [
             Text(
               l10n.text('profileTitle'),
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profile.alias,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      profile.subjectType == ProfileSubjectType.child
-                          ? l10n.text('child')
-                          : l10n.text('self'),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 7,
-                      runSpacing: 7,
-                      children: [
-                        for (final item in profile.restrictions)
-                          Chip(label: Text(item.displayName)),
-                      ],
-                    ),
-                  ],
-                ),
+            Text(
+              l10n.text('household'),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.text('householdHint'),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
+            for (final person in viewModel.household) ...[
+              _PersonCard(
+                person: person,
+                owner: person.id == profile.id,
+                onTap: () => context.push(
+                  person.id == profile.id
+                      ? '/profile/edit'
+                      : '/profile/member/${person.id}',
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             OutlinedButton.icon(
-              onPressed: () => context.push('/profile/edit'),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l10n.text('editProfile')),
+              key: const ValueKey('add-person'),
+              onPressed: viewModel.canAddMember
+                  ? () => context.push(
+                      '/profile/member/${ProfileEditorScreen.newMemberId}',
+                    )
+                  : null,
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(l10n.text('addPerson')),
             ),
-            const SizedBox(height: 24),
+            if (!viewModel.canAddMember) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.text('householdFull'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: 32),
             Text(
               l10n.text('language'),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             RadioGroup<String>(
               groupValue: viewModel.locale.languageCode,
               onChanged: (value) => viewModel.setLocale(Locale(value ?? 'pl')),
               child: const Column(
                 children: [
-                  RadioListTile(value: 'pl', title: Text('Polski')),
-                  RadioListTile(value: 'en', title: Text('English')),
+                  RadioListTile(
+                    value: 'pl',
+                    title: Text('Polski'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  RadioListTile(
+                    value: 'en',
+                    title: Text('English'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            if (viewModel.dependencies.authRepository.isAnonymous)
-              _AccountUpgradeCard(viewModel: viewModel),
-            const SizedBox(height: 16),
+            if (viewModel.dependencies.authRepository is! LocalAuthRepository &&
+                viewModel.dependencies.authRepository.isAnonymous) ...[
+              AccountUpgradeCard(viewModel: viewModel),
+              const SizedBox(height: 24),
+            ] else if (!viewModel.dependencies.authRepository.isAnonymous) ...[
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _signOut(viewModel),
+                icon: const Icon(Icons.logout),
+                label: Text(l10n.text('signOut')),
+              ),
+              const SizedBox(height: 24),
+            ],
             Text(
               l10n.text('privacy'),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: () async {
-                final export = await viewModel.exportData();
-                if (!context.mounted) return;
-                await showDialog<void>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text(l10n.text('exportData')),
-                    content: SizedBox(
-                      width: 560,
-                      child: SingleChildScrollView(
-                        child: SelectableText(export),
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: export));
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext);
-                          }
-                        },
-                        child: Text(l10n.text('copyExport')),
-                      ),
-                    ],
-                  ),
-                );
-              },
-              icon: const Icon(Icons.download_outlined),
+              onPressed: _busy || viewModel.dependencies.accountService == null
+                  ? null
+                  : () => _export(viewModel),
+              icon: _exporting
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.download_outlined),
               label: Text(l10n.text('exportData')),
             ),
+            const SizedBox(height: 8),
             TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error,
               ),
-              onPressed: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text(l10n.text('confirmDelete')),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const Text('Cancel'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: Text(l10n.text('delete')),
-                      ),
-                    ],
-                  ),
-                );
-                if (confirmed != true || !context.mounted) return;
-                await viewModel.deleteAllData();
-                if (context.mounted) context.go('/profile-setup');
-              },
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          scrollable: true,
+                          title: Text(deleteLabel),
+                          content: Text(
+                            l10n.text(
+                              hosted ? 'confirmDelete' : 'confirmLocalDelete',
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, false),
+                              child: Text(context.l10n.text('cancel')),
+                            ),
+                            FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.error,
+                                foregroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.onError,
+                              ),
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, true),
+                              child: Text(l10n.text('delete')),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed != true || !context.mounted) return;
+                      setState(() => _busy = true);
+                      try {
+                        await viewModel.deleteAllData();
+                        if (context.mounted) context.go('/profile-setup');
+                      } catch (_) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.text('deleteFailed'))),
+                        );
+                      } finally {
+                        if (mounted) setState(() => _busy = false);
+                      }
+                    },
               icon: const Icon(Icons.delete_outline),
-              label: Text(l10n.text('deleteData')),
+              label: Text(deleteLabel),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _signOut(AppViewModel app) async {
+    setState(() => _busy = true);
+    try {
+      await app.signOut();
+    } catch (_) {
+      if (mounted) _message('signOutFailed');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _message(String key) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.text(key))));
+  }
+
+  Future<void> _export(AppViewModel app) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _exporting = true;
+    });
+    final owner = app.deviceOwner;
+    try {
+      final data = await app.exportData();
+      if (!mounted || !app.isCurrentDeviceOwner(owner)) return;
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        const channel = MethodChannel('allergy_scanner/account_export');
+        final saved = await channel.invokeMethod<bool>('saveJson', data);
+        if (saved == true && mounted) _message('exportSaved');
+      } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+        final directory = await getApplicationDocumentsDirectory();
+        if (!mounted || !app.isCurrentDeviceOwner(owner)) return;
+        final file = File(
+          '${directory.path}/allergy-scanner-${DateTime.now().millisecondsSinceEpoch}.json',
+        );
+        await file.writeAsString(data, flush: true);
+        if (mounted) _message('exportSavedIos');
+      } else {
+        setState(() => _exporting = false);
+        final l10n = context.l10n;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.text('exportData')),
+            content: SingleChildScrollView(child: SelectableText(data)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(l10n.text('cancel')),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  if (app.isCurrentDeviceOwner(owner)) {
+                    await Clipboard.setData(ClipboardData(text: data));
+                  }
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                },
+                child: Text(l10n.text('copyExport')),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted && app.isCurrentDeviceOwner(owner)) _message('exportFailed');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _exporting = false;
+        });
+      }
+    }
+  }
+}
+
+/// One household member: who they are and what they avoid.
+class _PersonCard extends StatelessWidget {
+  const _PersonCard({
+    required this.person,
+    required this.owner,
+    required this.onTap,
+  });
+
+  final SafetyProfile person;
+  final bool owner;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final names = person.restrictions.map(l10n.restrictionName).toList();
+    return Material(
+      color: owner ? colors.primaryContainer : colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: owner
+            ? BorderSide.none
+            : BorderSide(color: colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('person-${person.id}'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PersonAvatar.of(person, radius: 22),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(person.alias, style: theme.textTheme.titleMedium),
+                        _RelationTag(
+                          label: l10n.relation(
+                            person.subjectType,
+                            owner: owner,
+                          ),
+                          strong: owner,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      names.isEmpty
+                          ? l10n.text('noAllergensSelected')
+                          : names.join(' · '),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _AccountUpgradeCard extends StatelessWidget {
-  const _AccountUpgradeCard({required this.viewModel});
+class _RelationTag extends StatelessWidget {
+  const _RelationTag({required this.label, required this.strong});
 
-  final AppViewModel viewModel;
+  final String label;
+  final bool strong;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Keep this profile across devices',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Link the anonymous account. Existing profile and history stay attached.',
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () =>
-                _run(context, viewModel.dependencies.authRepository.linkGoogle),
-            icon: const Icon(Icons.g_mobiledata),
-            label: const Text('Continue with Google'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () =>
-                _run(context, viewModel.dependencies.authRepository.linkApple),
-            icon: const Icon(Icons.apple),
-            label: const Text('Continue with Apple'),
-          ),
-          TextButton(
-            onPressed: () => _emailDialog(context),
-            child: const Text('Use email and password'),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: strong ? colors.primary : colors.surfaceContainer,
+        borderRadius: BorderRadius.circular(6),
       ),
-    ),
-  );
-
-  Future<void> _run(
-    BuildContext context,
-    Future<void> Function() action,
-  ) async {
-    try {
-      await action();
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Account linked.')));
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
-      }
-    }
-  }
-
-  Future<void> _emailDialog(BuildContext context) async {
-    final email = TextEditingController();
-    final password = TextEditingController();
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Link email account'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: password,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: strong ? colors.onPrimary : colors.onSurfaceVariant,
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Link'),
-          ),
-        ],
       ),
     );
-    if (accepted == true && context.mounted) {
-      await _run(
-        context,
-        () => viewModel.dependencies.authRepository.linkEmailPassword(
-          email.text.trim(),
-          password.text,
-        ),
-      );
-    }
-    email.dispose();
-    password.dispose();
   }
 }

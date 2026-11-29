@@ -1,0 +1,942 @@
+[
+  {
+    "id": "en-0008346800025",
+    "language": "en",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/000/834/680/0025/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/000/834/680/0025/2.jpg",
+    "sha256": "0276363529416a52c12484159787bd6994e9e35cb5ebe9d98cf51722aa79912e",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts",
+        "en:milk",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:nuts",
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "palm kernel oil",
+      "nonfat dry milk powder",
+      "soy protein isolate"
+    ],
+    "ocr": {
+      "apple_vision": "INGREDIENTS: PEANUT FLAVORED COATING (PALM KERNEL OIL,\nINULIN, SUGAR, PARTIALLY DEFATTED PEANUT FLOUR, NONFAT DRY\nMILK POWDER, SALT, SOY LECITHIN (AN EMULSIFIER), NATURAL\nAND ARTIFICIAL FLAVORS), COCOA FLAVORED COATING (SUGAR,\nPALM KERNEL OIL, INULIN, WHOLE MILK POWDER, COCOA\nPROCESSED WITH ALKALI, SOY LECITHIN, VANILLA), PROTEIN PUFFS\n(SOY PROTEIN ISOLATE, RICE FLOUR), GUM ARABIC, CORN SYRUP,\nCONFECTIONER'S GLAZE.\nCONTAINS MILK, PEANUT, SOY.\nMAY ALSO CONTAIN TREE NUTS, WHEAT.\nDistributed By: SlimFast®\n11780 U.S. Highway One, Suite 400N\nPalm Beach Gardens, FL 33408\n1-800-SLIMFAST",
+      "ml_kit_lossless4096": "INGREDIENTS: PEANUT FLAVORED COATING (PALM KERNEL OIL\nINULIN, SUGAR, PARTIALLY DEFATTED PEANUT FLOUR, NONFAT DRY\nMILK POWDER, SALT, SOY LECITHIN AN EMULSIFIER), NATURAL\nAND ARTIFICIAL FLAVORS), COCOA FLAVORED COATING (SUGAR,\nPALM KERNEL OIL, INULIN, WHOLE MILK POWDER, COCOA\nPROCESSED WITH ALKALI, SOY LECITHIN, VANILLA), PROTEIN PUFFS\n(SOY PROTEIN ISOLATE, RICE FLOUR), GUM ARABIC, CORN SYRUP,\nCONFECTIONER'S GLAZE\nCONTAINS MILK, PEANUT, SOY.\nMAY ALSO CONTAIN TREE NUTS, WHEAT.\nDistributed By: SlimFast\n11780 U.S. Highway One, Suite 400N\nPalm Beach Gardens, FL 33408\n1-800-SLIMFAST"
+    }
+  },
+  {
+    "id": "en-0011110049698",
+    "language": "en",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/001/111/004/9698/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/001/111/004/9698/3.jpg",
+    "sha256": "122e389e28abea1e388edb1dd5cb4318ba6010d83fa200d5fe8afe17fb7d0948",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:celery"
+      ]
+    },
+    "ingredient_phrases": [
+      "chicken broth",
+      "chicken fat",
+      "vegetable juice concentrates"
+    ],
+    "ocr": {
+      "apple_vision": "Vitamin D 0mcg 0% • Calcium 0mg 0%\nIron 0mg 0%\n• Potassium 50mg 0%\n*The % Daily Value tells you how much a nutrient in a\nserving of food contributes to a daily diet. 2,000 calories\na day is used for general nutrition advice.\nINGREDIENTS: WATER, CHICKEN BROTH, SEA SALT, CHICKEN\nFAT, SUGAR, YEAST EXTRACT, VEGETABLE JUICE\nCONCENTRATES (CARROT, CELERY, ONION), DEHYDRATED\nONION, NATURAL FLAVOR.\nDISTRIBUTED BY THE KROGER CO.\nCINCINNATI, OHIO 45202",
+      "ml_kit_lossless4096": "Potassium 50mg 0%\nVitamin\nD\nOrnog\n0%\nCalcium\nOmg\n0%\nIron Omg 0%\n*The % Daily Value telis you how much a nutrient in a\nserving of food contritbutes to a daily diet. 2,000 calories\na day is used for general nutrition advice.\nINGREDIENTS: WATER, CHICKEN BROTH, SEA SALT, CHICKEN\nFAT, SUGAR, YEAST EXTRACT, VEGETABLE JUICE\nCONCENTRATES (CARROT, CELERY, ONION), DEHYDRATED\nONION, NATURAL\nFLAVOR.\nDISTRIBUTED BY THE KROGER CO.\nCINCINNATI, OHIO 45202"
+    }
+  },
+  {
+    "id": "en-0016000196964",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/001/600/019/6964/5.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/001/600/019/6964/5.jpg",
+    "sha256": "31fd49b0828e95dff7d981e21d67afa651d49111d881572fe91662414074a55a",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:nuts",
+        "en:peanuts",
+        "en:soybeans"
+      ]
+    },
+    "ingredient_phrases": [
+      "whole grain oats",
+      "vegetable glycerin",
+      "barley malt extract"
+    ],
+    "ocr": {
+      "apple_vision": "Ingredients: Whole Grain Oats, Corn Syrup, Sugar, Almonds,\nCranberries, Roasted Peanuts, Raisins, Rice Flour, Vegetable\nGlycerin, Canola Oil, Fructose, Corn Starch, Soy Lecithin,\nSalt, Barley Malt Extract, Baking Soda, Natural Flavor,\nVitamin E (mixed tocopherols) Added to Retain Freshness.\nCONTAINS ALMOND, PEANUT AND SOY INGREDIENTS.\nDIST. BY GENERAL MILLS SALES, INC., MINNEAPOLIS, MN 55440 USA\nContains Bioengineered Food Ingredients\nLearn more at Ask.GeneralMills.com",
+      "ml_kit_lossless4096": "Ingredients: Whole Grain Oats, Corn Syrup, Sugar, Almonds,\nCranberries, Roasted Peanuts, Raisins, Rice Flour, Vegetable\nGlycerin, Canola Oil, Fructose, Corn Starch, Soy Lecithin,\nSalt, Barley Malt Extract, Baking Soda, Natural Flavor,\nVitamin E (mixed tocopherols) Added to Retain Freshness.\nCONTAINS ALMOND, PEANUT AND SOY INGREDIENTS.\nDIST. BY GENERAL MILLS SALES, INC., MINNEAPOLIS, MN 55440 USA\nContains Bioengineered Food lngredients\nLearn more at Ask.GeneralMills.com"
+    }
+  },
+  {
+    "id": "en-0028000666675",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/002/800/066/6675/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/002/800/066/6675/1.jpg",
+    "sha256": "f1d3ee37034c3909de877603c463687dfd16ba17e9a14a8ff5f22c35b9207d16",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "ingredient_phrases": [
+      "corn syrup",
+      "malic acid",
+      "soy lecithin"
+    ],
+    "ocr": {
+      "apple_vision": "FLAVOR WITH OTHER NATURAL FLAVORS\nINGREDIENTS: CORN SYRUP, SUGAR, PALM OIL, AND LESS THAN 2% OF MALIC ACID, MONO- AND\nDIGLYCERIDES, HYDROGENATED COTTONSEED OIL, SALT, SOY LECITHIN, NATURAL FLAVOR, BLUE 1.\nCONTAINS: SOY.\nDISTRIBUTED BY NESTLÉ USA, INC., GLENDALE, CA 91203 USA\n43841270",
+      "ml_kit_lossless4096": "FLAVOR WITH OTHER NATURALALAVORS\nINGREDIENTS: CORN SYAUP, SUGAR, PALM OIL, AND LESS THAN 2% OF MALIC ACID, MONO- AND\nDIGLYCERIDES, HYDROGENATED COTTONSEED OIL, SALT, SOY LECITHIN, NATURAL FLAVOR, BLUE 1.\nCONTAINS: SOY.\nDISTRIBUTED BY NESTLÉ USA, INC, GLENDALE, CA 91203 USA\n43841270 O"
+    }
+  },
+  {
+    "id": "en-0032134210420",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/003/213/421/0420/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/003/213/421/0420/3.jpg",
+    "sha256": "9a161296e00852f0ca7e49b371a3302167a8c03e59942d0eb7fac2fb25e9337c",
+    "uploader": null,
+    "expected": {
+      "traceStatement": [
+        "en:milk",
+        "en:soybeans",
+        "en:peanuts",
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "modified corn starch",
+      "lactic acid",
+      "titanium dioxide"
+    ],
+    "ocr": {
+      "apple_vision": "INGREDIENTS: SUGAR, CORN SYRUP,\nMODIFIED CORN STARCH, GELATIN, CITRIC\nACID, LACTIC ACID, TITANIUM DIOXIDE, RED\n40, YELLOW 5, YELLOW 6, BLUE 1, NATURAL\n& ARTIFICIAL FLAVORS.\nALLERGY INFORMATION: MANUFACTURED\nON EQUIPMENT THAT PROCESSES MILK, SOY,\nPEANUT AND WHEAT PRODUCTS.",
+      "ml_kit_lossless4096": "INGREDIENTS: SUGAR, CORN SYRUP\nMODIFIED CORN STARCH, GELATIN, CITRIC\nACID, LACTIC ACID, TITANIUM DIOXIDE, RED\n40, YELLOW5, YELLOW 6., BLUE 1, NATURAL\n& ARTIFICIAL FLAVORS.\nALLERGY INFORMATION: MANUFACTURED\nON EQUIPMENT THAT PROCESSES MILK, SOY,\nPEANUT AND WHEAT PRODUCTS."
+    }
+  },
+  {
+    "id": "en-0040232121807",
+    "language": "en",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/004/023/212/1807/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/004/023/212/1807/1.jpg",
+    "sha256": "c14313bac49fe8d8858cfc8c01216596d56d113958d6dbe0b380ee271c053e01",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ]
+    },
+    "ingredient_phrases": [
+      "beef and pork",
+      "soy sauce",
+      "yeast extract"
+    ],
+    "ocr": {
+      "apple_vision": "SMOKEHOUSE FAID\nSAUSAGE KITCHEN\ndVAk\nAUSAGE STICKS\nINGREDIENTS: BEEF AND PORK, WATER, FLAVORINGS, SUGAR, SALT, GLUTEN FREE SOM\nSAUCE (SOY SAUCE (SOYBEANS, SALT), MALTODEXTRIN, SALT), VINEGAR, AUTOLYZED\nYEAST EXTRACT, POTASSIUM SORBATE, SODIUM ERYTHORBATE, SODIUM NITRITE.\nCASING COLORED WITH CARAMEL AND CARMINE.\n3:12180-\nNET WT. 15.2oz (430g)\nBe Fast Olympia, WA 98540\nONCE SEAL IS BROKEN CONSUME PRODUCT",
+      "ml_kit_lossless4096": "SMOKEHOUSE\nSAUSAGEKITCHEN\nNISAGE STICKS\nINGREDIENTS: BEEF AND PORK, WATER. FLAVORINGS, SUGAR. SALT, GLUTEN FREE SO\nSAUCE (SOY SAUCE/SOYBEANS. SALT). MALTODEXTRIN, SALT), VINEGAR, AUTOLY2ED\nTEAST EXTRACT, POTASSIUM SORBATE. SODIUM ERYTHORBATE, SODIUMNIHIE\nCASING COLORED WITH CARAMEL AND CARMINE.\nNET WT.15.20z (430g)\nast Dygia, WA, 98540 ONCE SEAL BROKEN\nIS EPRODUCTWIHIN\n7\nOAS CONSUME"
+    }
+  },
+  {
+    "id": "en-0054300233330",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/005/430/023/3330/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/005/430/023/3330/2.jpg",
+    "sha256": "10a5f6b98a00dc84f4f4bc21dcc47fc90a43501aedf0ab8c92931e555b0ae4fc",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:fish"
+      ]
+    },
+    "ingredient_phrases": [
+      "fish gelatin",
+      "corn syrup",
+      "tetrasodium pyrophosphate"
+    ],
+    "ocr": {
+      "apple_vision": "CAMPFIRE MARSHMALLOWS\nIngredients: Corn Syrup, Sugar, Modified Food Starch (Corn), Fish Gelatin,\nWater, Dextrose, Natural and Artificial Flavors (Strawberry, Lemon, Orange,\nLime), Setting Agent-Tetrasodium Pyrophosphate (E450), Natural and\nArtificial Colors: Curcumin (E100), Carmine (E120), Brilliant Blue (FCF E133)\nContains Fish",
+      "ml_kit_lossless4096": "CAMPFIRE MARSHMALLOWS\nIngredients: Corn Syrup, Sugar, Modified Food Starch (Com), Fish Gelatin,\nWate, Dextrose, Natural and Artificial Flavors (Strawberry, Lemon, Orange,\nme), Setting Agent-Tetrasodium Pyrophosphate (E450), Natural and\ntficial Colors: Curcumin (E100), Carmine (E120), Brillant Blue (FOF E13)\nContains Fish"
+    }
+  },
+  {
+    "id": "en-0067123147968",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/006/712/314/7968/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/006/712/314/7968/1.jpg",
+    "sha256": "991d2c336b2daf149b488392572c7994272dc95f4648d77a075ae6b9170197e8",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    },
+    "ingredient_phrases": [
+      "cucumbers",
+      "mustard seeds",
+      "potassium sorbate"
+    ],
+    "ocr": {
+      "apple_vision": "INGREDIENTS: CUCUMBERS, WATER, SALT, CALCIUM\nCHLORIDE, VINEGAR, LACTIC ACID, SPICES (MUSTARD\nSEEDS), POTASSIUM SORBATE, NATURAL FLAVOURS.\nPOLYSORBATE 80, GARLIC.\nINGREDIENTS - CONCOMBRES, EAU, SEL CHLORURE DE\nCALCIUM, VINAIGRE, ACIDE LACTIQUE, EPICES (GRANES\nDE MOUTARDE). SORBATE DE POTASSIUM. SAVEURS\nNATURELLES, POLYSORBATE 80, AIL.",
+      "ml_kit_lossless4096": "INGREDIENTS: CUCUMBERS, WATER, SAL EALCIUM\nCHLORIDE, VINEGAR. LACTIC ACID, SPICES(MUSTARD\nSEEDS), POTASSIUM SORBATE, NATURALFLAYOURS\nPOLYSORBATE 80, GARLIC\nINGREDIENTS:CONCOMBRES, EAU, SEL\nCALCIUM,V VINAIGRE, ACIDE LACTIQUE ÉPICES (GRAINES\nDE MOUTARDE), SORBATE E DE POTASSIUM. SAVEURS\nNATURELLES. POLYSORBATE E 80, AIL."
+    }
+  },
+  {
+    "id": "en-0080364004029",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/008/036/400/4029/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/008/036/400/4029/1.jpg",
+    "sha256": "a563dd1585e85142a95c3098a13c3a3f0b851b330736e25f22a6a067cc55b557",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ]
+    },
+    "ingredient_phrases": [
+      "part-skim milk",
+      "potato starch",
+      "calcium sulfate"
+    ],
+    "ocr": {
+      "apple_vision": "wisconsIn's Finest\nSHREDDED\nLOW-MOISTURE PART-SKIM\nMOZZARELLA\nCHEESE\nINGREDIENTS: PASTEURIZED PART-SKIM MILK, CHEESE\nCULTURES, SALT, ENZYMES, POTATO STARCH, CORN STARCH\nAND CALCIUM SULFATE (ANTI-CAKING AGENTS), NATAMYCIN\n(A NATURAL MOLD INHIBITOR). CONTAINS: MILK\n0\n8036400402\n9\nKEEP REFRIGERATED\nNET WT. 2 LBS. (907g)\nDIST. BY: WISCONSIN'S FINEST, INC.® PLANO, TX 75074",
+      "ml_kit_lossless4096": "WISConsin' s Finest\nSHREDDED\nLOW-MOISTURE PART-SKIM\nMOZZARELLA\nCHEESE\nINGREDIENTS: PASTEURIZED PART-SKIM MILK, CHEESE\nCULTURES, SALT, ENZYMES, POTATO STARCH, CORN STARCH\nAND CALCIUM SULFATE (ANTI-CAKING AGENTS), NATAMYCIN\n(A NATURAL MOLD INHIBITOR). CONTAINS: MILK\n8036400402 9\nKEEP REFRIGERATED\nNET WT. 2 LBS. (9079)\nDIST. BY: WISCONSIN'S FINEST, INC, PLANO, TX 75074"
+    }
+  },
+  {
+    "id": "en-4088700057292",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/408/870/005/7292/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/408/870/005/7292/3.jpg",
+    "sha256": "cec1e8843c9e2891a0066f3ccdc89394033cb1a4a11ea27a79268aafffa49425",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:soybeans",
+        "en:celery"
+      ],
+      "traceStatement": [
+        "en:crustaceans",
+        "en:eggs",
+        "en:fish",
+        "en:milk",
+        "en:sesame-seeds"
+      ]
+    },
+    "ingredient_phrases": [
+      "wheat flour",
+      "soy sauce powder",
+      "dried carrot"
+    ],
+    "ocr": {
+      "apple_vision": "Noodles made with Australian Wheat.\nINGREDIENTS: Noodles (91%) [Wheat Flour, Vegetable Oil,\nSalt, Stabilisers (500, 501)], Flavour Sachet (7%) (Salt, Sugar,\nFlavour (Contains Soy, Wheat), Maltodextrin, Yeast Extract,\nSpices, Soy Sauce Powder (Contains Soy, Wheat), Anticaking\nAgent 551), Natural Colour (150a), Flavour Enhanca: 1605).\nParsley Mixture (Parsley, Carrot, Celery, Onion, Chie\nVegetable Sachet (2%) (Dried Carrot, Dried Corn, Driet reas\nCONTAINS WHEAT AND SOY.\nMAY BE PRESENT: CRUSTACEA, EGG, FISH, MILK\nAND SESAME.\nContains sustainable palm oil (MB).\nStore in a cool, dry place.",
+      "ml_kit_lossless4096": "Noodles made with Australian Wheat.\nNGREDIENTS: Noodles (91%) Wheat Fie, Vecetable Ol\nSat, Stabilisers (500, 501)], Flavour Sachet (%,(Sat, Suga,\nFlavour (Contains Soy, Wheat), Maltodextrin, Yeast Efract\nSpices, Soy Sauce Powder (Contains Soy, Wheat. Anficakng\ngent (551), Natural Colour (150a), FlavOur Erharcar b2\nPasley Miture (Parsiey, Carrot, Celery, Onion, Ch\nVegetable Sachet (2%) (Dried Carrot, Dried Corn, Dried feas\nCONTAINS WHEAT AND SOY.\nMAY BE PRESENT: :CRUSTACEA, EGG, FIS, MILK\nAND SESAME.\nantains sustainable palm oil (MB).\nSle in a cool., dry place."
+    }
+  },
+  {
+    "id": "en-5011022021121",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/501/102/202/1121/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/501/102/202/1121/3.jpg",
+    "sha256": "5de0fe8b0018c68332c5ca53317bba7b3cd563fe9481d9b7182b1e1b7ff890d0",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:sesame-seeds"
+      ]
+    },
+    "ingredient_phrases": [
+      "toasted sesame oil"
+    ],
+    "ocr": {
+      "apple_vision": "BBE FEB 2023\n12003 2 10:18\nLakeshore™ Toasted Sesame Oil\nThis rich and aromatic\nToasted Sesame Oil is ideal\nfor seasoning salads, stir-fries\nand oriental dishes. Simply add\na few splashes to a pan of sizzling\nstir-fry vegetables or\ndrizzle over noodles for an\nauthentic oriental flavour.\nIngredients:\nToasted Sesame Oil (100%).\nFor allergens, see ingredients in bold\nNutritional Information\nTypical Values\nEnergy\nFat\nof which saturates\nper 100ml\n3404kJ/828kcal\n92g\n13g",
+      "ml_kit_lossless4096": "FEB 023\nL05 2 0:18\nLakeshoreM Toasted Sesame Oil\nThis rich and aromatic\nToasted Sesame Oil is ideal\nfor seasoning salads, stir-fries\nand oriental dishes. Simply add\nafew splashes to a pan of sizzling\nstir-fry vegetables or\ndrizzle over noodles for an\nouthentic oriental flavour.\nIngredients:\nToasted Sesame Oil (100%).\nFor allergens, see ingredients in bold.\nNutritional Information\nTypical Values\nEnergy\nFat\nof which saturates\nper l00ml\n3404kJ/828kcal\n92g\n13g"
+    }
+  },
+  {
+    "id": "en-5051873004201",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/505/187/300/4201/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/505/187/300/4201/1.jpg",
+    "sha256": "912a5ccddc316fa74c763e474ef375ba82ae2a6ebf2496ddcbe43b311fe23a16",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:gluten",
+        "en:eggs"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "soft cheese",
+      "whipping cream",
+      "pasteurised egg"
+    ],
+    "ocr": {
+      "apple_vision": "2 Baked vanilla flavoured cheesecakes on digestive biscuit\nbases with sweet dusting, served with a raspberry sauce sachet.\nINGREDIENTS\nFull Fat Soft Cheese (Milk) (34%), Whipping Cream (Milk),\nSugar, Wheat Flour (Wheat Flour, Calcium Carbonate, Iron,\nNiacin, Thiamin), Raspberry Sauce (7%) (Raspberry,\nRaspberry Purée, Glucose Syrup, Water, Sugar, Lemon Juice,\nWhite Wine Vinegar, Concentrated Redcurrant Juice,\nCornflour), Palm Oil, Pasteurised Egg, Rapeseed Oil,\nDemerara Sugar, Invert Sugar Syrup, Cornflour, Flavouring,\nDextrose, Raising Agent (Sodium Bicarbonate), Salt,\nStabilisers (Locust Bean Gum, Xanthan Gum).\nALLERGY ADVICE\nFor allergens, including cereals containing gluten, see\ningredients in bold. Also, may contain peanuts and nuts.\nSuitable for vegetarians.\nSTORAGE INSTRUCTIONS\nslic\nGET IN\nWe'd l\ncheese\nthey a\nour We\nor by\nHouse\nRoad,\nIf you\nprodu\ndate c\npack\nEU Re\nSwor\nf fa",
+      "ml_kit_lossless4096": "2 Baked vanilla flavoured cheesecakes on digestive biscuit\nbases with sweet dusting, served witha raspberry sauce sachet.\nINGREDIENTS\nslice\nFull Fat Soft Cheese (Milk) (34%), Whipping Cream (Milk),\nSugar, Wheat Flour (Wheat Flour, Calcium Carbonate, Iron,\nNiacin, Thiamin), Raspberry Sauce (7%) (Raspberry,\nRaspberry Purée, Glucose Syrup, Water, Sugar, Lemon Juice,\nWhite Wine Vinegar, Concentrated Redcurrant Juice,\nCornflour), Palm Oil, Pasteurised Egg, Rapeseed Oil,\nDemerara Sugar, Invert Sugar Syrup, Cornflour, Flavouring,\nDextrose, Raising Agent (Sodium Bicarbonate), Salt,\nStabilisers (Locust Bean Gum, Xanthan Gum).\nALLERGY ADVICE\nFor allergens, including cereals containing gluten, see\ningredients in bold. Also, may contain peanuts and nuts.\nSuitable for vegetarians.\nSTORAGE INSTRUCTIONS\nGET IN\nWe'dl\ncheese\nhey cc\nOUr wE\nor by\nHouse\nRoad,\nIf youm\nprodu\ndate\npack\nEU Re\nSwore\nf fac"
+    }
+  },
+  {
+    "id": "en-5060134960361",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/506/013/496/0361/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/506/013/496/0361/1.jpg",
+    "sha256": "8786d65443575619aed416ea16b44ac093ba59f9221ac4bbf21cc4130ce890af",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:eggs"
+      ]
+    },
+    "ingredient_phrases": [
+      "durum wheat semolina",
+      "pea protein isolate",
+      "fresh eggs"
+    ],
+    "ocr": {
+      "apple_vision": "INGREDIENTS\nDurum Wheat Semolina, Pea Protein Isolate (43%),\nFresh Eggs",
+      "ml_kit_lossless4096": "INGREDIENTS\nDurum Wheat Semolina, Pea Protein Isolate (436).\nFresh Eggs"
+    }
+  },
+  {
+    "id": "en-5060560280033",
+    "language": "en",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/506/056/028/0033/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/506/056/028/0033/3.jpg",
+    "sha256": "0d0f5a2dd98a335679898ecd34181916d609a5267bd5913baafbf4d462b201f9",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:peanuts"
+      ],
+      "traceStatement": [
+        "en:milk",
+        "en:gluten",
+        "en:eggs",
+        "en:soybeans",
+        "en:nuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "hi-oleic peanuts",
+      "sea salt"
+    ],
+    "ocr": {
+      "apple_vision": "S) MIR RANGE?\nTEXTURE\nSMOOTH\nInesisibly creamy,\nno crunchy\ndistractions\nCERUNCHY\nmeidibly creamy with\noBIG bold crunch\nwuble dip.\n280033\nORIGINAL ROAST CRUNCHY PEANUT BUTTER.\nINGREDIENTS: Hi oleic peanuts 9.1%,\nsea salt 0.9%.\nALLERGIES: See ingredients in bold. Produced\nin a factory that handles milk, gluten, egg,\nsoya & other nuts.\nNUTRITIONALS\nPER\n100G\nEnergy kJ\n2580\nEnergy kcal\nFat\n623\n50.4g\nOf which saturates\n6g\nCarbohydrate\n12.1g\nof which sugars\n7.1g\nFibre\nProtein\n7.6g\n26.6g\nSalt\n0.9g\nPER 15G\nSERVING\n387\n93.5\n7.6g\n0.9g\n1.81g\n1.1g\n1.1g\n0.1g\nContains naturally occurring sugars.\nJAR, LABEL & LID RECYCLABLE\nManiLife, The Peanut Butter People Unil 301,\nNew Covent Garden Market, London SW8 SEL\nManilife Box 116, 3 Lombard Street East,\nDublin 2, D02HC78, Irelang",
+      "ml_kit_lossless4096": "RRANGE?\nEYTURE\nMOUTH\nTesstibly creamy,\nO CrUnchy\nrodions\nY Creomy with\n8G bod crunch\n8035\nORIGINAL ROAST CRUNCHY PEANUT BUTTER\nINGREDIENTS: Hioleic peanuts 99.1%,\nsea salt 0.9%.\nALLERGIES: See ingredients in bold. Produced\nin a foctory that handles milk, gluten, egg,\nsoya & other nuts.\nNUTRITIONALS\nEnergy kJ\nEnergy kcal\nFat\nOf which saturates\nCarbohydrate\nof which sugors\nFibre\nProtein\nSolt\nPER\n100G\n2580\nDublin 2, DO2HC78, Irelond\n50.4g\n623 93.5\n6g\n12.19\n7lg\n7.6g\nPER 15G\nSERVING\nContains noturally ocurring sugars.\n387\nZ.6g\n0.99\n18lg\nLlg\n26.6gg\n0.9g\nJAR, LABEL & LID RECYCLABLE\nManilife, The Peanut Butter People, Uhit 30,\nNew Covent Gorden Market, London SW8 5EL\nManilife Box 1 116, 3 Lombard Street Eost"
+    }
+  },
+  {
+    "id": "en-8410069017192",
+    "language": "en",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/841/006/901/7192/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/841/006/901/7192/1.jpg",
+    "sha256": "03f3a629395f382e7a136d08547d013eb15406de56c00a052ae539ba25e31b54",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "wholemeal spelt wheat flour"
+    ],
+    "ocr": {
+      "apple_vision": "Fibra alimentarla/ ribie\nProteínas/Protein\nSal/Salt\n14 g\n< 0,01 g\nINGREDIENTES: Harina integral de trigo espelta.\nINGREDIENTS: Wholemeal spelt wheat flour.\nConsérvese en sitio fresco, seco y aislado del suelo.\nStore in a cool, dry place.\nConsumir preferentemente antes del /\nLote: ver parte superior del envase.\nBest before / Batch: See top of package.\nPESO NETO\n1000g e\n8\n410069 017192\nCOMERCIAL GALLO, S.A.U.\nCtra. De Madrid, 6. 14620 El Carpio CORDOBA\nwww.pastasgallo.es\nsugerencia de prese\nTaci",
+      "ml_kit_lossless4096": "Fbra alimenta\nroteínas/Protein\nSal/Salt\nINGREDIENTES: Harina integral de trigo espelta.\nINGREDIENTS: Wholemeal spelt wheat Flour.\nConsérvese en sitio fresco, seco y aislado del suelo.\nStore in a cool, dry place.\nConsumir preferentemente antes del /\nLote: ver parte superior del envase.\nBest before / Batch: See top of package.\nPESO NETO\n1000g\n<0,01g\n149\n8410069-017192\nCOMERCIAL GALLO, S.A.U.\nCa. De Madrid, 6. 14620 EI Carpio CÓRDOBA\nwww.pastasgallo.es\nSugerencia de preSentecio"
+    }
+  },
+  {
+    "id": "en-8433329108669",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/843/332/910/8669/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/843/332/910/8669/3.jpg",
+    "sha256": "4d1f8466606c93392ab40ed8a18351508ffcae575b4f8fe999573010a6be7ea6",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "extra virgin olive oil",
+      "wine vinegar",
+      "wheat flour"
+    ],
+    "ocr": {
+      "apple_vision": "• SALMOREJO - REFRIGERATED READY-MADE DISH\nSOURCE OF FIBRE - TRADITIONAL RECIPE\nIngredients: Vegetables (56%) (tomato, pepper,\ngarlic), water, bread (5%) (WHEAT flour, water,\nsalt and yeast), extra virgin olive oil (4.5%], salt,\nwine vinegar.",
+      "ml_kit_lossless4096": "© SALMOREJO - REFRIGERATED READY-MADE DISH\nSOURCE OF FIBRE -TRADITIONAL RECIPE\nIngredients: Vegetables (56%) (tomato, pepper\ngarlic), water,,bread (5%) (WHEAT flour, water,\nsalt and yeast), extra virgin olive oil (4.5%), salt,\nwine vinegar."
+    }
+  },
+  {
+    "id": "en-9310988013581",
+    "language": "en",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/931/098/801/3581/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/931/098/801/3581/2.jpg",
+    "sha256": "4ed4d9d1db96269b9f590202e82e6827a75d54091107320d4cb9d5684ab1dfa4",
+    "uploader": null,
+    "expected": {
+      "traceStatement": [
+        "en:milk",
+        "en:soybeans"
+      ]
+    },
+    "ingredient_phrases": [
+      "sunflower oil",
+      "smoked salt",
+      "yeast extract"
+    ],
+    "ocr": {
+      "apple_vision": "Ingredients: Potatoes, Sunflower Oil, Sugar, Natural Flavour, Smoked Salt,\nSalt, Spices Paprika, Black Pepper, Nutmeg), Mineral Salt (Potassium\nChloride), Vegetable Powders (Tomato, Onion), Yeast Extract, Beef Fat.\nMAY CONTAIN MILK AND SOY.",
+      "ml_kit_lossless4096": "Ingredients: Potatoes, Sunflower Oil, Sugar, Natural Flavour, Smoked Salt,\nSalt, Spices (Paprika, Black Pepper, Nutmegl, Mineral Salt (Potassium\nChloride), Vegetable Powders (Tomato, Onion), Yeast Extract, Beef Fat.\nMAY CONTAIN MILK AND SOY,."
+    }
+  },
+  {
+    "id": "en-9328418001015",
+    "language": "en",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/932/841/800/1015/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/932/841/800/1015/3.jpg",
+    "sha256": "2f01f5155b9826c0a0ded48f78304b0427a15a7c4907571ed6670bb5e90d0e32",
+    "uploader": null,
+    "expected": {
+      "mainIngredient": [
+        "en:sulphur-dioxide-and-sulphites"
+      ],
+      "traceStatement": [
+        "en:milk",
+        "en:gluten",
+        "en:sesame-seeds",
+        "en:soybeans",
+        "en:peanuts",
+        "en:nuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "corn starch",
+      "natural vanilla flavour",
+      "glucose syrup"
+    ],
+    "ocr": {
+      "apple_vision": "ASSORTED MINI MALLOI\nOR ALL YO IR BAKING NE\nON\nng Quanti\n00 g\n1420\n(340 Cal,)\nng\nSUGAR CONFECIONER:\nINGREDIENTS\nSugar, Glucose Syrup (Corn)\n(Contains Preservative (221)),\nDater, Dextrose, Gelatin, Corn\nStarch, Natural Vanilla Flavour,\nNatural Colour (Beet Red).\nCONTAINS SULPHITES.\nMay contain traces of Milk,\nGluten Cereals, Sesame Seeds,\nSoy, Peanuts and Tree Nuts.\nStore in a cool, dry place.\nIMPORTED BY\nFlub Trading & Distribution Pty Ltd\nLevel 7, 8 Hill Street Surry Hills\n1. COM\nWEL\n(APP",
+      "ml_kit_lossless4096": "ASSORTED MINI MALLO\nDR ALL YO R BAKING NE\nSUGAR CONPECWNERY\nTNGREDIENTS\nON\nSugar, Glucos& Syrup (Corn)\nQuantiCoains Preservative (221)),\n1420\n1COM\n9\nWEL\nPater, Dextrose, Gelatin, Carn\nStarch, Natural Nanilla Flavour,\nNatural Colour (Beet Red).\nCONTAINS SULPHITES.\nMay contain traces of Milk,\nGluten Cereals. Sesame Seeds,\nSoy, Peanuts and Tree Nuts.\n(APP\nmg\n3\nStore in a cool, dry place.\n& Distribution Pty Ltd\nClub\nTrading\nIMPORTED BY\nLevel 7, 8 Hill\nStreet Surry Hils"
+    }
+  },
+  {
+    "id": "pl-5900125009627",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/012/500/9627/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/012/500/9627/2.jpg",
+    "sha256": "c607306622a30a79e2c8bf47c258dc1bf6d477d6553ae86668750583248a0e93",
+    "uploader": "maciej-lawniczak",
+    "expected": {
+      "traceStatement": [
+        "en:soybeans",
+        "en:sesame-seeds"
+      ]
+    },
+    "ingredient_phrases": [
+      "grys kukurydziany",
+      "kasza gryczana",
+      "zioła prowansalskie"
+    ],
+    "ocr": {
+      "apple_vision": "Cienkie waflę kukurydziane ziołami\nprowansalskimi. Produkt bezglutenowy.\nSkradnıkr: kukurydza 61%, grys kukurydziany 18%,\nryz brązowy 12%0, kasza gryczana 3%, sorgo 3%\nsiemię inlane 2 o, sol morska, zioła prowansalskie 0,5%.\nMoze zawierać soie i nasiona sezamu.",
+      "ml_kit_lossless4096": "-Genkie wafle kukurydziane zziolami\nprowansalskimi. Produkt bezglutenowy.\nSikadniki: kukuydza 61%, grys kukurydziahy 18%,\nyzbrazowy 129%, kasza gryczaną 3%, Sorgo 3%,\nsemię Iniańe 2%, sól morska, ziola prowansalskie 0,Sh\nMoze zawieraćsoie į nasiona sezamu."
+    }
+  },
+  {
+    "id": "pl-5900259115379",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/025/911/5379/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/025/911/5379/3.jpg",
+    "sha256": "9f62e26903e92217d85440f0e73b5b792ed44f0200ffac97171d116bc85c9f27",
+    "uploader": "damianp25",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "mąka pszenna",
+      "serwatka w proszku",
+      "lecytyny sojowe"
+    ],
+    "ocr": {
+      "apple_vision": "Lays\nOven\nBaked\nKRAKERSY\nWIETCZROZOWE\nKrakersy wielozbożowe o smaku\npomidora z bazylią.\nSkładniki: pelnoziarniste 35% (30% mąka\npszenna pernoziarnista, 5% płatki\nowsiane), mąka pszenna, syrop\nglukozowo-truktozowy, olej roslinny\nrzepakowy 15%, skrobia, mąka\nkukurydziana, preparat aromatyzujący\n[serwatka w proszku z mleka, cukier, sól,\nglukoza, wzmacniacz smaku (glutaminian\nmonosodowy), cebula w proszku, aromaty\n(zawierają mleko), ser w proszku z mleka,\nczosnek w proszku, natka pietruszki,\npomidor, chlorek potasu, kwas (kwas\ncytrynowy), barwnik (ekstrakt z papryki),\ntymianek, bazylia], otręby pszenne, prazone\nzarodki pszenne, substancje spulchniające\n(fosforany wapnia, węglany sodu), emulgator\n(lecytyny sojowe), drozdże w proszku,\ncukier, sól. Produkt może zawierać zboża\nzawierające gluten.\nNajlepiej spożyć przed: (data minimalne)\ntrwałości z boku opakowania).\nPrzechowywać w suchym, chłodnym i\nnienasłonecznionym miejscu.\nFrito Lay Poland Sp. z o.o., ul. Zachodnia\n1, 05-825 Grodzisk Mazowiecki, Polska.\nJezeli masz pytania dotyczące naszych\nproduktów skontaktuj się z nami:\n© 801 102 060 opłata wg taryfy\nlokalnej;\nx konsument@pepsico.com\n35%\npelnego\nziarna\nwysoka\nzawartośd\nbłonnika\nz płatkami\nwalanymi\nz olejem\nrzepakowym\npieczone\nw piecu\nŚrednia\nwartość\nodzywcza\nWartość\nenergetyczna\nTłuszcz\nw tym kwasy\nnasycone\nWęglowodany\nw tym cukry\nBłonnik\nBialko\nSól\n100 g\n1895 kJ\n451 kcal\n17 g\n30 g\n568 kJ\n135 kcal\n5,1 g\n%*\n30 g\n7%\n7%\n1,5 g\n0,4 g\n63 g\n19 g\n15 g\n4,5 g\n2%\n7%\n5%\n6,3 g\n1,9 g\n8,3 g\n2,5 g\n1,4 g\n0,42 g\n7%\n* Referencyjna wartość spożycia dla przeciętnej\nosoby dorostej (8400 kJ / 2000 kcal).\nOpakowanie zawiera 2-3 porcje.\nC/PP",
+      "ml_kit_lossless4096": "CIPP\nkonsument@pepsico.com\n5 900259115379>\nlokalnej;\nO 801 102 060 opłata wg taryiy\n90)\nproduktów skontaktuj się z naml:\nJezeli masz pytania dotyczące naszycil\n1,05-825 Grodzisk Mazowiecki,\nPolska.\nFrito Lay Poland Sp. z 0.0., ul. Zachodnla\nzawierające gluten.\nCukier, sól. Produkt może zawierać zboża\n(lecytyny\nsojowe), drożdże w\nproszku,\n(fosforany wapnia, weglany sodu), emulgator\nzarodki pszenne, substancje spulchniające\ntymianek, bazylia], otreby pszenne, prażone\ncytrynowy), barwnik\n(ekstrakt z papryki),\npomidor, chlorek\npotasu, kwas (kwas\nCZOSnekW proszku, natka pietruszki,\n(zawierają mleko), ser w proszku z mleka,\nmonosodowy), cebula w proszku, aromaty\nglukoza, wWZmacniacz smaku (glutaminian\n[serwatkaw proszku z mleka,\nCukier, sól,\nkukurydziana, preparat aromatyzujący\nrzepakowy 15%, Skrobia, maka\nglukozowWO-fruktozowy, olej roślinny\nowsiane), mąka pszenna, syrop\nSkładniki: pełnoziarmiste 35% (30% maka\npszenna pełnoziarnista, 5% płatkİ\nnienasłonecznionym miejscu.\nPrzechowywać w suchym, chłodnym i\ntrwałości z boku opakOwania).\nNajlepiej spożyć przed: (data minimalnej\nOpakowanie zawiera 2-3 porcje.\nosoby dorostej (8400 kJ / 2000 kcal).\n* Referencyjna wartość spożycia dla przeciętnej\nSól\n1,49\n0,42 g\n7%\nBiałko\n8,39\n2,59\n5%\nBłonnik\n6,3 g\n1,9 g\nwtym cukry\nnasycone\nWęglowodany\n159\n4,59\n5%\n63 g\n199\n7%\n1,5g\n0,4g\n2%\nw\ntym kwasy\nTłuszcz\nenergetyazna\nWartość\n17g\n5,1g\n7%\n451 kcal\n135 kcal\n1895 kJ\n568 kJ\n7%\npomidoraz bazylią.\nKrakersy wielozbożowe o smaku\nodżywcza\nwartość\n100 g\n30g 30 g\nŚrednia\n96*\nOOWE\nrzepakowym\nzolejem\nWpiecu\npieczone\nOver\n(ays\nBaked\nZiarna\nPpemego\nbłonnika\nzswartosć\nwysoka\nowsiayrm\nzptatkarnt\n35%"
+    }
+  },
+  {
+    "id": "pl-5900617041104",
+    "language": "pl",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/590/061/704/1104/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/061/704/1104/2.jpg",
+    "sha256": "c186db3faa88fc1df836843e11adf34298f5ff4c861ac7a19cecf212ae749b02",
+    "uploader": "arc2",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ],
+      "traceStatement": [
+        "en:soybeans",
+        "en:nuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "olej słonecznikowy",
+      "fosforany potasu",
+      "guma gellan"
+    ],
+    "ocr": {
+      "apple_vision": "NAPÓJ OWSIANY\n2 WITAMINAMI. PRODUKT UHT.\nKLABEL CO\nBEZ DODATKU CUKRU\nVEGAN\nZAWIERA NATURALNIE WYSTĘPUJĄCE CUKRY. NATURALNIE NIE ZAWIERA LAKTOZY.\nNISKA ZAWARTOŚĆ SOLI. NISKA ZAWARTOŚĆ TLUSZCZÓW NASYCONYCH.\nSkładniki: Woda, owies 10 %, olej słonecznikowy,\nsól morska, regulator kwasowości: fosforany potasu;\nstabilizator: guma gellan; witaminy: B6, B12, D, E.\nProdukt może zawierać soję i orzechy.\nWartość odżywcza w 100 ml produktu\nWartość energetyczna ......\nTłuszcz\nw tym kwasy tłuszczowe nasycone .....\nWęglowodany....\n...... ..\nw tym cukry .\n... . .\nBłonnik..\n........\nBiałko..\nSól\nWitaminy\nWitamina B6.\nWitamina B12\nWitamina D\nWitamina E\n** % Referencyjnej wartości spożycia dla osoby dorostej.\n132 kJ/31 kcal\n. 0,7 g\n< 0,1 g\n5,7 g\n3,9 g\n0,3 g\n0,4 g\n0,13 g\n. 0,11 mg (8 %)**\n0,19 ug (8%)**\n0,38 ug (8%)**\n0,9 mg (8%)**\nOWSIANKI\nNAJLEPSZE DO:\nKAWY\nKOKTAJLI\nDESERÓW\nNajlepiej spożyć przed:/nr parti: patrz na górze opakowania.\nPrzechowywać w temperaturze pokojowej.\nNie wystawiać na działanie promieni słonecznych.\nPo otwarciu przechowywać w lodówce (4-7°C) nie dłużej niż 4 dni.\nPRZED OTWARCIEM MOCNO WSTRZĄSNĄĆ.\nProdukt można wykorzystać do gotowania.\n1Le",
+      "ml_kit_lossless4096": "NAPŐJ OWSIANY\nl WITAMINAMI. PRODUKT UHT.\nBEZ DODATKU CUKRU VEGAN\nWartość odžywcza w 100 ml produktu\nWartość energetyczna\nZAWIERA NATURALNIE WYSTEPUJĄCE CUKRY. NATURALNIE NIE ZAWIERA LAKTOZY.\nNISKA ZAWARTOSĆ SOLI. NISKA ZAWARTOSĆ TLUSZCZÓW NASYCONYCH.\nTłuszcz\nwtym kwasy tłuszczowe nasycone\nWeglowodany.\nw tym cukry\nBłonnik.\nSól.\nSkładniki: Woda, owies 10%, olej słonecznikowy,\nsól morska, regulator kwasowości: fosforany potasu;\nstabilizator: guma gellan,; witaminy: B6, B12, D, E.\nProdukt može zawierać soję i orzechy.\nBiatko.\nWitaminy\nWitamina B6.\nWitamina B12.\nWitamina D\nWitamina E.\n0WSIANKI\nATERNA\nNAJLEPSZE DO:\nKAWY\nBEL\nDESEROW\nKLABELcOM\n*% Referencyjnej wartości spożycia dla osoby dorostej.\nPRZED OTWARCIEM MOCNO WSTRZĄSNĄC.\nProdukt można wykorzystać do gotowania.\n132 kJ/31 kcal\nNajlepiej spożyć przed:/nr part: patrz na górze opakowanla.\nPrzechowywać w temperaturze pokojowej.\n0,7g\n<0,1g\n.. 5,7g\nNie wystawiać na działanie promieni słonecznych.\nro otwarciu przechowywać w lodówce (4-7°) nie dłużej niż 4 dni.\n. . 3,9g\n.0,3 g\n0,11 mg (8 %6)**\n0,19 ug (8 9%)**\n0,4g\n0,38 ug (8 9%)**\n0,9 mg (8 6) **\n0,13 g\nKOKTAJLI\nILe"
+    }
+  },
+  {
+    "id": "pl-5900672001723",
+    "language": "pl",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/590/067/200/1723/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/067/200/1723/3.jpg",
+    "sha256": "f1fe74bcef9514886d480ca4bd617e1ef9e3dc05e2006d3b49f7d6938d7f0e32",
+    "uploader": "pyrka",
+    "expected": {
+      "mainIngredient": [
+        "en:milk"
+      ],
+      "traceStatement": [
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "mąka kukurydziana",
+      "serwatka w proszku",
+      "syrop glukozowy"
+    ],
+    "ocr": {
+      "apple_vision": "PRAŻYNKI O SMAKU AROMATYCZNY\nFROMAGE. Składniki: Pellet (maka kukurydziana,\ncukier, sól, olej roślinny rzepakowy, substancje\nspulchniające: weglany sodu E500), olej roslinny\nrzepakowy, posypka o smaku fromage 5,5%\n(serwatka w proszku (z mleka), syrop glukozowy,\nsól, regulatory kwasowości: kwas mlekowy, kwas\ncytrynowy; przyprawy, aromaty (w tym laktoza\nzmleka); ser w proszku (zawiera mleko).\nProdukt może zawierać gluten.\nEurosnack la\nWyprodukowano w Polsce przez.\nProduced in Poland by:/ Hergestellt in Polen von.\nEUROSNACK S..\n00-041 Warszawa\nUl. Jasna 14/16A\nemail: biuro@eurosnack.pi\nwww.eurosnack.pl\nMasa netto:/\nNet weight:/\nNettogewicht:\n110 g\n723\n900672",
+      "ml_kit_lossless4096": "PRAŻYNKI 0 SMAKU AROMATYCZNY\nFROMAGE. Skkadniki: Pellet (maka kukurydziana,\ncukier, sól, olej roślinny rzepakowy, substancje\nspulchniające: weglany sodu E500), olej roślinny\nrzepakowy, posypka o smaku fromage 5,5%\n(serwatkaw proszku (z mleka), syrop glukozOwy.\nsól, regulatory kwasowości: kwas mlekowy, kwas\ncytrynowy, przyprawy, aromaty (w tym laktoza\nz mleka); ser w proszku (zawiera mleko).\nProdukt może zawierać gluten.\nEurosnack\nWyprodukowano w Polsce przez\nProduced in Poland by:/ Hergestellt in Polen Von\nEUROSNACK S.\n00-041 Warszawa\nUI. Jasna 14/16A\nemail: biuro@eurosnack.pi\nWww.eurosnack.pl\nMasa netto:!\nNet weight:l\nNettogewicht:\nS900672\n23"
+    }
+  },
+  {
+    "id": "pl-5900749610421",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/074/961/0421/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/074/961/0421/2.jpg",
+    "sha256": "c2051e6d6dc7baba9fec248037c7c2e9bb2215b86707b1baffb3cec844f8a0b3",
+    "uploader": "pyrka",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:soybeans"
+      ]
+    },
+    "ingredient_phrases": [
+      "płatki owsiane",
+      "malina liofilizowana",
+      "sok z czerwonego buraka"
+    ],
+    "ocr": {
+      "apple_vision": "BA! OWSIANKA Z 5 OWOCAMI LEŚNYMI\nSkładniki: platki owsiane 61%; cukier, mleko w\nproszku odtłuszczone, płatki orkiszowe 2,1%; pratki\nżytnie 2, 1%; aromaty, czarny bez liofilizowany 1,1%;\nmalina liofilizowana 1%; żurawina kandyzowana 0,9%\n(żurawina 60%, cukier, olej słonecznikowy); czarna\nporzeczka liofilizowana 0,7%; jagoda liofilizowana 0,5%;\nsok z czerwonego buraka, sól, regulator kwasowości:\nkwas cytrynowy.\nProdukt może zawierać jaja i soję.",
+      "ml_kit_lossless4096": "BA! OWSIANKA Z5 OWOCAMI LEŚNYMI\nSkładniki: platki owsiane 616; cukier, mleko w\nproszku odthuszczone, płatki orkiszowe 2,1%; płatki\nżytnie 2,1%; aromaty, Czarny bez liofilizowany 1,1%;\nmalina liofilizowana 1%; żurawina kandyzowana 0,99%\n(Žurawina 60%, cukier, olej słonecznikowyl; zarna\nporzeczka liofilizowana 0,7%; jagoda liohilzowana 0,5%;\nsokz zerwonego buraka, sól, regulator kwasowośi:\nkwas cytrynowy.\nProdukt może zawierać jaja i soje."
+    }
+  },
+  {
+    "id": "pl-5900907000392",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/090/700/0392/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/090/700/0392/3.jpg",
+    "sha256": "915b32b561922af70e9af3d7626a8f5336f5b222f636b6a17268abf5086a0bf3",
+    "uploader": "karbonado",
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    },
+    "ingredient_phrases": [
+      "pieczarki",
+      "ocet spirytusowy",
+      "gorczycę"
+    ],
+    "ocr": {
+      "apple_vision": "(PL) Pieczarki marynowane. Produkt pasteryzowany.\nSkodink: pieczarki, woda, ocef spirytusowy, cukier, so, marche,\nmieszanka przypraw (zawiera gorczycę)..\n(ENG) Pickled Mushrooms. Pasteurized product.\nIngredients: mushrooms, water, spirit vinegar, sugar, salt, carrot,\nseasoning mix (including mustard).\nNailepiel spożyć przed: data i nr parii podane na wieczku. Po otwarciu\nprechowywać w warunkach chłodniczych nie dłużej niz 48 godzin.\nBest before: expiry date and batch number on the top. After opening, keep\nrefrigerated for no longer than 48 hours.\n5900907 000392\nMasa netted\nNet weight:\n290\ng\nZuwartość nettoe\npo oddzieleniu zoles\nDrained nek weight\n180 g",
+      "ml_kit_lossless4096": "(PJ Pieczarki marynowane. Produkt t pasteryzowany.\nSkadaiki: pleczoki, woda, ocet spirytuSOwy, cukier, sól, marchew,\nmeszonko przyprow (zowiero gorczycę).\n(ENG) Pickled Mushrooms. Posteurized product.\nnoedients: mUshrooms, water, spirit vinegar, sugar, salt, corrot.\nsenSoning mix (including mustard).\nMoleniei spožyć przed: dato i nr portii podane na wieczku. Po otwordiy\nedonywa w worunkoch chlodniczych nie dhużej niż 48 godzin.\nBestbefore: expiry dote and batch umber on the top. After openiíng, keep\nretigeroted for no longer than 48 hours.\n519009 07llo00392>\nMosa neto:\nNlet weight:\n290g\nZowartość net\npo oddzieleniu zalew?\nDroined nesegit\n1809"
+    }
+  },
+  {
+    "id": "pl-5901529081899",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/152/908/1899/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/152/908/1899/2.jpg",
+    "sha256": "e503d99a493ce2c1122540e1ecc88ab400fefb2b8e624f2ca1340a5eca0ad3c2",
+    "uploader": "openfoodfacts-contributors",
+    "expected": {
+      "mainIngredient": [
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts",
+        "en:milk",
+        "en:gluten"
+      ]
+    },
+    "ingredient_phrases": [
+      "syrop glukozowy",
+      "tłuszcz kakaowy",
+      "sok wiśniowy"
+    ],
+    "ocr": {
+      "apple_vision": "Galaretka o smaku wiśniowym w czekoladzie\nSkładniki: cukier, syrop glukozowy, czekolada 19% (cukier, miazga kakaowa, tłuszcz kakaowy, tłuszcze roślinne (palmowy, shea) w zmiennych proporcjach,\nkakao w proszku o obniżonej zawartości tłuszczu, emulgatory: lecytyny (z soi), E 476; aromat), woda, sok wiśniowy 6,6 % (z zagęszczonego soku wisniowe-\ngo), substancja utrzymująca wilgoć: sorbitole; regulator kwasowości: kwas cytrynowy; substancja żelująca: pektyny; stabilizator: cytryniany sodu; aromat.\nMoże zawierać orzeszki arachidowe, orzechy, mleko i gluten.",
+      "ml_kit_lossless4096": "Galaretkao smaku wiśniowymw czekoladzie\nSkladniki: cukier, syrop glukozowy, czekolada 19 % (cukier, miazga kakaowa, tłusza kakaowy, tłuszcze roślinne (palmowy, shea) w zmiennych proporcjach,\nkakao w proSzku o obnižonej zawartości tuszczu, emulgatory: lecytyny (z soi), E 476; aromat), woda, sok wiśniowy 6,6 6 (z zageszZZOnego soku wisniowe-\ngo), substangja utrzymująca wilgoć: sorbitole; regulator kwasowości: kwas cytrynowy; sbstancja żelująca: pektyny; stabilizator: cytryiany sodu; aromat.\nMoże zawierać orzeszki arachidowe, orzechy, mleko igluten."
+    }
+  },
+  {
+    "id": "pl-5901588057408",
+    "language": "pl",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/590/158/805/7408/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/158/805/7408/3.jpg",
+    "sha256": "11559ef77c13514c72f4c7598749ae0ad843186de7da61b62b4615ec7c26884d",
+    "uploader": "kiliweb",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs",
+        "en:milk",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "czekolada mleczna",
+      "lecytyna sojowa",
+      "białko jaja w proszku"
+    ],
+    "ocr": {
+      "apple_vision": "Mecz\nSMIETANK\nMarka PTASIE MLECZKO® została stworzona w latach 30-tych XX wieku przez Jana Wedla i jest chroniona na\nrzecz LOTTE Wedel sp. z o.o. licznymi znakami towarowymi, w tym słownym znakiem towarowym nr R-266762\nPTASIE MLECZKO® ŚMIETANKOWE. DELIKATNA PIANKA W CZEKOLADZIE MLECZNEJ\nSkładniki: Czekolada mleczna 30% (Cukier, Tłuszcz kakaowy, Mleko pełne w proszku, Miazga kakaowa, Serwatka w proszku (z mleka),\nTłuszcz mleczny, Emulgatory: lecytyna sojowa i E476, Aromat), Cukier, Syrop glukozowy, Masto, Mleko zagęszczone słodzone, Roztwór\ncukru inwertowanego, Białko jaja w proszku, Substancja żelująca (agar), Śmietanka w proszku (0,4%), Regulator kwasowości (kwas\ncytrynowy), Aromaty, Substancja konserwująca (E202). Czekolada mleczna: masa kakaowa minimum 32%, masa mleczna minimum 18%.\nMoże zawierać orzeszki arachidowe, orzechy, zboża.\nMILK CHOCOLATE COVERED CREAMY MARSHMALLOW\nIngredients: Milk chocolate 30% (Sugar, Cocoa butter, Dried whole milk, Cocoa mass, Dried whey (from milk), Milk fat, Emulsifers:\nsoya lecithin and E476, Flavouring), Sugar, Glucose syrup, Butter, Sweetened condensed milk, Invert sugar solution, Dried egg white, (\nGelling agent (agar), Dried cream (0,4%), Acidity regulator (citric acid), Flavourings, Preservative (E202). Milk chocolate: cocoa solids\n32% minimum, milk solids 18% minimum. May contain peanuts, nuts, cereals.\nProdukt zawiera 36 kostek x -10,6 g/ Product contains 36 cubes x -10,6 g\nWartość odżywcza/Nutrition information\nEnergia/Energy\n100 g\n10,6 g\n%*/10,6 g\n1885 kJ\n200 kJ\n2,4%\n8 400 kJ\n450 kcal\n48 kcal\n2 000 kcal\n72 g\n740\n3.4%\n70 g\n* Referencyjna wartość spożycia\ndla przecietnej osoby dorostej\n(8400 kJ 2 000 kcal).\nReference intake of\nan average adult",
+      "ml_kit_lossless4096": "450 kcal 48 kcal\n3,4%\nEnergia/Energy\nWartość odżywcza/Nutrition information\n100 g\n1885 kJ 200 kJ\n70 g\n2\n000 kcal\n2,4% 8400 kJ\n(8 A00 k I/2 000 keall\nan average adutt\nReference intake of\n10,6g %*/h0,6g\n(8 400 kJ/2 00 kcal).\ndla przeciętnej osoby dorosłej\n*Referencyjna wartość spożycia\nProdukt zawiera 36 kostek x -10,6g/ Product\ncontains 36 cubes x -10,69\n32% minimum, milk solids 18% minimum. May contain peanuts, nuts, cereals.\nGelling agent\nlagar), Dried cream\n(0,4%),\nAcidity regulator\n(citric acid), Flavourings, Preservative\n(E202). Milk\nchocolate: cocoa solids\nSoya\nlecithin and E476,\nFlavouring),\nSugar, Glucose syrup,\nButter, Sweetened condensed milk, Invert sugar solution, Dried egg white,\nIngredients: Milk chocolate 30% (Sugar, Cocoa butter, Dried whole milk, Cocoa mass, Dried whey (from milk), Milk fat, Emulsifiers:\nMILK CHOCOLATE COVERED CREAMY MARSHMALLOW\nPo\n03\nMoże zawierać orzeszki arachidowe, orzechy, zboża.\ncytrynowy], Aromaty, Substancja konserwująca (E202). Czekolada mleczna: masa kakaowa minimum 32%, masa mleczna minimum 18%.\ncukru inwertowanego, Biatko jaja w proszku, Substancja żelująca lagar), Smietanka w proszku (0,4%], Regulator kwasowości (kwas LO\nTłuszcz mleczny, Emulgatory: lecytyna sojowa i E476, Aromat), Cukier, Syrop glukozowy, Masto, Mleko zagęszczone słodzone, Roztwór\nSktadniki: Czekolada mleczna 30% (Cukier, Tłuszcz kakaowy, Mleko petne w proszku, Miazga kakaowa, Serwatka w proszku (z mleka),\nul.\nPTASIE MLECZKO® SMIETANKOWE. DELIKATNA PIANKA W CZEKOLADZIE MLECZNEJ\nzecz LOTTE Wedel sp. z 0.0. licznymi znakami towarowymi, w tym stownym znakiem towarowym nr R- 266762\nMarka PTASIE MLECZKO® została stworzZona w latach 30-tych XX wieku przez Jana Wedla i jest chroniona na\nSMIETANIE\nMlecza"
+    }
+  },
+  {
+    "id": "pl-5901866000706",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/186/600/0706/1.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/186/600/0706/1.jpg",
+    "sha256": "13264bac183854622f503b98ca1a62bfbdf0d3633d02158a16bbb247c2710c88",
+    "uploader": "foodless",
+    "expected": {
+      "traceStatement": [
+        "en:eggs",
+        "en:milk",
+        "en:soybeans",
+        "en:nuts",
+        "en:peanuts",
+        "en:sesame-seeds"
+      ]
+    },
+    "ingredient_phrases": [
+      "mąka ryżowa"
+    ],
+    "ocr": {
+      "apple_vision": "Manke\n- od 198,-\nGLUTENEX\nPL-008-164\nGLUTEN\nFREE\n= MAKA RYŻOWA=\nZdjęcie\npoglądowe\nGLUTEN\nFREE\nMAKA RYŻOWA. PRODUKT BEZGLUTENOWY.\nSkdedniki: mąko ryżowa (100%). Produkt może zawierać: jaja, mleko, soję, orzechy, orzeszki ziemne,\nSerOm.\nigieie spożyć przed: / nr parii prod.: tyl opokowonio. Sposób przechowywania: przechowywć w sudym iciayn\nmiejscu. Krai pochodzenio: spoza UE\nРИСОВЕ БОРОШНО. ПРОДУКТ БЕЗ ГЛЮТЕНУ.\nСкиц: рисове борошно (100%). Продукт може містити: яйця, молоко, сою, горіхи, арахіс, куккут. Термін придатності: /\nНе порті: вказані на упаковці. Зберігання: Зберігати в сухому, прохолодному місці. Країна походження: із-за меж ЕС\nGlutenex Sp. z o.o.\nто odzywcza w 100 g produltu, Харчова цінність в 100 г продукту:\nSady, ul. Ludowa 6\nWarti energetyczno/ Енергетична цінність:\n1480kJ/349 kcal\n62-080 Tornowo Podgóre - Pl\nПиаст, жир\n0,6 g\ntel. +48 61 814 65 37\nw tym laccy tluszczowe nosycone, зокрема носичених\n0,1 g\nwww.glutenex.pl\n78 g\nMASA NETTO\n* Тут сигу, зокрема цукру\n0,5 g\nМАСА НЕТТО\nbeks, Білки\n7,4 g\n01866 000706\nsci, cins\n0,01 g\n500 g\nf @glutenex glutenfres\n@ryl pelnia_smaku",
+      "ml_kit_lossless4096": "Zdjęcie poglądowe\nPL-008-164\nMẠKA RYŽOWA. PRODUKT BEZGLUTENOWY.\neisau. Kroi pochodzenio: spoza UE.\nMAKA RYZOWAS\n– od 1g8,–\nGLUTENEX\nGLUTEN FAEE\nPWCOBE BOPOWHO. NPOAyKT 6E3 MKOTEHY.\nMndk\nSiladniki: mqka ryżowa (100%). Produkt może zawierać: jaja, mleko, soje, orzechy, orzeszki ziemee, srem.\nNeljepiej i spożyć przed:/ nr partii prod.: tył opakowonia. Sposób przechowywania: przechowywoć w suchym i chlhdnym\nhraa, x9\nowdony, srneso\n,\nopri: BK03OHi HO yIOKDBu. 36epiraHHS: 36epiratw B XOMy, npaxanogOMy MiCui. KooiNO NONOIxeHK b-30 MEXEL\npCDBe 6opouIHO (100%). Ipoayxt MoKe MÍCTHTH: sus, MONOKO, COO, ropooM, apociç ryaryr. Tepuin nparnoct /\nm kay uzcaowe nosycone, 30Kpemo HOONeHOK\nGlutenex Sp. z 0.0.\nSody, u\n, ul. Ludowo 6\nodizywas w 100 g produlkhu, Xaposa uieicm B 100 r npayry:\nenergetyano/EneprereHO (ÜMHÍCTS:\n1480ki/349 kcal 62-080 Tornowo Podgóme -F\nank\nydeneglderree y peia maku\n0,6 9\n0.19\n749\ntel. +48 61 814 6537\nwww.glutenex pl\n78 g MASA NETTO\n0.5 g MACA\nGLUTEN\nFREE\nHETTO\n|500g\n5,99."
+    }
+  },
+  {
+    "id": "pl-5902581689764",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/258/168/9764/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/258/168/9764/2.jpg",
+    "sha256": "756f4042add7981b6e5fac101da4e0b2225949ebf431f6326e6a8c86c6eedc43",
+    "uploader": "sashabrava",
+    "expected": {
+      "mainIngredient": [
+        "en:milk",
+        "en:nuts",
+        "en:soybeans"
+      ],
+      "traceStatement": [
+        "en:eggs",
+        "en:gluten",
+        "en:nuts",
+        "en:peanuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "mleko w proszku pełne",
+      "pasta z orzechów laskowych",
+      "tłuszcz mleczny"
+    ],
+    "ocr": {
+      "apple_vision": "Składniki:\ncukier, tłuszcz kakaowy, mleko w proszku pełne, miazga kakaowa, serwatka w proszku\n(z mleka), pasta z orzechów laskowych, tłuszcz mleczny, emulgator: lecytyny (z soi);\nnaturalny aromat. Masa kakaowa minimum 31%.\nProdukt może zawierać orzeszki arachidowe, inne orzechy, jaja i zboża zawierające gluten.",
+      "ml_kit_lossless4096": "Składniki:\ncukier, tłusza kakaowy, mleko w proszku pełne, miazga kakaowa, serwatka w proszku\n|(Z mleka). pasta z orzechów laskowych, tłuszcz mlecany, emulgator: lecytyny (z soi):\nnaturalny aromat. Masa kakaowa minimum 31%.\nProdukt może zawierać orzeszki arachidowe, inne orzechy, jajai zboża zawierajace gluten."
+    }
+  },
+  {
+    "id": "pl-5902884460374",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/288/446/0374/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/288/446/0374/2.jpg",
+    "sha256": "fa5743e746f06f55379bba3e3754013b5ea2d11d4cf7587f2195a66465abf207",
+    "uploader": "pyrka",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:milk"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts",
+        "en:sesame-seeds"
+      ]
+    },
+    "ingredient_phrases": [
+      "płatki orkiszowe",
+      "czekolada mleczna",
+      "czerwone porzeczki liofilizowane"
+    ],
+    "ocr": {
+      "apple_vision": "platki owsiane 52%, zbożowa granola (płatki owsiane, płatki orkiszowe, mąka wa,\njęczmień ekspandowany, mąka pszenna, oligofruktoza, ekstrakt słodu jęczmiennego, dey\nsłonecznikowy, koncentrat soku jabłkowego, cynamon), płatki orkiszowe opiekane (plati\norkiszowe, cukier trzcinowy, sól morska, ekstrakt słodu jęczmiennego), czekolada meca\n10% (cukier trzcinowy, tłuszcz kakaowy, mleko perne w proszku, miazga kakaowa, tusiais\nViofilizowane 3,1%, czerwone porzeczki liofilizowane 2%.\nMoże zawierać: orzeszki ziemne, orzechy, sezam.\nOpakowanie zawiera około 6 porcji.",
+      "ml_kit_lossless4096": "i owsiane 52%, zbozoWa granola (pratki owSiane, płatki orkiszowe\nieamień ekspandowany,\nGoneaznikowy, koncentrat sO ku jabikowego, cynamon), płatki orkiszowe onielen\noftisowe, cukier trzcinowy, sól morska, ekstrakt słodu jęczmiennego).\nczekolada mikca\n10% (cukier trzcinowy, tłuszcz kakaowy, mleko pełne w proszku, miazga kakaowa), tus\nliofilizowane 3,1%, czerwone porzeczki liofilizowane 2%.\nMoże zawierać: orzeszki ziemne, orzechy, sezam.\nOpalowanie zawiera około 6 porcji.\nmąka pszenna, oligofruktoza, ekstrakt slodu jęczmieneg. di"
+    }
+  },
+  {
+    "id": "pl-5905643054999",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/564/305/4999/4.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/564/305/4999/4.jpg",
+    "sha256": "23f6565c3a65d2890cd3a3ddbbfc353416b46cc23db662ad8cdfcc647837d04c",
+    "uploader": "pyrka",
+    "expected": {},
+    "ingredient_phrases": [
+      "truskawki",
+      "jeżyny",
+      "woda"
+    ],
+    "ocr": {
+      "apple_vision": "ME\nANKA OWOCÓW W LEKKIM SYROPIE\nProdm t pasteryzowany.\nSkładnikiy\nowoce w zmiennych proporcjach: czarne porzecki,\nzerwone porzeczki, truskawki, jeżyny, wiśnie; woda, cukier.\nWärtos-odżywcza produktu:\nw 100 g\n286 kJ /\n68 kcal\n0,4 g\n% RWS* w 100 g\nWartość\nenergetyczna\nTłuszcz\n3 %\n1%\nw tym kwasy\nfusz cowe nasycone\n0,1 g\n1%\nWęgiowedeny\n16 g\n14%\nw tyın cukry\nBłonnik\n13 g\n3,1 g\nBiałko\n0,5 g\n1%\n0%\nSól\n<0,01 g\n* Referencyjna Wartość Spożycia dla przeciętnej osoby dorosey\n(8 400 kJ/ 2 000 kcal).\nPrzechowywanie:\nNajlepiej spożyć przed: data i numer partii podane na wieczku.\nPrzechowywać w suchym i chłodnym miejscu.\nPo otwarciu przechowywać w lodówce w temperaturze\ndo +4 °C przez 72 godziny.\nPojemność:\nMasa netto:\nMasa netto po odsączeniu:\n425 ml 400 g e 155 g\nPolecamy jako baza do:\ndeserów, ciast,\nkompotów, napojów,\ndrinków.",
+      "ml_kit_lossless4096": "MANKA OWOCÓWWL LEKKIM SYROPIE\nProcm pasteryzowany.\nSkiadnia owOce w zmiennych proporcjach: Zarne porzeai\nnCwone porzezki, truskawki, jeżyny, wiśnie; woda, cukie.\nWarostodżywcza produktu:\nWartość\nenergetyczna\nThuszcz\nw tym kwasy\nifUSGNe nasycone\nWegiowcdeny\nwiyın cukry\nBłonnik\nBiałko\nSól\n(8400 kJ/ 2 000 kcal).\nPrzechowywanie:\nPojemność:\nw 100g\nMasa netto:\n286 kJ /\n68 kcal\nPolecamy jako baza do:\ndeserów, ciast,\nkompotów, napojów,\ndrinków.\n04g\n0,19\n16g\n13g\n3,1g\n0,5g\n<0,01g\n% RWS w t0g\n3%\nReferencyjna Wartość Spożycia ddla przeiętnej osoby dordéj\nVtemperaturze\n1%\n125 ml 400 qe 1559\n1%\n6%\nNajlepiej spożyĆ przed: data i nuier parti podane na wieatu\nPrzechowywać w suchym i chłodnym miejscu.\nPo otwarciu przechowywać w lodówce wtel\ndo +4°C przez 72 godziny.\n14%\n14\n096\nMasa netto po odsąaeni:"
+    }
+  },
+  {
+    "id": "pl-5906425111992",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/642/511/1992/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/642/511/1992/2.jpg",
+    "sha256": "eea8a18588c920774254aba865c2992f8b76fbc0409e55313ffdfe8b12f95419",
+    "uploader": "karbonado",
+    "expected": {
+      "mainIngredient": [
+        "en:mustard"
+      ]
+    },
+    "ingredient_phrases": [
+      "gorczyca",
+      "ocet spirytusowy",
+      "przyprawy"
+    ],
+    "ocr": {
+      "apple_vision": "MUSZTARDA FRANCUSKA.\nProdukt bezglutenowy.\nSkladniki: woda, gorczyca, ocet\nWęglowodany 7,0 g, w tym cukry 6,8 g,\npalony, cukie, sol, ocet spirytusowy,\nBialko 6,2 g, Sól 2,7 g.\nprzyprawy, regulator kwasowości: kwas\nPrzechowywanie: Najlepiej spożyć\n(tynowy.\nprzed: data i numer parti w dolnej części\nWartosc odżywcza w 100 g\nstoika. Po otwarciu przechowywać w\nproduktu: Wartość energetyczna:\nlodówce. Przed użyciem wymieszaj.\n550kJ/132 kcal, Truszcz 7,0 g, w tym\nGwarancja jakości\nkwasy tłuszczowe nasycone 0,9 g,\nwięcej informacji na\nwww.biedronka.pl",
+      "ml_kit_lossless4096": "MUSZTARDA FRANCUSKA.\nProdukt bezglutenowy.\nStladniki: woda, gorczyca, o0cet Węglowodany 7,0g,wiymculry 63,\ny aie, s, ocet spirytusowy,\n1Opan, equlator kwasowosci: kwas\nTartešć odżywcza w 100 g\nndatr: lMlartoŠć energetyczna:\nnduktu:\nSUTB2 kcal, Tuszcz 7,0 q, w tym\niesy thuszczowe nasycone 0,9 9,\nBiałko 6,2 g, Sốl 27 a.\nPrzechowywanie: Najepiej spoğ\nprzed: data i numer part w dolne aesó\nstoika. Po otwarciu przechowywać w\nlodówce. Przed użyciem wymieszaj.\nARAN\nAK\ntosc\nGwaranja jakośdi\nwięcej informaçji na\nwww.biedronka.pl"
+    }
+  },
+  {
+    "id": "pl-5906660133230",
+    "language": "pl",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/590/666/013/3230/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/666/013/3230/2.jpg",
+    "sha256": "56ab4142884cad0ad7a4d41f6126cd511d28d5e2dea0f7c5c5ae7b7ce49f2aee",
+    "uploader": "pyrka",
+    "expected": {
+      "mainIngredient": [
+        "en:sesame-seeds"
+      ],
+      "traceStatement": [
+        "en:nuts"
+      ]
+    },
+    "ingredient_phrases": [
+      "miazga sezamowa",
+      "korzeń mydlnicy",
+      "wanilina"
+    ],
+    "ocr": {
+      "apple_vision": "(PL) Chałwa sezamowa o smaku waniliowym. Składniki: miazga sezamowa (52%), cukier, emulgator (k471), korzen mydinicy, regulator kwasowości (E330), aromat (wanilina). Może zawierać\norzechy. (GB) Vanilla halvan. Ingredients: sesame pulp (52%), sugar, emulsiner (t471), soapwort root, acid regulator (3330), flavour (vanilin). May contain nuts. (UR) Tahin Helva. Içndekiler:\ntahin (%52), şeker, emülgator (E471), çöven, asit düzenleyici - sitrik asit (E 330), dogala özdeş vanilla aroması. Belli oranlarda yer fistıgı ve fistık içerebilir. (DE) Zuckerware mit Sesampaste -\nHalva mit Vanillearoma. Zutaten: Sesampaste (52%), Zucker, Emulgator (E471), Seifenkrautextrakt, Säuerungsmittel (Citronensaure), Aroma (Vanillin). Kann Spuren von Nüssen enthalten.\nWartość odżywcza / Nutritional values w 100 g/ in 100 g: Wartośc energetyczna / Energy value 2288 kJ / 548 kcal, Tłuszcz/ Fat 32,2 g, w tym kwasy tłuszczowe / of which saturated fat acids 6,3 g,\n(PL) Najlepiej spożyć przed: data i numer partii podano na górze opakowania. (GB) Best betore end: date and lot number printed on the top. (TR) Son kulllanma tarihi ve parti numarası ambalajın üst\nkısmında yer alıyor. (DE) Mindestens haltbar bis: Siehe aufdruck vorderseite.\n(PL) Przechowywać w suchym i chlodnym miejscu. (GB) Store in a cool, dry place. (TR) Serin ve kura yerde muhafazat ed'miz (DE) Kühl und trocken lagern.",
+      "ml_kit_lossless4096": "Weglowodany/ Carbohydrates 51,5g, w tym aukry/ of which sugars 26,0g, Biatko/ Protein 13,1 g, Sól / Salt 0,35g.\nWartość odżywaza/ Nutritional values w 100 g/in 100 g: Wartośćenergetyczna/Energy value 288 kJ/ 548 kcal, usza/Fat 32,2 g, w tym kwasy thuszczOwe/ofwhich saturated fat aids 6,3 q,\nHalva mit Vanillearoma. Zutaten: Sesampaste (52%6), Zucker, Emulgator (E471), Seifenkraútextrakt, Säuerungsmittel (Gitroniensaure), Aroma (Vanilin). Kann Spuren von Nüissen enthalten.\ntahin (652), şeker, emülgator (E471), (Ööven, asit düzenleyid - sitrik așit (E 330), doğala özdeş vanilia aroması. Beli oranlarda yer fistiğı ve fistik içerebilir. (DE) Zudkerware\norzechy. (GB)\nVanilla Halvah. Ingredients: sésame pulp (52%), Sugar, emulsifier (E471), s0apwort řoot, add requlator (E3:30), flavour (vanilin), May contain nuts. (TR) Tahin Helva. lcindekiler.:\n(PL) Chalwa sezamowa o smaku waniliowym. Skiadniki: miazga sezamowa (526), cukier, emulgator (4/I), Korzen mydinicy, regulator kwasowośi (E330), aromat (wanilina). Może zawierać\nksminda yer aliyor. (DE) Mindestens haltbar bis: Siehe aufdruck vorderseite.\nPL) Przechowywać w suchym i chłodnym miejscu. (GB) Store in a coo, dry nhace t Serin ve kui yerde minafarat adiz DE) Kühl und trocken lagern.\nPL Najlepiej spożyć przed: data i numer parti podano na górze opakowania. (GB) Best before end: date arnd lot number printed on the top. (TR)\nSon kullanma tarihi ve parti numaras ambalajin\nüst\nmit Sesampaste-"
+    }
+  },
+  {
+    "id": "pl-5907029010339",
+    "language": "pl",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/590/702/901/0339/3.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/702/901/0339/3.jpg",
+    "sha256": "1100b70e71b3a9c29476d2132c0e47fd481960365d20c547495de26da56a1619",
+    "uploader": "arc2",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:soybeans",
+        "en:sesame-seeds",
+        "en:milk"
+      ]
+    },
+    "ingredient_phrases": [
+      "mąka pszenna",
+      "zielona cebulka",
+      "mąka jęczmienna"
+    ],
+    "ocr": {
+      "apple_vision": "Producent/Manufacturer:/ Gamintojas:\nAksam Spółka z Ograniczoną\nOdpowiedzialnościa sp. k.\nMasa netto:\nNet Weight:\nGrynasis kiekis:\nul. Karolina 70, 32-608 Osiek, Poland\n90 g\nWWW.BESKID ZNE.CON\nPL Beskidzkie mini paluchy wieloz bożowe zieloną cebulką, Składniki: maka pszenna (79%), olej rosiny rea o 1 ) e,\nHoneckowy (2), żielona cebulka (6%) [sól, cebula (1, 1%), maltodekstryna, cukier, czosnek, aromat, przyprawa, relu tr kate le y-\ntynowy), ốl, maka żytnia (1,7%), mąka jęczmienna (0,8%), mąka pszenna graham (0,8%), otreby pszen e (,) a enang\nspulchniające: weglany sodu, węglany amonu; regulator kwasowości: wodorotlenek sodu; aromat. Produkt może zawierac onai ime,\nsoję, sezam, mleko i produkty pochodne (łącznie z laktozą)./ GB \"Beskidzkie\" mini multigrain sticks with green oni. hrelients.\nwheat flour (79%), vegetable rapeseed oil (1) and/or vegetable sunflower oil (2), green onion (6%) [salt, onion (1,1%), maltode in sa, gani,\nfavouring, spice, acidity regulator (citric acid)], salt, rye flour (1,7%), barley flour (0,8%), wheat graham flour (0,8%), whe n n 8,8, syga.\nrising agents: sodium carbonates, ammonium carbonates; acidity regulator: sodium hydroxide; aroma. The product may contin o peant,\nsoy, sesame, milk and milk derived products (including lactose)./ LT „Beskidzkie\" svogüny skonio viso grüdo milade. sota-\nmosios dalys: KVIETINIAI miltai (79%), rapsy augalinis aliejus (1) ir(arba) saulégrąžu augalinis aliejus (2), svogü il() rsa, vina.\n(1,1%), maltodekstrinas, cukrus, cesnakas, kvapioji medziaga, prieskoniai, rüastingumą reguliuoianti medziaqa citriny rüastis), druska, RUGINIA)\nmiltai (1,7%), MIEŻINIAI miltai (0,8%), visu grüdo daliy KVIETINIAI miltai (0,8%), KVIECIU sélenos (0,8%), cukrus, tešlos kildinimo mediags.\nnatrio karbonatai, amonio karbonatai; rügštingumą reguliuojanti medžiaga natrio hidroksidas, kvapioji medžiaga. Produkto sudetyje gali büti\nŻEMÈS RIEŠUTỤ, SOJU, SEZAMU SÉKLU, PIENO ir jo gaminiu (jskaitant LAKTOZĘ) pédsakq./ 1, 2 -w zależności od użytego składnika: patz\nnadruk ztylu opakowania przy dacie przydatności do spożycia./1, 2 - depending on the ingredient used: see the overprint on the back of the pada-.\ngong fr the best before date./1, 2 - priklausomai nuo naudojamo produkto: Žr. ant pakuotés prie tinkamumo vartoti termino.",
+      "ml_kit_lossless4096": "Poducente/ Manufacturer:/ / Gamintojas:\nAsam Spolka z 0graniczoną\nOdgoviedzialnością sp. k.\nu. Karoina 70,32-608 Osiek, Poland\nMasa netto:\nNet Weight:\nGrynasis kiekis:\n90 g\nWww.BESKIDlto\nPL Beskidzkie mini palucıy'ielozbożowezzieloną cebulką. Składniki: mąka pszenna (79%), olej roślinny rzepakowy(\nonecanikowy (2, zielona cebuka (6%) [sól, cebula (1,1%), maltodekstryna, cukier, czosnek, aromat, przyprawa, regulator\ndk:o\nynowyl), sól, maka żytnia (1,76), mąka jęczmienna (0,86), mąka pszenna graham (0,86), otręby pszenne (0,8%),\ngulchriające: węglany sodu, węglany amonu; regulator kwasowości: wodorotlenek sodu; aromat. Produkt może zawierać gnad em\nsOe, sezam, mlekoi produkty pochodne (laącznie z laktozą)/GB \"Beskidzkie\" mini multigrain sticks with green oni hopiet\nwheatfour (79%), vegetable rapeseed oil (1) and/or vegetable sunflower oil (2), green onion (6%) [salt, onion (1,1%), maltodeati sg pứt\nkrouing, spice, acidity regulator (Giticacid)], salt, rye flour (1,7%), barley flour (0,896), wheat graham flour (0,896), wheatian N\nBSng agents: sodium carbonates, ammonium carbonates; acidity requlator: sodium hydroxide; aroma. The product mayantain tans\n9y, sesame, milk and milk derived products (incuding lactose)/ LT, Beskidzkie\" svogūnų skonio viso grüdomitilaee.\nmosios dalys: KVIETINIAI miltai (79%), rapsų augalinis aliejus (1) irlarba) saulėgrąžų augalinis aliejus (2), svogünal\n(,16), maltodekstrinas, cukrus, česnakas, kvapioji\nnitai (1,79%), MIEŽINIAI miltai (0,896), visų tešlos iloinimo mecbagys\ni medžiaga, prieskoniai, rügštingumą reguliuojanti medžiaga citrinų rüg:ts, dnska NGNAL\nvisų grūdo dalių KVIETINIAl miltai (0,8%), KVIEČIŲ Ssėlenos (0,896), cukrus,\naMÊS RIEŠUTŲ, SoJŲ, SEZAMỤ SÈKLŲ, PIENO ir jo\nnatio karbonatai, amonio karbonatai; rügštingumą tosudėtje ali büti\nIadnuk z yłu opakowania przy dacie przydatności do 0 spožycia./ 1,2-depending on the ingredient used: see the overprint on t\no gaminių (įskaitant LAKTOZE) pėdsakų./1,2 - w zależności od užytegoskadhila patz\nreguliuojanti medžiaga natrio hidroksidas, kvapioji medžiaga. Produkto\nu e best before date. /1, 2- priklausomai nuo naudojamo produkto: žr. ant pakuotės prie tinkamumo vàrtou termnu."
+    }
+  },
+  {
+    "id": "pl-5907437363348",
+    "language": "pl",
+    "split": "validation",
+    "image": "https://images.openfoodfacts.org/images/products/590/743/736/3348/4.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/743/736/3348/4.jpg",
+    "sha256": "9a7d1933d0b2d98587c3b34ac889f187f75fdc6508dbb9635611b03619814818",
+    "uploader": "pyrka",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten",
+        "en:nuts"
+      ],
+      "traceStatement": [
+        "en:peanuts",
+        "en:nuts",
+        "en:soybeans",
+        "en:milk",
+        "en:sesame-seeds"
+      ]
+    },
+    "ingredient_phrases": [
+      "płatki pszenne pieczone",
+      "rodzynki",
+      "orzechy laskowe"
+    ],
+    "ocr": {
+      "apple_vision": "Mieszanka platków zbożowych z rodzynkami i orzechami łaskowymi\nSkładniki:\npratki pszenne pieczone (45%) (pszenica (42%), cukier, sól,\nekstrakt słodu jęczmiennego, emulgator: mono- i diglicerydy\nkwasów tłuszczowych), platki owsiane pelnoziarniste (35%),\nrodzynki (16%), orzechy laskowe (4%).\nWyprodukowano dla\nJeronimo Martins Polska S.A.\nul. Żniwna 5, 62-025 Kostrzyn\nprzez\nBrüggen Polska Sp. z o.o.\nul. Chałubińskiego 8, 00-613 Warszawa\nProdukt może zawierać orzeszki ziemne i inne orzechy, soję,\nmleko oraz nasiona sezamu.\nWARAN\nWartosć odżywcza produktu:\nw 100 g\nproduktu\nWartość\n1555 kJ/\nenergetyczna\n369 kcal\nHuszcz\n6,1 g\nw tym kwasy\ntłuszczowe nasycone\n1,0 g\nWęglowodany\n61,8 g\nw tym cukry\n13,1 g\nBłonnik\n11,0 g\nBiałko\n11,2 g\nSól\n0,58 g\nw porci.\n40 g produktu\n622 kJ/\n148 kcal\n2,4 g\n0,4 g\n24,7 g\n5,2 g\n44 g\n4,5 g\n0,23 g\n%RWS* wporgi\n40 g produktu\n7%\n3%\n2%\n10%\n6%\n9%\n4%\n*Referencyjna Wartość Spożycia dla przeciętnej osoby doroslej\n(8400 kJ/2 000 kcal).\nOpakowanie 350 g zawiera około 8 sugerowanych porcji produktu.\n*rośe\nBiedronka\nGwarancja jakości to sprawdzeni dostawcy oraz szczegółowa\nselekcja i kontrola. Produkt wprowadzony zgodnie\nz procedurą ISO 22000\nWięcej informacji na www.biedronka.pl\n317930\nSposób przygotowania:\nPorcję produktu zalać zimnym lub ciepłym mlekiem, jogurtem\nalbo maślanką.\nPrzechowywanie:\nNajlepiej spożyć przed: / Nr partii:\n06.09.2020\n251\n06:\"1\n5 907437 363348\nMasa netto:\n350 g e\nPrzechowywać w suchym i chlodnym miejscu.\nW przypadku częściowego spożycia, opakowanie szczelnie zamknąć.\nINNE",
+      "ml_kit_lossless4096": "Mieszanka platków zbożowychy rodzynkami lorzechami faskowymi\nSkładniki: ,\npiatki pszenne pieczone (4596) (pszenica (429%), cukier, s0l,\nekstrakt słodu jeczmiennego emulgator: mono-i diglicerydy\nkwasów tłuszzowych), płatki owsiane pełnoziarniste (35%),\nrodzynki (16%), orzechy laskowe (4%).\nProdukt może zawierać orzeszki ziemne inne orzechy, soję,\nmleko oraz nasiona sezamu.\nWartošć odżywcza produktu:\nVartość\nenergetyZna\nThuszcz\nwtym kwasy\nthuszzowe nasycone\nWeglowodany\nWtym cukry\nBłonnik\nBiałko\nSól\nw 100g wporji\nproduktu 40 produktu\n1555 kJ/\n369 kcal\n6,1g\n1,0g\n61,89\n13,1g\n1.0g\n11,2g\n0,58g\nSposóbprzygotowania:\nPrzechowywanie:\ni\n622 kJ/\nNajlepiej spożyć przed: / Nr parti:\n148 kcal\n2,4g\n251\n04g\n24,7g\n5,2g\n44g\n4,5g\n0,23 g\n06.09.2020\n% RWS w porcj\n40 g produktu\n7%\n*Referencyjna Wartość Spożycia dla przediętnej osoby dorostej\n(8400 kJ/2 000 kcal).\n06:1\n3%\nOpakowanie 350 g zawiera około & sugerowanych porci produktu,\nPrzechowywaćw sudhym i chlodnym miejsau.\n2%\n10%\nPorcje produktu zalać zimnym lub cieplym mlekiem, jogurtem\nalbo maślanką.\n6%\n9%\n4%\nWprzypadku Ześdowego spożycia, opakowanie szczelnie zamknąć.\nWyprodukowano dla\nJeronimo Martins Polska S.A.\nul. Žniwna 5,62-025 Kostrzyn\nprzez\nBrüggen Polska Sp.z o.0.\nul. Chałubińskiego 8, 00-613 Warszawa\nARA,\nosc\nBiedronka\nGwarancja jakości to sprawdzeni dostawcy oraz szczegółowa\nselekcja i kontrola. Produkt wprowadzony zgodnie\nz procedurą I50 22000.\nWięcej informacji na www.biedronka.pl\n5 907437363348\nMasa netto:\n317930\nINNE\n350 ge"
+    }
+  },
+  {
+    "id": "pl-5907799962142",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/590/779/996/2142/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/779/996/2142/2.jpg",
+    "sha256": "2c88c5fc5c7b853f446ca1fcc002c51ce3e6578244508b0e963fd2ae9c464bac",
+    "uploader": "pyrka",
+    "expected": {
+      "mainIngredient": [
+        "en:eggs",
+        "en:gluten",
+        "en:sesame-seeds"
+      ],
+      "traceStatement": [
+        "en:soybeans",
+        "en:milk"
+      ]
+    },
+    "ingredient_phrases": [
+      "mąka pszenna",
+      "olej rzepakowy",
+      "czosnek granulowany"
+    ],
+    "ocr": {
+      "apple_vision": "Słomka Ptysiowa Pełna Nasion\nWyrób z ciasta parzonego z nasionami\nSkładniki: jaja świeże, mąka pszenna, nasiona [len,\nsezam, słonecznik, czarnuszka (Nigella sativa)], olej\nrzepakowy, sól, czosnek granulowany.\nProdukt może zawierać soję i mleko.\nCrunchy Puff with Seeds\nChoux pastry product with seeds\nIngredients: eggs, wheat flour, seeds (linseed,\nsesame, sunflower, Nigella sativa), rapeseed oil,\nsalt, granulated garlic.\nThe product may contain soybeans and milk.\nWartość odżywcza w 100 g produktu /\nNutrition value per 100 g\nWartość energetyczna / Energy\n2357 kj / 507kcal\nTruszcz / Fat\n10g\nw tym kwasy tłuszczowe nasycone /\nof which saturates\n15 g\nWeglowadany / Carbohydrate\n30 g\nw tym cukry / of which sugars\n1,7 g*\nBiałko / Protein\n17 g\nSól / Salt\n2,5 g\n*Zawiera naturalnie wystepujące cukry/\nContains naturally occurring sugars\nMasa netto /\nNet weight:\n100 g\nNajlepiej spożyć przed /\nBest before:\n30 07 2020\nNumer partii\n022001 C",
+      "ml_kit_lossless4096": "Słomka Ptysiowa Pełna Nasion\nWyrób z ciasta parzoneg0 Z nasionami\nSkładniki: jaja świeże, maka pszenna, nasiola [len,\nsezam, słonecznik, czarnuszka (Nigella sativa)], olej\nnepakowy, sól, a0snek granulowany.\nProdukt może zawierać soję i mleko.\n(runchy Puff with Seeds\nChpux pastry product with seeds\nIngredients: eggs, wheat flour, seeds (linseed,\nsesame, sunflower, Nigella sativa), rapeseed oil,\nsalti granulated garlic.\nIhe product may contain soybeans and milk\n|Wartość odiywcza w 100 g produktu /\nNutrtion value per 100 g\nWartość energetyczna /Energy 2357k7 507 al\nHuszCz / Fat\nWiym kwasy tuszczowe nasycone /\nof which saturates\nWeglow dany / Carbohydrate\nW bym cukry / of which sugars\nBiatko / Protein\nSó\\ / Salt\n\"Laiera a naturalnie występujące cukry/\nCOntains naturally occurring sugars\nMasa netto /\nNet weight:\n1008\nNallepiej spożyć przed /\nBest before:\n30 07 2020\nNumer partii\n022001C\n30g\n1,7g*\n17g\n2,5g"
+    }
+  },
+  {
+    "id": "pl-7613036030922",
+    "language": "pl",
+    "split": "tuning",
+    "image": "https://images.openfoodfacts.org/images/products/761/303/603/0922/2.jpg",
+    "dataset_url": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/761/303/603/0922/2.jpg",
+    "sha256": "01bbc9c159f222acb267d54e44cb42ff0c9b19ce578383435e3fc3d82802911f",
+    "uploader": "openfoodfacts-contributors",
+    "expected": {
+      "mainIngredient": [
+        "en:gluten"
+      ],
+      "traceStatement": [
+        "en:celery",
+        "en:eggs",
+        "en:soybeans",
+        "en:milk",
+        "en:mustard"
+      ]
+    },
+    "ingredient_phrases": [
+      "pęczak jęczmienny",
+      "skrobia kukurydziana",
+      "liść laurowy"
+    ],
+    "ocr": {
+      "apple_vision": "Kasza pęczak z buraczkowym sosem.\nKASZA. Składniki: pęczak jęczmienny. Może zawierać seler.\nSOS BURACZKOWY. Składniki: suszone warzywa 32,6% (burak\n29,2%, cebula 2,4%, czosnek 1,0%), zagęszczony sok z buraka 16,7%,\nskrobia kukurydziana, mąka pszenna, sól, aromaty (z pszenica), zioła (liść\npietruszki, majeranek), ekstrakt drożdży, cukier, olej słonecznikowy,\nprzyprawy (pieprz czarny, liść laurowy). Może zawierać: jaja, soje, mleko,\nseler, gorczycę.\nKOMPAS ŻYWIENIOWY",
+      "ml_kit_lossless4096": "Kasza pęczak z buraczkowym sosem.\nKASZA. Składniki: peęczak jeczmienny. Może zawierać seler.\nSOS BURACZKOWY. Składniki: suszone warzywa 32,6% burak\n29,2%, cebula 2,4%, czOSnek 1,0%), zagęszczony sok z buraka 16,7%,\nskrobia kukurydziana, mąka pszenna, sól, aromaty (z pszenica), zioła (lisć\npietruszki, majeranek), ekstrakt drożdży, cukie, olej słonecznikowy.\nprzyprawy (pieprz czarny, lisć laurowy). Może zawierać: jaja. soje, mleko,\nseler, gorCZyCe.\nKOMPAS ŽYWIENIOWY"
+    }
+  }
+]

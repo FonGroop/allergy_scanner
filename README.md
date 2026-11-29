@@ -1,6 +1,6 @@
 # Allergy Scanner
 
-Production-oriented Flutter and FastAPI foundation for checking Polish and English food labels against one adult-owned allergy profile. The app supports barcode scans, on-device OCR, manual entry, four evidence-based result states, anonymous Firebase accounts, and 12-month structured history.
+Production-oriented Flutter and FastAPI foundation for checking Polish and English food labels against one adult-owned allergy profile. The app supports barcode scans, server and on-device OCR, manual entry, four evidence-based result states, anonymous Firebase accounts, and 12-month structured history.
 
 The app never calls a product “safe.” A green result means only: no conflicts were detected in available data that was confirmed complete. Missing or unconfirmed evidence is always inconclusive.
 
@@ -10,10 +10,21 @@ The app never calls a product “safe.” A green result means only: no conflict
 - `lib/data`: API/local repositories, authenticated API client, and native OCR adapter.
 - `lib/ui`: Polish/English Material 3 views and MVVM view models.
 - `ios/Runner/NativeOcrPlugin.swift`: offline Apple Vision OCR.
-- `android/app/src/main/kotlin`: bundled ML Kit Latin OCR.
-- `backend`: authenticated FastAPI service, OFF adapter, deterministic evaluator, optional OpenAI structuring, and PostgreSQL storage.
+- `android/app/src/main/kotlin`: Android OCR bridge using the bundled ML Kit Latin recognizer in every build type (see the [device comparison](docs/multilingual-scanning.md#android-ocr-comparison)).
+- `backend`: authenticated FastAPI service, OFF adapter, deterministic evaluator, optional Cloudflare OCR correction, and PostgreSQL storage.
 - `backend/deploy`: PostgreSQL, FastAPI, HTTPS, and backups on one Linux VPS.
 - `docs`: architecture decisions, privacy boundaries, and release gates.
+
+## Scan labels offline
+
+On Android and iOS, open the server-connected app once with internet access and
+finish consent and profile setup. The app saves a copy of the profile on the
+phone, then photos and manually entered labels can be analyzed in airplane mode.
+Label photos are always read on the phone (Apple Vision on iOS, ML Kit on Android); the crop is never uploaded.
+History shows **On this device** and **Online history**. Device results stay on
+that phone. The Profile export downloads the account data held by the server. Barcode lookup and profile edits
+need the backend. The optional AI action only sends the reviewed label text
+after you confirm, and appears only when the server enables it.
 
 ## Run locally without cloud services
 
@@ -25,6 +36,20 @@ flutter run --dart-define=APP_ENV=development
 ```
 
 Barcode lookup needs the backend. Local OCR/manual entry continues offline.
+
+To build a release APK for a physical Android phone when no backend is running, configure an Android signing key first. [Android signing setup](docs/deployment.md#android)
+
+```bash
+flutter build apk --release --dart-define-from-file=config/offline.example.json
+"$HOME/Library/Android/sdk/platform-tools/adb" -d install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+Open Allergy Scanner on the phone after installation. This configuration stores
+consent, profile, and history on the device and supports ingredient photos and
+manual text. Barcode product lookup and cloud account features need a running
+backend. Hosted profiles are not copied into this separate local storage. Use
+`config/production.android.json` again when the hosted API is available; a release
+build does not automatically mean a hosted build.
 
 ## Run on an iPhone with the backend on your Mac
 
@@ -50,7 +75,7 @@ ENABLE_LLM_FALLBACK=false \
 .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-These command-level settings override an existing `.env` without editing it. Leave `DATABASE_URL` empty for temporary storage, or point it to a local PostgreSQL instance and run `python -m app.migrate` first. This local mode requires neither Firebase nor an OpenAI key. The backend uses temporary in-memory storage; the app stores its profile and scan history locally. Barcode lookup still requires internet access to Open Food Facts. Use unauthenticated mode only on your trusted development network.
+These command-level settings override an existing `.env` without editing it. Leave `DATABASE_URL` empty for temporary storage, or point it to a local PostgreSQL instance and run `python -m app.migrate` first. This local mode uses temporary backend storage and keeps the profile and scan history on the device. Barcode lookup still requires internet access to Open Food Facts. Use unauthenticated mode only on your trusted development network.
 
 1. Connect the Mac and iPhone to the same Wi-Fi. Find the Mac's current address in **System Settings → Wi-Fi → Details → TCP/IP**. Do not use `127.0.0.1` or `0.0.0.0` as the iPhone's server address.
 2. On iPhone Safari, open `http://<MAC_WIFI_IP>:8000/health`. It should return `{"status":"ok","environment":"development"}`. Check this before starting a barcode scan.
@@ -76,7 +101,7 @@ For a saved configuration, copy `config/local.example.json` to `config/local.jso
 - **Health page never opens:** verify the current Mac IP, allow the Python backend through the Mac firewall, and check that guest Wi-Fi/client isolation or a VPN is not separating the devices.
 - **Wireless Flutter install/debug cannot attach:** allow Codex or your terminal under **macOS System Settings → Privacy & Security → Local Network**, then retry. A USB connection avoids wireless discovery.
 - **Health works but the app fails:** check app local-network permission and the `API_BASE_URL` passed to this build. Stop and rerun Flutter after changing defines; hot reload does not change them.
-- **Photo reading fails:** retry with a clear cropped ingredients section or enter the text manually. OCR runs on-device and does not need the backend. Debug logs show only stage names and elapsed time; no images or label contents are logged.
+- **Photo reading fails:** retry with a clear cropped ingredients section or enter the text manually. Hosted builds try the server first and fall back to native OCR.
 
 ## Run with Firebase sign-in and the PostgreSQL API
 
@@ -86,7 +111,7 @@ Copy `config/dev.example.json` (or staging/production), replace all public Fireb
 flutter run --dart-define-from-file=config/dev.json
 ```
 
-Use a configured authenticated backend with PostgreSQL (`DATABASE_URL`) and Firebase credentials for sign-in verification. Profiles, consent, scan history, and feedback are accessed through the API; Firestore is not used. Do not reuse the unauthenticated local command for a hosted deployment. The mobile build accepts only public Firebase application configuration and the API base URL; OpenAI and OFF operational configuration remain on the server.
+Use a configured authenticated backend with PostgreSQL (`DATABASE_URL`) and Firebase credentials for sign-in verification. Profiles, consent, scan history, and feedback are accessed through the API; Firestore is not used. Do not reuse the unauthenticated local command for a hosted deployment. The mobile build accepts only public Firebase application configuration and the API base URL. Cloudflare and OFF configuration belong on the server.
 
 ## Scan recovery and navigation
 
@@ -99,7 +124,9 @@ Completed results appear immediately while history synchronizes separately with 
 - Scan a barcode with the backend running, stop the backend and retry, then restart it and retry again. Expect a localized recoverable error while it is unavailable.
 - Use camera and gallery photos, including a large rotated photo. Confirm cropping closes and recognized text appears or a recoverable error appears within 30 seconds of OCR starting.
 - Cancel photo selection, cropping, and OCR; deny camera access; retry with a readable photo. Existing text must remain intact on failure.
-- Turn on airplane mode: OCR/manual entry still works in offline mode; remote analysis fails recoverably. Restore connectivity and retry.
+- Finish online setup, turn on airplane mode, force-close and reopen the app.
+  Analyze a label photo, restart again, and open the result under **On this device**.
+  Try barcode lookup offline, then restore connectivity and retry.
 - Leave during OCR/analysis and switch tabs rapidly. No late navigation, overwritten text, stuck spinner, or lost tab scroll position should occur.
 
 ## Verification

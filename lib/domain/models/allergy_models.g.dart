@@ -62,6 +62,8 @@ Map<String, dynamic> _$SafetyProfileToJson(_SafetyProfile instance) =>
 const _$ProfileSubjectTypeEnumMap = {
   ProfileSubjectType.self: 'self',
   ProfileSubjectType.child: 'child',
+  ProfileSubjectType.partner: 'partner',
+  ProfileSubjectType.other: 'other',
 };
 
 _ConsentRecord _$ConsentRecordFromJson(Map<String, dynamic> json) =>
@@ -178,6 +180,29 @@ Map<String, dynamic> _$ProductInfoToJson(_ProductInfo instance) =>
       'sourceUpdatedAt': instance.sourceUpdatedAt?.toIso8601String(),
     };
 
+_CheckedPerson _$CheckedPersonFromJson(Map<String, dynamic> json) =>
+    _CheckedPerson(
+      id: json['id'] as String,
+      alias: json['alias'] as String,
+      subjectType: $enumDecode(
+        _$ProfileSubjectTypeEnumMap,
+        json['subjectType'],
+      ),
+      restrictionIds:
+          (json['restrictionIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+    );
+
+Map<String, dynamic> _$CheckedPersonToJson(_CheckedPerson instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'alias': instance.alias,
+      'subjectType': _$ProfileSubjectTypeEnumMap[instance.subjectType]!,
+      'restrictionIds': instance.restrictionIds,
+    };
+
 _ScanResult _$ScanResultFromJson(Map<String, dynamic> json) => _ScanResult(
   id: json['id'] as String,
   source: $enumDecode(_$ScanSourceEnumMap, json['source']),
@@ -195,6 +220,11 @@ _ScanResult _$ScanResultFromJson(Map<String, dynamic> json) => _ScanResult(
   ruleSetVersion: json['ruleSetVersion'] as String? ?? 'eu14-1',
   taxonomyVersion: json['taxonomyVersion'] as String? ?? 'local-1',
   disclaimerVersion: json['disclaimerVersion'] as String? ?? '2026-08',
+  checkedFor:
+      (json['checkedFor'] as List<dynamic>?)
+          ?.map((e) => CheckedPerson.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <CheckedPerson>[],
 );
 
 Map<String, dynamic> _$ScanResultToJson(_ScanResult instance) =>
@@ -211,6 +241,7 @@ Map<String, dynamic> _$ScanResultToJson(_ScanResult instance) =>
       'ruleSetVersion': instance.ruleSetVersion,
       'taxonomyVersion': instance.taxonomyVersion,
       'disclaimerVersion': instance.disclaimerVersion,
+      'checkedFor': instance.checkedFor,
     };
 
 const _$ScanSourceEnumMap = {

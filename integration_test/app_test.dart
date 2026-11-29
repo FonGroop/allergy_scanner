@@ -31,46 +31,54 @@ void main() {
     await tester.pumpWidget(AllergyScannerApp(dependencies: dependencies));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const ValueKey('adult-consent')));
+    Future<void> reveal(String key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey(key)),
+        180,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await reveal('adult-consent');
     await tester.tap(find.byKey(const ValueKey('adult-consent')));
     await tester.pump();
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('health-data-consent')),
-    );
+    await reveal('health-data-consent');
     await tester.tap(find.byKey(const ValueKey('health-data-consent')));
     await tester.pump();
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('continue-onboarding')),
-    );
+    await reveal('continue-onboarding');
     await tester.tap(find.byKey(const ValueKey('continue-onboarding')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('profile-alias')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('profile-alias')), 'Ja');
-    await tester.ensureVisible(find.byKey(const ValueKey('allergen-en:milk')));
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+    await reveal('allergen-en:milk');
     await tester.tap(find.byKey(const ValueKey('allergen-en:milk')));
-    await tester.ensureVisible(find.byKey(const ValueKey('save-profile')));
-    await tester.pumpAndSettle();
+    await reveal('save-profile');
     await tester.tap(find.byKey(const ValueKey('save-profile')));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Skaner Alergenów · Ja'), findsOneWidget);
+    expect(find.text('Skaner Alergenów'), findsOneWidget);
+    expect(find.text('Ja'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('scan-label-action')));
     await tester.pumpAndSettle();
+    await reveal('ingredient-text');
     await tester.enterText(
       find.byKey(const ValueKey('ingredient-text')),
       'Składniki: woda, kazeina, sól.',
     );
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('complete-label-confirmation')),
-    );
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+    await reveal('complete-label-confirmation');
     await tester.tap(find.byKey(const ValueKey('complete-label-confirmation')));
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('analyze-ingredients')),
-    );
-    await tester.pumpAndSettle();
+    await reveal('analyze-ingredients');
     await tester.tap(find.byKey(const ValueKey('analyze-ingredients')));
     await tester.pumpAndSettle();
 
@@ -83,6 +91,24 @@ void main() {
 class _MemoryProfileRepository implements ProfileRepository {
   SafetyProfile? profile;
   ConsentRecord? consent;
+
+  List<SafetyProfile> members = [];
+
+  @override
+  Future<List<SafetyProfile>> loadMembers() async => [...members];
+
+  @override
+  Future<void> saveMember(SafetyProfile value) async => members = [
+    for (final item in members)
+      if (item.id != value.id) item,
+    value,
+  ];
+
+  @override
+  Future<void> deleteMember(String id) async => members = [
+    for (final item in members)
+      if (item.id != id) item,
+  ];
 
   @override
   Future<void> deletePrimaryProfile() async => profile = null;
@@ -101,6 +127,16 @@ class _MemoryProfileRepository implements ProfileRepository {
 }
 
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<void> signOut() async {}
+  @override
+  Future<void> createEmailPassword(String email, String password) async {}
+  @override
+  Future<void> signInEmailPassword(String email, String password) async {}
+  @override
+  Future<void> signInGoogle() async {}
+  @override
+  Future<void> signInApple() async {}
   @override
   String? get email => null;
 

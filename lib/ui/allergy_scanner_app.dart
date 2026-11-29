@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -17,13 +19,15 @@ class AllergyScannerApp extends StatefulWidget {
   State<AllergyScannerApp> createState() => _AllergyScannerAppState();
 }
 
-class _AllergyScannerAppState extends State<AllergyScannerApp> {
+class _AllergyScannerAppState extends State<AllergyScannerApp>
+    with WidgetsBindingObserver {
   late final AppViewModel _viewModel;
   late final AppRouter _appRouter;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _viewModel = AppViewModel(widget.dependencies);
     _appRouter = AppRouter(_viewModel);
     _viewModel.initialize();
@@ -31,9 +35,17 @@ class _AllergyScannerAppState extends State<AllergyScannerApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _appRouter.dispose();
     _viewModel.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _viewModel.hasDeviceHistory) {
+      unawaited(_viewModel.refreshOnline());
+    }
   }
 
   @override
@@ -45,7 +57,8 @@ class _AllergyScannerAppState extends State<AllergyScannerApp> {
         builder: (context, _) => MaterialApp.router(
           title: 'Allergy Scanner',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
+          theme: AppTheme.build(Brightness.light),
+          darkTheme: AppTheme.build(Brightness.dark),
           locale: _viewModel.locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
