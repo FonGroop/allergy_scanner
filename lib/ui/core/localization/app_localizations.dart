@@ -163,7 +163,13 @@ class AppLocalizations {
       "ingredient:en:egg-powder": "Egg powder",
 
       "cancel": "Cancel",
-      "confirmRestriction": "Confirm the matching restriction",
+      "didYouMean": "Did you mean…",
+      "unknownIngredient": "Ingredient not recognized",
+      "exactPhraseOnly":
+          "“{name}” is not in our ingredient list. Labels will be checked for this exact phrase only, without other word forms, synonyms or typos.",
+      "addAnyway": "Add anyway",
+      "exactPhraseLegend":
+          "Not recognized: labels are checked for the exact phrase only.",
       "keepProfile": "Keep this profile across devices",
       "continueGoogle": "Continue with Google",
       "continueApple": "Continue with Apple",
@@ -448,7 +454,13 @@ class AppLocalizations {
       "ingredient:en:egg-powder": "Jaja w proszku",
 
       "cancel": "Anuluj",
-      "confirmRestriction": "Potwierdź pasujące ograniczenie",
+      "didYouMean": "Czy chodziło o…",
+      "unknownIngredient": "Nie rozpoznano składnika",
+      "exactPhraseOnly":
+          "„{name}” nie ma na naszej liście składników. Na etykietach będziemy szukać tylko tej dokładnej frazy, bez innych form, synonimów i literówek.",
+      "addAnyway": "Dodaj mimo to",
+      "exactPhraseLegend":
+          "Nierozpoznane: na etykietach szukamy tylko dokładnej frazy.",
       "keepProfile": "Korzystaj z profilu na różnych urządzeniach",
       "continueGoogle": "Kontynuuj z Google",
       "continueApple": "Kontynuuj z Apple",

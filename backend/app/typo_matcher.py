@@ -4,6 +4,7 @@ import json
 from importlib.resources import files
 
 from .catalog import VOCABULARY, normalize
+from .models import Restriction
 
 PROTECTED_WORDS = frozenset(
     json.loads(files("app").joinpath("data/typo_protected_words.json").read_text())
@@ -66,6 +67,23 @@ def _negated(words: list[str], start: int, end: int) -> bool:
         or before in [["free", "from"], ["nie", "zawiera"]]
         or (end < len(words) and words[end] == "free")
     )
+
+
+def spelling_suggestions(query: str) -> list[Restriction]:
+    """Vocabulary terms one typo away from what a user typed; the user must pick one."""
+    words = normalize(query).split()
+    return [
+        term
+        for term in VOCABULARY
+        if any(_one_word_apart(words, normalize(alias).split()) for alias in term.aliases)
+    ]
+
+
+def _one_word_apart(words: list[str], target: list[str]) -> bool:
+    if len(words) != len(target):
+        return False
+    differences = [(a, b) for a, b in zip(words, target, strict=True) if a != b]
+    return len(differences) == 1 and one_edit(*differences[0])
 
 
 def has_typo_match(text: str, aliases: list[str], *, trace: bool = False) -> bool:

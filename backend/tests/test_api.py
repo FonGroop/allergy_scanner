@@ -454,3 +454,24 @@ def test_household_scan_only_checks_the_selected_people() -> None:
         json={"text": "Składniki: mleko.", "source": "manual", "profileIds": ["m-unknown"]},
     )
     assert missing.status_code == 404
+
+
+def test_resolver_suggests_typo_fix_and_keeps_unrecognized_text_as_last_choice() -> None:
+    client, _ = configured_client()
+    for query, expected_ids in [
+        ("orzehy", ["en:nuts"]),
+        ("mle", ["en:milk"]),
+        ("powietrze", []),
+    ]:
+        response = client.post(
+            "/v1/restrictions/resolve",
+            json={"query": query, "locale": "pl"},
+            headers=post_headers("resolve-typo-" + query),
+        )
+        assert response.status_code == 200
+        *suggestions, exact = response.json()
+        assert [item["restriction"]["id"] for item in suggestions] == expected_ids
+        assert all(item["canonical"] for item in suggestions)
+        assert exact["canonical"] is False
+        assert exact["restriction"]["id"] == f"custom:{query}"
+        assert exact["restriction"]["exactMatchOnly"] is True

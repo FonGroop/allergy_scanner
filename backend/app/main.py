@@ -54,6 +54,7 @@ from .request_controls import (
 )
 from .settings import Settings, get_settings
 from .storage import InMemoryStorage, Storage
+from .typo_matcher import spelling_suggestions
 
 
 def create_app(
@@ -442,15 +443,13 @@ def create_app(
             return [
                 RestrictionCandidate(restriction=localized(exact, request.locale), canonical=True)
             ]
-        candidates = [
-            RestrictionCandidate(restriction=localized(item, request.locale), canonical=True)
+        matches = [
+            item
             for item in EU_ALLERGENS
             if any(
                 query in normalize(value) for value in [item.display_name, item.id, *item.aliases]
             )
-        ]
-        if candidates:
-            return candidates[:8]
+        ] or spelling_suggestions(request.query)
         custom = Restriction(
             id=f"custom:{query.replace(' ', '-')}",
             display_name=request.query.strip(),
@@ -458,7 +457,15 @@ def create_app(
             aliases=[request.query.strip()],
             exact_match_only=True,
         )
-        return [RestrictionCandidate(restriction=custom, canonical=False)]
+        # The unrecognized text stays a choice, last, so the client can show that
+        # it will only be found as this exact phrase.
+        return [
+            *(
+                RestrictionCandidate(restriction=localized(item, request.locale), canonical=True)
+                for item in matches[:8]
+            ),
+            RestrictionCandidate(restriction=custom, canonical=False),
+        ]
 
     @app.post("/v1/scans/{scan_id}/feedback", status_code=204)
     async def feedback(

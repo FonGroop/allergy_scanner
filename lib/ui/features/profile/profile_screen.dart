@@ -8,9 +8,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/auth_repositories.dart';
+import '../../../data/services/restriction_resolver.dart';
 import '../../../domain/catalog/eu_allergen_catalog.dart';
 import '../../../domain/catalog/ingredient_vocabulary.dart';
 import '../../../domain/models/allergy_models.dart';
+import '../../../domain/use_cases/typo_matcher.dart';
 import '../../app_view_model.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
@@ -266,11 +268,39 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               children: [
                 for (final item in _customAvoids)
                   InputChip(
+                    avatar: _isUnrecognized(item)
+                        ? const Icon(Icons.text_fields)
+                        : null,
+                    tooltip: _isUnrecognized(item)
+                        ? l10n.text('exactPhraseLegend')
+                        : null,
                     label: Text(l10n.restrictionName(item)),
                     onDeleted: () => setState(() => _customAvoids.remove(item)),
                   ),
               ],
             ),
+            if (_customAvoids.any(_isUnrecognized)) ...[
+              const SizedBox(height: 6),
+              Row(
+                key: const ValueKey('exact-phrase-legend'),
+                children: [
+                  Icon(
+                    Icons.text_fields,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.text('exactPhraseLegend'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
@@ -312,77 +342,36 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
     }
     final known = IngredientVocabulary.byText(value);
     if (known != null) {
-      setState(() {
-        if (known.kind == RestrictionKind.euAllergen) {
-          _selectedIds.add(known.id);
-        } else if (!_customAvoids.any(
-          (item) => IngredientVocabulary.forRestriction(item)?.id == known.id,
-        )) {
-          _customAvoids.add(known.restriction);
-        }
-        _customController.clear();
-      });
+      _addResolved(known.restriction, canonical: true);
       return;
     }
     final resolver = context
         .read<AppViewModel>()
         .dependencies
         .restrictionResolver;
-    if (resolver != null) {
+    final List<ResolvedRestriction> candidates;
+    if (resolver == null) {
+      candidates = [
+        for (final term in TypoMatcher.suggestions(value))
+          ResolvedRestriction(restriction: term.restriction, canonical: true),
+        ResolvedRestriction(
+          restriction: Restriction(
+            id: 'custom:${_normalize(value)}',
+            displayName: value,
+            kind: RestrictionKind.customAvoid,
+            aliases: [value],
+            exactMatchOnly: true,
+          ),
+          canonical: false,
+        ),
+      ];
+    } else {
       setState(() => _resolvingIngredient = true);
       try {
-        final candidates = await resolver.resolve(
+        candidates = await resolver.resolve(
           value,
           context.read<AppViewModel>().locale.languageCode,
         );
-        if (!mounted) return;
-        if (candidates.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.text('noIngredientFound'))),
-          );
-          return;
-        }
-        final selected = candidates.length == 1
-            ? candidates.first
-            : await showDialog(
-                context: context,
-                builder: (dialogContext) => SimpleDialog(
-                  title: Text(context.l10n.text('confirmRestriction')),
-                  children: [
-                    for (final candidate in candidates)
-                      SimpleDialogOption(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 14,
-                        ),
-                        onPressed: () =>
-                            Navigator.pop(dialogContext, candidate),
-                        child: Text(
-                          context.l10n.restrictionName(candidate.restriction),
-                        ),
-                      ),
-                    SimpleDialogOption(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      child: Text(context.l10n.text('cancel')),
-                    ),
-                  ],
-                ),
-              );
-        if (selected == null || !mounted) return;
-        setState(() {
-          if (selected.canonical &&
-              selected.restriction.kind == RestrictionKind.euAllergen) {
-            _selectedIds.add(selected.restriction.id);
-          } else {
-            if (!_customAvoids.any(
-              (item) => item.id == selected.restriction.id,
-            )) {
-              _customAvoids.add(selected.restriction);
-            }
-          }
-          _customController.clear();
-        });
-        return;
       } catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -396,18 +385,90 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
         if (mounted) setState(() => _resolvingIngredient = false);
       }
     }
-    setState(() {
-      _customAvoids.add(
-        Restriction(
-          id: 'custom:${_normalize(value)}',
-          displayName: value,
-          kind: RestrictionKind.customAvoid,
-          aliases: [value],
-          exactMatchOnly: true,
-        ),
+    if (!mounted) return;
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.text('noIngredientFound'))),
       );
+      return;
+    }
+    // Only a single recognized ingredient is added without asking; text we do
+    // not recognize is confirmed, because it is matched as an exact phrase only.
+    final selected = candidates.length == 1 && candidates.single.canonical
+        ? candidates.single
+        : await _confirmRestriction(value, candidates);
+    if (selected == null || !mounted) return;
+    _addResolved(selected.restriction, canonical: selected.canonical);
+  }
+
+  void _addResolved(Restriction restriction, {required bool canonical}) {
+    setState(() {
+      if (canonical && restriction.kind == RestrictionKind.euAllergen) {
+        _selectedIds.add(restriction.id);
+      } else {
+        final id =
+            IngredientVocabulary.forRestriction(restriction)?.id ??
+            restriction.id;
+        if (!_customAvoids.any(
+          (item) =>
+              (IngredientVocabulary.forRestriction(item)?.id ?? item.id) == id,
+        )) {
+          _customAvoids.add(restriction);
+        }
+      }
       _customController.clear();
     });
+  }
+
+  Future<ResolvedRestriction?> _confirmRestriction(
+    String value,
+    List<ResolvedRestriction> candidates,
+  ) {
+    final suggestions = candidates.where((item) => item.canonical).toList();
+    final exact = candidates.where((item) => !item.canonical).firstOrNull;
+    return showDialog<ResolvedRestriction>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
+          key: const ValueKey('confirm-restriction'),
+          title: Text(
+            l10n.text(suggestions.isEmpty ? 'unknownIngredient' : 'didYouMean'),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final suggestion in suggestions)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.check_circle_outline),
+                    title: Text(l10n.restrictionName(suggestion.restriction)),
+                    onTap: () => Navigator.pop(dialogContext, suggestion),
+                  ),
+                if (exact != null) ...[
+                  if (suggestions.isNotEmpty) const Divider(height: 24),
+                  Text(l10n.format('exactPhraseOnly', {'name': value})),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.text('cancel')),
+            ),
+            if (exact != null)
+              TextButton(
+                key: const ValueKey('add-exact-phrase'),
+                onPressed: () => Navigator.pop(dialogContext, exact),
+                child: Text(l10n.text('addAnyway')),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _save() async {
@@ -509,6 +570,10 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  /// Text outside the vocabulary is found on labels only as that exact phrase.
+  bool _isUnrecognized(Restriction item) =>
+      IngredientVocabulary.forRestriction(item) == null;
 
   String _normalize(String value) =>
       value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9ąćęłńóśźż]+'), '-');

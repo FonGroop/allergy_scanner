@@ -60,6 +60,29 @@ abstract final class TypoMatcher {
         : word.substring(index + 1) == target.substring(index);
   }
 
+  /// Vocabulary terms one typo away from what a user typed; the user must pick one.
+  static List<IngredientTerm> suggestions(String text) {
+    final words = normalizeIngredient(text).split(' ');
+    return [
+      for (final term in IngredientVocabulary.all)
+        if (term.aliases.any(
+          (alias) =>
+              _oneWordApart(words, normalizeIngredient(alias).split(' ')),
+        ))
+          term,
+    ];
+  }
+
+  static bool _oneWordApart(List<String> words, List<String> target) {
+    if (words.length != target.length) return false;
+    final differences = [
+      for (var i = 0; i < words.length; i++)
+        if (words[i] != target[i]) (words[i], target[i]),
+    ];
+    return differences.length == 1 &&
+        oneEdit(differences.single.$1, differences.single.$2);
+  }
+
   static bool _negated(List<String> words, int start, int end) =>
       (start > 0 && {'without', 'no', 'bez'}.contains(words[start - 1])) ||
       (start > 1 &&
