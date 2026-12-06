@@ -46,7 +46,31 @@ class FirebaseAuthRepository implements AuthRepository, AccountIdentity {
   bool get isAnonymous => _auth.currentUser?.isAnonymous ?? true;
 
   @override
-  String? get email => _auth.currentUser?.email;
+  AccountDetails get account {
+    final user = _auth.currentUser;
+    if (user == null) return const AccountDetails();
+    return AccountDetails(
+      email: user.email,
+      displayName: user.displayName,
+      methods: {
+        for (final provider in user.providerData)
+          ?switch (provider.providerId) {
+            'password' => SignInMethod.email,
+            'google.com' => SignInMethod.google,
+            'apple.com' => SignInMethod.apple,
+            _ => null,
+          },
+      },
+      createdAt: user.metadata.creationTime,
+    );
+  }
+
+  @override
+  Future<void> sendPasswordReset() async {
+    final email = _auth.currentUser?.email;
+    if (email == null) throw FirebaseAuthException(code: 'missing-email');
+    await _auth.sendPasswordResetEmail(email: email);
+  }
 
   @override
   String? get currentUid => _auth.currentUser?.uid;
@@ -184,7 +208,11 @@ class LocalAuthRepository implements AuthRepository {
   bool get isAnonymous => true;
 
   @override
-  String? get email => null;
+  AccountDetails get account => const AccountDetails();
+
+  @override
+  Future<void> sendPasswordReset() async =>
+      throw UnsupportedError('Local guest session');
 
   @override
   Future<void> signOut() async => throw UnsupportedError('Local guest session');

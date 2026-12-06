@@ -51,7 +51,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> signInApple() async {}
   @override
-  String? get email => null;
+  AccountDetails get account => const AccountDetails();
+  @override
+  Future<void> sendPasswordReset() async {}
   @override
   bool get isAnonymous => true;
   @override

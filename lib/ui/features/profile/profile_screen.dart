@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/repositories/auth_repositories.dart';
 import '../../../data/services/restriction_resolver.dart';
 import '../../../domain/catalog/eu_allergen_catalog.dart';
 import '../../../domain/catalog/ingredient_vocabulary.dart';
@@ -17,7 +16,7 @@ import '../../app_view_model.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/person_avatar.dart';
-import 'account_upgrade_card.dart';
+import 'account_section.dart';
 
 class ProfileEditorScreen extends StatefulWidget {
   const ProfileEditorScreen({
@@ -652,6 +651,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
             const SizedBox(height: 32),
+            AccountSection(
+              viewModel: viewModel,
+              busy: _busy,
+              onSignOut: () => _signOut(viewModel),
+            ),
+            const SizedBox(height: 32),
             Text(
               l10n.text('language'),
               style: Theme.of(context).textTheme.titleLarge,
@@ -675,18 +680,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            if (viewModel.dependencies.authRepository is! LocalAuthRepository &&
-                viewModel.dependencies.authRepository.isAnonymous) ...[
-              AccountUpgradeCard(viewModel: viewModel),
-              const SizedBox(height: 24),
-            ] else if (!viewModel.dependencies.authRepository.isAnonymous) ...[
-              OutlinedButton.icon(
-                onPressed: _busy ? null : () => _signOut(viewModel),
-                icon: const Icon(Icons.logout),
-                label: Text(l10n.text('signOut')),
-              ),
-              const SizedBox(height: 24),
-            ],
             Text(
               l10n.text('privacy'),
               style: Theme.of(context).textTheme.titleLarge,

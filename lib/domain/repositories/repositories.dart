@@ -48,10 +48,31 @@ abstract interface class OcrService {
   Future<OcrDocument> recognize(String imagePath);
 }
 
+/// How a signed-in account can sign in.
+enum SignInMethod { email, google, apple }
+
+/// What the signed-in account shows about itself; empty for a guest.
+class AccountDetails {
+  const AccountDetails({
+    this.email,
+    this.displayName,
+    this.methods = const {},
+    this.createdAt,
+  });
+
+  final String? email;
+  final String? displayName;
+  final Set<SignInMethod> methods;
+  final DateTime? createdAt;
+}
+
 abstract interface class AuthRepository {
   Future<String> ensureAnonymousSession();
   bool get isAnonymous;
-  String? get email;
+  AccountDetails get account;
+
+  /// Emails a link to set a new password; only for email sign-in.
+  Future<void> sendPasswordReset();
   Future<String?> idToken();
   Future<String?> appCheckToken();
   Future<void> signOut();
