@@ -110,46 +110,6 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
         ),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          Text(
-            l10n.text(_isMember ? 'whoIsThis' : 'whoFor'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 10),
-          SegmentedButton<ProfileSubjectType>(
-            showSelectedIcon: false,
-            expandedInsets: EdgeInsets.zero,
-            segments: _isMember
-                ? [
-                    ButtonSegment(
-                      value: ProfileSubjectType.partner,
-                      label: Text(l10n.text('partner')),
-                    ),
-                    ButtonSegment(
-                      value: ProfileSubjectType.child,
-                      label: Text(l10n.text('child')),
-                    ),
-                    ButtonSegment(
-                      value: ProfileSubjectType.other,
-                      label: Text(l10n.text('otherPerson')),
-                    ),
-                  ]
-                : [
-                    ButtonSegment(
-                      value: ProfileSubjectType.self,
-                      label: Text(l10n.text('self')),
-                      icon: const Icon(Icons.person_outline),
-                    ),
-                    ButtonSegment(
-                      value: ProfileSubjectType.child,
-                      label: Text(l10n.text('child')),
-                      icon: const Icon(Icons.child_care),
-                    ),
-                  ],
-            selected: {_subjectType},
-            onSelectionChanged: (value) =>
-                setState(() => _subjectType = value.first),
-          ),
-          const SizedBox(height: 20),
           TextField(
             key: const ValueKey('profile-alias'),
             onChanged: (_) => setState(() {}),
@@ -157,10 +117,40 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
             maxLength: 32,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: l10n.text(_isMember ? 'personName' : 'alias'),
+              labelText: l10n.text(_isMember ? 'personName' : 'yourName'),
+              helperText: l10n.text('nameRequired'),
               counterText: '',
             ),
           ),
+          if (_isMember) ...[
+            const SizedBox(height: 20),
+            Text(
+              l10n.text('whoIsThis'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<ProfileSubjectType>(
+              showSelectedIcon: false,
+              expandedInsets: EdgeInsets.zero,
+              segments: [
+                ButtonSegment(
+                  value: ProfileSubjectType.partner,
+                  label: Text(l10n.text('partner')),
+                ),
+                ButtonSegment(
+                  value: ProfileSubjectType.child,
+                  label: Text(l10n.text('child')),
+                ),
+                ButtonSegment(
+                  value: ProfileSubjectType.other,
+                  label: Text(l10n.text('otherPerson')),
+                ),
+              ],
+              selected: {_subjectType},
+              onSelectionChanged: (value) =>
+                  setState(() => _subjectType = value.first),
+            ),
+          ],
           const Divider(height: 32),
           Text(
             l10n.text('euAllergens'),

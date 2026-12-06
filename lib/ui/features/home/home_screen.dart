@@ -168,10 +168,13 @@ class _LabelScanAction extends StatelessWidget {
 }
 
 class _ScanTile extends StatelessWidget {
-  const _ScanTile({required this.scan, required this.onTap});
+  const _ScanTile({required this.scan, required this.onTap, this.onDevice});
 
   final ScanResult scan;
   final VoidCallback onTap;
+
+  /// Where the scan is kept, shown when the list mixes both places.
+  final bool? onDevice;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -211,6 +214,17 @@ class _ScanTile extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
+            if (onDevice case final device?)
+              Tooltip(
+                message: context.l10n.text(
+                  device ? 'onThisDevice' : 'onlineHistory',
+                ),
+                child: Icon(
+                  device ? Icons.smartphone_outlined : Icons.cloud_outlined,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             Text(
               MaterialLocalizations.of(
                 context,
@@ -239,6 +253,9 @@ String? _atRisk(ScanResult scan) {
   return names.isEmpty ? null : names.join(', ');
 }
 
+/// Which scans the history tab lists: everything, or one place they are kept.
+enum _HistoryView { all, device, online }
+
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -258,7 +275,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   ResultStatus? _status;
   ScanSource? _source;
   bool _lastThirtyDays = false;
-  bool _showDevice = true;
+  _HistoryView _view = _HistoryView.all;
   bool _filtersOpen = false;
 
   @override
@@ -266,8 +283,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final app = context.watch<AppViewModel>();
     final l10n = context.l10n;
     final now = DateTime.now();
-    final showDevice = app.hasDeviceHistory && _showDevice;
-    final scans = showDevice ? app.deviceHistory : app.onlineHistory;
+    final view = app.hasDeviceHistory ? _view : _HistoryView.online;
+    final showDevice = view == _HistoryView.device;
+    final showAll = view == _HistoryView.all;
+    final scans = switch (view) {
+      _HistoryView.all => app.history,
+      _HistoryView.device => app.deviceHistory,
+      _HistoryView.online => app.onlineHistory,
+    };
+    final hasOnline = app.dependencies.environment.apiBaseUrl.isNotEmpty;
     final query = _search.text.trim().toLowerCase();
     final filtered = scans
         .where((scan) {
@@ -312,21 +336,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ),
                         ),
                         if (scans.isNotEmpty ||
-                            (showDevice && app.deviceHistoryWarning))
+                            (view != _HistoryView.online &&
+                                app.deviceHistoryWarning))
                           IconButton(
                             tooltip: l10n.text('deleteAll'),
                             icon: const Icon(Icons.delete_outline),
                             onPressed: () => _confirmDeleteAll(
-                              showDevice
-                                  ? app.deleteDeviceScans
-                                  : app.deleteAllScans,
-                              device:
-                                  showDevice ||
-                                  app
-                                      .dependencies
-                                      .environment
-                                      .apiBaseUrl
-                                      .isEmpty,
+                              switch (view) {
+                                _HistoryView.all => () async {
+                                  await app.deleteDeviceScans();
+                                  if (hasOnline) await app.deleteAllScans();
+                                },
+                                _HistoryView.device => app.deleteDeviceScans,
+                                _HistoryView.online => app.deleteAllScans,
+                              },
+                              message: switch (view) {
+                                _HistoryView.all when hasOnline =>
+                                  'historyAllDelete',
+                                _HistoryView.online when hasOnline =>
+                                  'historyOnlineDelete',
+                                _ => 'historyDeviceDelete',
+                              },
                             ),
                           ),
                       ],
@@ -335,27 +365,36 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     if (app.hasDeviceHistory)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: SegmentedButton<bool>(
+                        child: SegmentedButton<_HistoryView>(
+                          key: const ValueKey('history-view'),
                           showSelectedIcon: false,
                           expandedInsets: EdgeInsets.zero,
                           segments: [
                             ButtonSegment(
-                              value: true,
-                              label: Text(l10n.text('onThisDevice')),
+                              value: _HistoryView.all,
+                              label: Text(l10n.text('historyAll')),
                             ),
                             ButtonSegment(
-                              value: false,
-                              label: Text(l10n.text('onlineHistory')),
+                              value: _HistoryView.device,
+                              icon: const Icon(Icons.smartphone_outlined),
+                              label: Text(l10n.text('historyDevice')),
+                            ),
+                            ButtonSegment(
+                              value: _HistoryView.online,
+                              icon: const Icon(Icons.cloud_outlined),
+                              label: Text(l10n.text('historyOnline')),
                             ),
                           ],
-                          selected: {_showDevice},
+                          selected: {view},
                           onSelectionChanged: (value) {
-                            setState(() => _showDevice = value.single);
-                            if (!_showDevice) app.refreshOnline();
+                            setState(() => _view = value.single);
+                            if (_view != _HistoryView.device) {
+                              app.refreshOnline();
+                            }
                           },
                         ),
                       ),
-                    if (showDevice && app.deviceHistoryWarning)
+                    if (view != _HistoryView.online && app.deviceHistoryWarning)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Text(
@@ -366,7 +405,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               ),
                         ),
                       ),
-                    if (!showDevice) const HistorySyncWarning(),
+                    if (!showDevice && hasOnline) const HistorySyncWarning(),
                     TextField(
                       key: const ValueKey('history-search'),
                       controller: _search,
@@ -491,6 +530,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       },
                       child: _ScanTile(
                         scan: scan,
+                        onDevice: showAll && app.hasDeviceHistory
+                            ? app.isDeviceResult(scan.id)
+                            : null,
                         onTap: () => context.push('/result', extra: scan),
                       ),
                     );
@@ -517,7 +559,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _confirmDeleteAll(
     Future<void> Function() action, {
-    required bool device,
+    required String message,
   }) async {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
@@ -525,9 +567,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(l10n.text('deleteAll')),
-        content: Text(
-          l10n.text(device ? 'historyDeviceDelete' : 'historyOnlineDelete'),
-        ),
+        content: Text(l10n.text(message)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
