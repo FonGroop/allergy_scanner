@@ -3,9 +3,12 @@ package com.example.allergy_scanner
 import android.content.Context
 import android.net.Uri
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
+import kotlin.math.cos
+import kotlin.math.sin
 
 internal class NativeOcrHandler(private val context: Context) : NativeOcrApi {
     // Each request owns and closes its ML Kit recognizer.
@@ -17,12 +20,7 @@ internal class NativeOcrHandler(private val context: Context) : NativeOcrApi {
             val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
             recognizer.process(image)
                 .addOnSuccessListener { recognizedText ->
-                    val blocks = recognizedText.textBlocks
-                    val ordered = if (blocks.all { it.boundingBox != null }) {
-                        blocks.sortedWith(compareBy({ it.boundingBox!!.top }, { it.boundingBox!!.left }))
-                    } else {
-                        blocks
-                    }
+                    val ordered = readingOrder(recognizedText.textBlocks)
                     val lines = ordered.flatMap { block ->
                         block.lines.map { line -> line.text }
                     }
@@ -50,5 +48,29 @@ internal class NativeOcrHandler(private val context: Context) : NativeOcrApi {
         } catch (error: Exception) {
             callback(Result.failure(error))
         }
+    }
+
+    /**
+     * Top-to-bottom, then left-to-right, measured along the text's own
+     * baseline: a tilted photo otherwise lets a lower line on one side sort
+     * above a higher line on the other. The median line angle ignores the odd
+     * rotated word.
+     */
+    private fun readingOrder(blocks: List<Text.TextBlock>): List<Text.TextBlock> {
+        val angles = blocks.flatMap { block -> block.lines.filter { it.cornerPoints != null }.map { it.angle } }
+            .sorted()
+        val angle = if (angles.isEmpty()) 0.0 else angles[angles.size / 2].toDouble()
+        val radians = Math.toRadians(-angle)
+        val cos = cos(radians)
+        val sin = sin(radians)
+        val keyed = blocks.map { block ->
+            val corners = block.lines.flatMap { line -> line.cornerPoints?.toList().orEmpty() }
+                .ifEmpty { block.cornerPoints?.toList().orEmpty() }
+            if (corners.isEmpty()) return blocks
+            val xs = corners.map { it.x * cos - it.y * sin }
+            val ys = corners.map { it.x * sin + it.y * cos }
+            Triple(block, ys.min(), xs.min())
+        }
+        return keyed.sortedWith(compareBy({ it.second }, { it.third })).map { it.first }
     }
 }
