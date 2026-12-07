@@ -140,7 +140,7 @@ class _FakeAuthRepository implements AuthRepository {
   @override
   AccountDetails get account => const AccountDetails();
   @override
-  Future<void> sendPasswordReset() async {}
+  Future<void> sendPasswordReset({String? email}) async {}
 
   @override
   bool get isAnonymous => true;

@@ -66,10 +66,10 @@ class FirebaseAuthRepository implements AuthRepository, AccountIdentity {
   }
 
   @override
-  Future<void> sendPasswordReset() async {
-    final email = _auth.currentUser?.email;
-    if (email == null) throw FirebaseAuthException(code: 'missing-email');
-    await _auth.sendPasswordResetEmail(email: email);
+  Future<void> sendPasswordReset({String? email}) async {
+    final address = email ?? _auth.currentUser?.email;
+    if (address == null) throw FirebaseAuthException(code: 'missing-email');
+    await _auth.sendPasswordResetEmail(email: address);
   }
 
   @override
@@ -211,7 +211,7 @@ class LocalAuthRepository implements AuthRepository {
   AccountDetails get account => const AccountDetails();
 
   @override
-  Future<void> sendPasswordReset() async =>
+  Future<void> sendPasswordReset({String? email}) async =>
       throw UnsupportedError('Local guest session');
 
   @override

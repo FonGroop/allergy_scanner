@@ -64,5 +64,5 @@ class _SignedInAuth extends FakeAuthRepository {
   );
 
   @override
-  Future<void> sendPasswordReset() async => resets++;
+  Future<void> sendPasswordReset({String? email}) async => resets++;
 }

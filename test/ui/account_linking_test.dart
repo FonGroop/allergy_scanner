@@ -296,6 +296,68 @@ void main() {
     }),
   );
 
+  testWidgets(
+    'a signed-out user can get a password reset link from the sign-in form',
+    (tester) async {
+      final auth = RecordingAuth()..linked = true;
+      await openSignIn(tester, auth);
+      final forgot = find.byKey(const ValueKey('forgot-password'));
+      expect(forgot, findsOneWidget);
+
+      // Only the email is needed, and it must be valid.
+      await tester.tap(forgot);
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      expect(find.text('Enter your password.'), findsNothing);
+      expect(auth.resetEmails, isEmpty);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('account-email')),
+        ' someone@example.com ',
+      );
+      await tester.tap(forgot);
+      await tester.pumpAndSettle();
+      expect(auth.resetEmails, ['someone@example.com']);
+      expect(
+        find.text(
+          'If someone@example.com has an account, we sent it a link to set a '
+          'new password. Check your inbox and spam folder.',
+        ),
+        findsOneWidget,
+      );
+      // The form stays open to sign in with the new password.
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(auth.signedIn, isFalse);
+
+      // An unknown address gets the same answer, so it reveals nothing.
+      auth.resetError = FirebaseAuthException(code: 'user-not-found');
+      await tester.enterText(
+        find.byKey(const ValueKey('account-email')),
+        'nobody@example.com',
+      );
+      await tester.tap(forgot);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('password-reset-sent')), findsOneWidget);
+
+      auth.resetError = FirebaseAuthException(code: 'too-many-requests');
+      await tester.tap(forgot);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('password-reset-sent')), findsNothing);
+      expect(
+        find.text('Too many attempts. Please try again later.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('creating an account offers no password reset', (tester) async {
+    final auth = RecordingAuth()..linked = true;
+    await openSignIn(tester, auth, create: true);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byKey(const ValueKey('forgot-password')), findsNothing);
+  });
+
   testWidgets('Android saves one export containing only the server response', (
     tester,
   ) async {
@@ -383,6 +445,25 @@ Future<void> openEmail(WidgetTester tester, RecordingAuth auth) async {
   await tester.pumpAndSettle();
 }
 
+/// Signs out, then opens the email sign-in (or account creation) form.
+Future<void> openSignIn(
+  WidgetTester tester,
+  RecordingAuth auth, {
+  bool create = false,
+}) async {
+  final app = await openApp(tester, 'en', auth: auth);
+  app.router.go('/profile');
+  await tester.pumpAndSettle();
+  final signOut = find.text('Sign out');
+  await tester.ensureVisible(signOut);
+  await tester.tap(signOut);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.text(create ? 'Create an account with email' : 'Sign in with email'),
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> fillEmail(WidgetTester tester) async {
   await tester.enterText(
     find.byKey(const ValueKey('account-email')),
@@ -425,6 +506,15 @@ class RecordingAuth extends FakeAuthRepository {
   Future<void> signOut() async => linked = false;
   bool signedIn = false;
   Object? signInError;
+  final resetEmails = <String>[];
+  Object? resetError;
+
+  @override
+  Future<void> sendPasswordReset({String? email}) async {
+    if (resetError != null) throw resetError!;
+    resetEmails.add(email!);
+  }
+
   int googleSignIns = 0;
 
   @override

@@ -246,6 +246,10 @@ class _AccountUpgradeCardState extends State<AccountUpgradeCard> {
           signingIn: signingIn,
           guest: !widget.signingIn,
           submit: submit,
+          // Someone who cannot sign in can still reset the password.
+          sendReset: signingIn
+              ? (email) => _auth.sendPasswordReset(email: email)
+              : null,
         ),
       );
       if (completed == true && mounted && !switchesAccount) {
@@ -262,10 +266,14 @@ class _EmailAccountDialog extends StatefulWidget {
     required this.submit,
     required this.signingIn,
     required this.guest,
+    this.sendReset,
   });
   final bool signingIn;
   final bool guest;
   final Future<void> Function(String, String) submit;
+
+  /// Emails a password reset link to the typed address; null hides the link.
+  final Future<void> Function(String email)? sendReset;
 
   @override
   State<_EmailAccountDialog> createState() => _EmailAccountDialogState();
@@ -275,8 +283,10 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _form = GlobalKey<FormState>();
+  final _emailField = GlobalKey<FormFieldState<String>>();
   bool _busy = false;
   String? _errorKey;
+  String? _resetSentTo;
   bool _showPassword = false;
 
   @override
@@ -293,6 +303,7 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
     setState(() {
       _busy = true;
       _errorKey = null;
+      _resetSentTo = null;
     });
     try {
       await widget.submit(_email.text.trim(), _password.text);
@@ -305,6 +316,46 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
             fallback: widget.signingIn ? 'signInFailed' : 'createAccountFailed',
             guest: widget.guest && !widget.signingIn,
           ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Sends the reset link to the typed email, checking only that field.
+  Future<void> _sendReset() async {
+    final sendReset = widget.sendReset;
+    if (_busy || sendReset == null || !_emailField.currentState!.validate()) {
+      return;
+    }
+    final email = _email.text.trim();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _errorKey = null;
+      _resetSentTo = null;
+    });
+    try {
+      await sendReset(email);
+      if (mounted) setState(() => _resetSentTo = email);
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      // The same answer whether or not the address has an account, so the
+      // form never reveals who uses the app.
+      if (error.code == 'user-not-found') {
+        setState(() => _resetSentTo = email);
+      } else {
+        setState(
+          () =>
+              _errorKey = _authErrorKey(error, fallback: 'passwordResetFailed'),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () =>
+              _errorKey = _authErrorKey(error, fallback: 'passwordResetFailed'),
         );
       }
     } finally {
@@ -325,21 +376,24 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              KeyedSubtree(
                 key: const ValueKey('account-email'),
-                controller: _email,
-                enabled: !_busy,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autocorrect: false,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(labelText: l10n.text('email')),
-                validator: (value) =>
-                    RegExp(
-                      r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                    ).hasMatch(value?.trim() ?? '')
-                    ? null
-                    : l10n.text('authInvalidEmail'),
+                child: TextFormField(
+                  key: _emailField,
+                  controller: _email,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  autofillHints: const [AutofillHints.email],
+                  decoration: InputDecoration(labelText: l10n.text('email')),
+                  validator: (value) =>
+                      RegExp(
+                        r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                      ).hasMatch(value?.trim() ?? '')
+                      ? null
+                      : l10n.text('authInvalidEmail'),
+                ),
               ),
               const SizedBox(height: 10),
               TextFormField(
@@ -381,6 +435,26 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
                       : l10n.text('authWeakPassword');
                 },
               ),
+              if (widget.sendReset != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    key: const ValueKey('forgot-password'),
+                    onPressed: _busy ? null : _sendReset,
+                    child: Text(l10n.text('forgotPassword')),
+                  ),
+                ),
+              if (_resetSentTo case final email?) ...[
+                const SizedBox(height: 8),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.format('passwordResetSentAny', {'email': email}),
+                    key: const ValueKey('password-reset-sent'),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
               if (_errorKey != null) ...[
                 const SizedBox(height: 16),
                 Semantics(

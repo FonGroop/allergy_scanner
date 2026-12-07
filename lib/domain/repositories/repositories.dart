@@ -71,8 +71,10 @@ abstract interface class AuthRepository {
   bool get isAnonymous;
   AccountDetails get account;
 
-  /// Emails a link to set a new password; only for email sign-in.
-  Future<void> sendPasswordReset();
+  /// Emails a link to set a new password; only for email sign-in. Goes to
+  /// [email] when given, for someone who cannot sign in, otherwise to the
+  /// signed-in account's address.
+  Future<void> sendPasswordReset({String? email});
   Future<String?> idToken();
   Future<String?> appCheckToken();
   Future<void> signOut();

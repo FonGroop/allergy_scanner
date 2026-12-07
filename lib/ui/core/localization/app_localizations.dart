@@ -348,6 +348,9 @@ class AppLocalizations {
           'We will email a link to set a new password to {email}.',
       'passwordResetSent': 'Check {email} for a link to set a new password.',
       'passwordResetFailed': 'Could not send the email. Try again.',
+      'forgotPassword': 'Forgot password?',
+      'passwordResetSentAny':
+          'If {email} has an account, we sent it a link to set a new password. Check your inbox and spam folder.',
       'deleteData': 'Delete profile and local data',
       'exportData': 'Export my data',
       'copyExport': 'Copy export',
@@ -651,6 +654,9 @@ class AppLocalizations {
           'Sprawdź skrzynkę {email} — wysłaliśmy link do ustawienia nowego hasła.',
       'passwordResetFailed':
           'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
+      'forgotPassword': 'Nie pamiętasz hasła?',
+      'passwordResetSentAny':
+          'Jeśli {email} należy do konta, wysłaliśmy na ten adres link do ustawienia nowego hasła. Sprawdź skrzynkę i folder spam.',
       'deleteData': 'Usuń profil i dane lokalne',
       'exportData': 'Eksportuj moje dane',
       'copyExport': 'Kopiuj eksport',
