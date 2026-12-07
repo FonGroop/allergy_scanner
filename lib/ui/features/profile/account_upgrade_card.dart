@@ -366,16 +366,41 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final title = l10n.text(widget.signingIn ? 'signIn' : 'createAccount');
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
         scrollable: true,
-        title: Text(l10n.text(widget.signingIn ? 'signIn' : 'createAccount')),
+        icon: CircleAvatar(
+          radius: 28,
+          backgroundColor: colors.primaryContainer,
+          child: Icon(
+            widget.signingIn
+                ? Icons.lock_open_outlined
+                : Icons.person_add_alt_1_outlined,
+            color: colors.primary,
+            size: 28,
+          ),
+        ),
+        title: Text(title),
         content: Form(
           key: _form,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                l10n.text(
+                  widget.signingIn ? 'signInHint' : 'createAccountHint',
+                ),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
               KeyedSubtree(
                 key: const ValueKey('account-email'),
                 child: TextFormField(
@@ -386,7 +411,10 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   autofillHints: const [AutofillHints.email],
-                  decoration: InputDecoration(labelText: l10n.text('email')),
+                  decoration: InputDecoration(
+                    labelText: l10n.text('email'),
+                    prefixIcon: const Icon(Icons.mail_outline),
+                  ),
                   validator: (value) =>
                       RegExp(
                         r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
@@ -395,7 +423,7 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
                       : l10n.text('authInvalidEmail'),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               TextFormField(
                 key: const ValueKey('account-password'),
                 controller: _password,
@@ -412,6 +440,7 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: l10n.text('password'),
+                  prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: l10n.text(
                       _showPassword ? 'hidePassword' : 'showPassword',
@@ -435,60 +464,102 @@ class _EmailAccountDialogState extends State<_EmailAccountDialog> {
                       : l10n.text('authWeakPassword');
                 },
               ),
-              if (widget.sendReset != null)
+              if (widget.sendReset != null) ...[
+                const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
                     key: const ValueKey('forgot-password'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(40, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     onPressed: _busy ? null : _sendReset,
                     child: Text(l10n.text('forgotPassword')),
                   ),
                 ),
+              ],
               if (_resetSentTo case final email?) ...[
-                const SizedBox(height: 8),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    l10n.format('passwordResetSentAny', {'email': email}),
-                    key: const ValueKey('password-reset-sent'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                const SizedBox(height: 12),
+                _DialogNotice(
+                  key: const ValueKey('password-reset-sent'),
+                  icon: Icons.mark_email_read_outlined,
+                  color: colors.primary,
+                  text: l10n.format('passwordResetSentAny', {'email': email}),
                 ),
               ],
               if (_errorKey != null) ...[
-                const SizedBox(height: 16),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    l10n.text(_errorKey!),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
+                const SizedBox(height: 12),
+                _DialogNotice(
+                  icon: Icons.error_outline,
+                  color: colors.error,
+                  text: l10n.text(_errorKey!),
                 ),
               ],
               if (_busy) ...[
                 const SizedBox(height: 16),
                 const LinearProgressIndicator(),
               ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: Text(title),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.of(context).pop(false),
+                child: Text(l10n.text('cancel')),
+              ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-            child: Text(l10n.text('cancel')),
-          ),
-          FilledButton(
-            onPressed: _busy ? null : _submit,
+      ),
+    );
+  }
+}
+
+/// A short success or error message inside a dialog, read out when shown.
+class _DialogNotice extends StatelessWidget {
+  const _DialogNotice({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
-              l10n.text(widget.signingIn ? 'signIn' : 'createAccount'),
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: color),
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 String _authErrorKey(

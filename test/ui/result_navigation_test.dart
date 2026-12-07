@@ -99,7 +99,15 @@ void main() {
       expect(find.text('Możliwy odczyt · mleko'), findsOneWidget);
       expect(find.text('Tekst etykiety użyty w analizie'), findsOneWidget);
       expect(find.text('sól'), findsOneWidget);
-      expect(find.text('m1eko'), findsOneWidget);
+      // The quote in the match card and in the highlighted label text.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('match-en:milk')),
+          matching: find.text('m1eko'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('m1eko'), findsNWidgets(2));
     },
   );
 

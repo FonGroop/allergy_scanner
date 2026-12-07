@@ -701,6 +701,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error,
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.08),
               ),
               onPressed: _busy
                   ? null

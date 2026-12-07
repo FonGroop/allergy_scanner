@@ -113,7 +113,7 @@ void main() {
         find.byKey(const ValueKey('person-verdict-primary')),
         findsOneWidget,
       );
-      expect(find.text('Concerns: Zosia'), findsOneWidget);
+      expect(find.byKey(const ValueKey('match-owner-m-zosia')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -163,5 +163,69 @@ void main() {
     expect(result.status, ResultStatus.noConflictDetected);
     expect(result.checkedFor.single.alias, 'Zosia');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the scanner lets the user change who it checks for', (
+    tester,
+  ) async {
+    final app = await openApp(tester, 'en', members: [zosia()]);
+    unawaited(app.router.push('/scan/ingredients'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('checking-for-picker')));
+    await tester.pumpAndSettle();
+    expect(find.text('Who will eat it?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('choose-primary')));
+    await tester.tap(find.byKey(const ValueKey('confirm-who')));
+    await tester.pumpAndSettle();
+    expect(find.text('Checking for: Zosia'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each person shows their outcome once, with a way home', (
+    tester,
+  ) async {
+    final app = await openApp(tester, 'en', members: [zosia()]);
+    final now = DateTime.now();
+    final result = ScanResult(
+      id: 'unknown-barcode',
+      source: ScanSource.barcode,
+      status: ResultStatus.inconclusive,
+      product: const ProductInfo(barcode: '5900000000000'),
+      evidence: const [],
+      matches: const [],
+      quality: const DataQuality(isComplete: false),
+      createdAt: now,
+      expiresAt: now.add(const Duration(days: 1)),
+      checkedFor: const [
+        CheckedPerson(
+          id: 'primary',
+          alias: 'Test',
+          subjectType: ProfileSubjectType.self,
+        ),
+        CheckedPerson(
+          id: 'm-zosia',
+          alias: 'Zosia',
+          subjectType: ProfileSubjectType.child,
+        ),
+      ],
+    );
+    unawaited(app.router.push('/result', extra: result));
+    await tester.pumpAndSettle();
+    for (final id in ['primary', 'm-zosia']) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('person-verdict-$id')),
+          matching: find.text('Unable to determine'),
+        ),
+        findsOneWidget,
+      );
+    }
+    final home = find.byKey(const ValueKey('back-to-home'));
+    await tester.ensureVisible(home);
+    expect(find.text('Back to home'), findsOneWidget);
+    await tester.tap(home);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/home');
   });
 }

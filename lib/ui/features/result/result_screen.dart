@@ -144,19 +144,12 @@ class _ResultScreenState extends State<ResultScreen> {
                 l10n.text('matchedRestrictions'),
                 style: theme.textTheme.titleLarge,
               ),
-            for (final matches in _groupMatches(result.matches)) ...[
-              const SizedBox(height: 8),
+            if (result.matches.isNotEmpty) const SizedBox(height: 12),
+            for (final matches in _groupMatches(result.matches))
               _MatchCard(
                 matches: matches,
-                owners: [
-                  for (final person in Household.ownersOf(
-                    result,
-                    matches.first.restriction,
-                  ))
-                    person.alias,
-                ],
+                owners: Household.ownersOf(result, matches.first.restriction),
               ),
-            ],
             const SizedBox(height: 16),
             if (result.source == ScanSource.labelOcr &&
                 result.evidence.isNotEmpty)
@@ -185,11 +178,12 @@ class _ResultScreenState extends State<ResultScreen> {
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 4),
-                      SelectableText(
-                        result.evidence
-                            .where((item) => item.location == section)
-                            .map((item) => item.text)
-                            .join(', '),
+                      _AnalyzedText(
+                        evidence: [
+                          for (final item in result.evidence)
+                            if (item.location == section) item,
+                        ],
+                        matches: result.matches,
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -237,9 +231,12 @@ class _ResultScreenState extends State<ResultScreen> {
                 icon: const Icon(Icons.flag_outlined),
                 label: Text(l10n.text('reportResult')),
               ),
-            TextButton(
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const ValueKey('back-to-home'),
               onPressed: () => context.go('/home'),
-              child: Text(l10n.text('home')),
+              icon: const Icon(Icons.home_outlined),
+              label: Text(l10n.text('backToHome')),
             ),
             if (result.product.source == 'Open Food Facts')
               Text(
@@ -353,85 +350,141 @@ Iterable<List<RestrictionMatch>> _groupMatches(List<RestrictionMatch> matches) {
   return groups.values;
 }
 
+/// How strongly a group of matches concerns the user: a definite main
+/// ingredient, or something to check.
+Color _matchTone(BuildContext context, bool direct) => statusPresentation(
+  context,
+  direct ? ResultStatus.danger : ResultStatus.caution,
+).color;
+
+bool _isDirect(RestrictionMatch match) =>
+    match.evidence.location == EvidenceLocation.mainIngredient &&
+    match.strength != MatchStrength.ambiguous;
+
+String _oneLine(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
+
 class _MatchCard extends StatelessWidget {
   const _MatchCard({required this.matches, this.owners = const []});
   final List<RestrictionMatch> matches;
 
   /// Who this restriction belongs to, for a household result.
-  final List<String> owners;
+  final List<CheckedPerson> owners;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final direct = matches.any(
-      (match) =>
-          match.evidence.location == EvidenceLocation.mainIngredient &&
-          match.strength != MatchStrength.ambiguous,
-    );
-    return DecoratedBox(
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final direct = matches.any(_isDirect);
+    final tone = _matchTone(context, direct);
+    return Container(
+      key: ValueKey('match-${matches.first.restriction.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
+        color: tone.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: tone.withValues(alpha: 0.3)),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(vertical: 6),
-        leading: Icon(
-          direct ? Icons.cancel_outlined : Icons.warning_amber_rounded,
-        ),
-        title: Text(
-          l10n.restrictionName(matches.first.restriction),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (owners.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  l10n.format('concerns', {'names': owners.join(', ')}),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: tone.withValues(alpha: 0.15),
+                child: Icon(
+                  direct ? Icons.cancel_outlined : Icons.warning_amber_rounded,
+                  color: tone,
+                  size: 21,
                 ),
               ),
-            for (final location in EvidenceLocation.values)
-              for (final uncertain in [false, true])
-                if (matches.any(
-                  (m) =>
-                      m.evidence.location == location &&
-                      (m.strength == MatchStrength.ambiguous) == uncertain,
-                )) ...[
-                  Text(
-                    l10n.text(
-                      uncertain
-                          ? (location == EvidenceLocation.mainIngredient
-                                ? 'possibleIngredient'
-                                : 'possibleTrace')
-                          : (location == EvidenceLocation.mainIngredient
-                                ? 'mainIngredient'
-                                : 'traceStatement'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.restrictionName(matches.first.restriction),
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          if (owners.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  l10n.text('affects'),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                for (final person in owners)
+                  Container(
+                    key: ValueKey('match-owner-${person.id}'),
+                    padding: const EdgeInsets.fromLTRB(3, 3, 10, 3),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PersonAvatar.checked(person, radius: 10),
+                        const SizedBox(width: 6),
+                        Text(person.alias, style: theme.textTheme.labelMedium),
+                      ],
                     ),
                   ),
-                  for (final evidence in _uniqueEvidence(
-                    location,
-                    uncertain,
-                  )) ...[
-                    Text('• ${_evidenceText(evidence, l10n)}'),
-                    if (uncertain &&
-                        evidence.sourceSpan != null &&
-                        evidence.sourceSpan!.replaceAll(RegExp(r'\s+'), ' ') !=
-                            evidence.text)
-                      Text(
-                        '${l10n.text("possibleReading")} · ${evidence.text}',
+              ],
+            ),
+          ],
+          for (final location in EvidenceLocation.values)
+            for (final uncertain in [false, true])
+              if (matches.any(
+                (m) =>
+                    m.evidence.location == location &&
+                    (m.strength == MatchStrength.ambiguous) == uncertain,
+              )) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.text(
+                    uncertain
+                        ? (location == EvidenceLocation.mainIngredient
+                              ? 'possibleIngredient'
+                              : 'possibleTrace')
+                        : (location == EvidenceLocation.mainIngredient
+                              ? 'mainIngredient'
+                              : 'traceStatement'),
+                  ),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final evidence in _uniqueEvidence(location, uncertain))
+                      _EvidenceChip(
+                        text: _oneLine(_evidenceText(evidence, l10n)),
+                        tone: tone,
+                        reading:
+                            uncertain &&
+                                evidence.sourceSpan != null &&
+                                _oneLine(evidence.sourceSpan!) != evidence.text
+                            ? '${l10n.text("possibleReading")} · '
+                                  '${evidence.text}'
+                            : null,
                       ),
                   ],
-                ],
-          ],
-        ),
+                ),
+              ],
+        ],
       ),
     );
   }
@@ -465,6 +518,85 @@ class _MatchCard extends StatelessWidget {
   }
 }
 
+/// A label fragment that matched, as the label wrote it.
+class _EvidenceChip extends StatelessWidget {
+  const _EvidenceChip({required this.text, required this.tone, this.reading});
+
+  final String text;
+  final Color tone;
+
+  /// How an uncertain fragment was read, when that differs from the label.
+  final String? reading;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: tone.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, style: theme.textTheme.bodyMedium),
+          if (reading case final reading?)
+            Text(
+              reading,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The label text the result was based on, with what matched highlighted.
+class _AnalyzedText extends StatelessWidget {
+  const _AnalyzedText({required this.evidence, required this.matches});
+
+  final List<IngredientEvidence> evidence;
+  final List<RestrictionMatch> matches;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final base = theme.textTheme.bodyMedium;
+    final spans = <TextSpan>[];
+    for (final (index, item) in evidence.indexed) {
+      if (index > 0) spans.add(const TextSpan(text: ', '));
+      final found = matches.where(
+        (match) =>
+            match.evidence.location == item.location &&
+            (match.evidence.text == item.text ||
+                (match.evidence.sourceSpan != null &&
+                    match.evidence.sourceSpan == item.sourceSpan)),
+      );
+      if (found.isEmpty) {
+        spans.add(TextSpan(text: item.text));
+        continue;
+      }
+      final tone = _matchTone(context, found.any(_isDirect));
+      spans.add(
+        TextSpan(
+          text: item.text,
+          style: TextStyle(
+            color: tone,
+            fontWeight: FontWeight.w700,
+            backgroundColor: tone.withValues(alpha: 0.12),
+          ),
+        ),
+      );
+    }
+    return SelectableText.rich(TextSpan(style: base, children: spans));
+  }
+}
+
 /// One household member's outcome and what affected them.
 class _PersonVerdictTile extends StatelessWidget {
   const _PersonVerdictTile({required this.verdict});
@@ -475,17 +607,12 @@ class _PersonVerdictTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // The badge already names the outcome; the line below the name only
+    // adds what was found.
     final found = {
       for (final match in verdict.matches)
         l10n.restrictionName(match.restriction),
     };
-    final detail = found.isNotEmpty
-        ? found.join(', ')
-        : l10n.text(
-            verdict.status == ResultStatus.noConflictDetected
-                ? 'personNoConflict'
-                : 'personInconclusive',
-          );
     return DecoratedBox(
       key: ValueKey('person-verdict-${verdict.person.id}'),
       decoration: BoxDecoration(
@@ -496,7 +623,9 @@ class _PersonVerdictTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: found.isEmpty
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             PersonAvatar.checked(verdict.person),
             const SizedBox(width: 14),
@@ -508,13 +637,15 @@ class _PersonVerdictTile extends StatelessWidget {
                     verdict.person.alias,
                     style: theme.textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    detail,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  if (found.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      found.join(', '),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

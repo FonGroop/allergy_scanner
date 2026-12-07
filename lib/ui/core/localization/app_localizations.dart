@@ -268,9 +268,7 @@ class AppLocalizations {
       'notSafeFor': 'Conflict for {names}',
       'checkFor': 'Check carefully for {names}',
       'safeForAll': 'No conflicts found for anyone selected',
-      'concerns': 'Concerns: {names}',
-      'personNoConflict': 'No conflict found',
-      'personInconclusive': 'Could not be determined',
+      'affects': 'Affects',
       'checkingForScan': 'Checking for: {names}',
       'profileTitle': 'Safety profile',
       'self': 'Myself',
@@ -282,6 +280,7 @@ class AppLocalizations {
       'add': 'Add',
       'saveProfile': 'Save profile',
       'home': 'Home',
+      'backToHome': 'Back to home',
       'history': 'History',
       'profile': 'Profile',
       'scanBarcode': 'Scan barcode',
@@ -349,6 +348,9 @@ class AppLocalizations {
       'passwordResetSent': 'Check {email} for a link to set a new password.',
       'passwordResetFailed': 'Could not send the email. Try again.',
       'forgotPassword': 'Forgot password?',
+      'signInHint': 'Enter the email and password of your account.',
+      'createAccountHint':
+          'Your profile and scan history will be saved to this account. The password needs at least 6 characters.',
       'passwordResetSentAny':
           'If {email} has an account, we sent it a link to set a new password. Check your inbox and spam folder.',
       'deleteData': 'Delete profile and local data',
@@ -572,9 +574,7 @@ class AppLocalizations {
       'notSafeFor': 'Konflikt dla: {names}',
       'checkFor': 'Sprawdź uważnie dla: {names}',
       'safeForAll': 'Brak konfliktów dla wybranych osób',
-      'concerns': 'Dotyczy: {names}',
-      'personNoConflict': 'Nie wykryto konfliktów',
-      'personInconclusive': 'Nie można określić',
+      'affects': 'Dotyczy',
       'checkingForScan': 'Sprawdzam dla: {names}',
       'profileTitle': 'Profil bezpieczeństwa',
       'self': 'Ja',
@@ -586,6 +586,7 @@ class AppLocalizations {
       'add': 'Dodaj',
       'saveProfile': 'Zapisz profil',
       'home': 'Start',
+      'backToHome': 'Wróć do strony głównej',
       'history': 'Historia',
       'profile': 'Profil',
       'scanBarcode': 'Skanuj kod kreskowy',
@@ -655,6 +656,9 @@ class AppLocalizations {
       'passwordResetFailed':
           'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
       'forgotPassword': 'Nie pamiętasz hasła?',
+      'signInHint': 'Wpisz adres e-mail i hasło swojego konta.',
+      'createAccountHint':
+          'Profil i historia skanów zostaną zapisane na tym koncie. Hasło musi mieć co najmniej 6 znaków.',
       'passwordResetSentAny':
           'Jeśli {email} należy do konta, wysłaliśmy na ten adres link do ustawienia nowego hasła. Sprawdź skrzynkę i folder spam.',
       'deleteData': 'Usuń profil i dane lokalne',

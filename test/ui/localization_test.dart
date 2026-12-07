@@ -105,12 +105,13 @@ void main() {
         );
         unawaited(app.router.push('/result', extra: result));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.restrictionName(milk)), findsOneWidget);
+        // One card, though the name also appears as its matched fragment.
+        expect(find.byKey(ValueKey('match-${milk.id}')), findsOneWidget);
+        expect(find.text(l10n.restrictionName(milk)), findsWidgets);
         expect(find.text(l10n.text('mainIngredient')), findsOneWidget);
         expect(find.text(l10n.text('traceStatement')), findsOneWidget);
         expect(find.text(l10n.text('incompleteEvidence')), findsOneWidget);
         expect(find.text('Local rules'), findsNothing);
-        expect(find.byType(ListTile), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -240,7 +241,7 @@ void main() {
       unawaited(app.router.push('/result', extra: result));
       await tester.pumpAndSettle();
       expect(find.text(l10n.text('possibleIngredient')), findsOneWidget);
-      expect(find.text('• ckier'), findsOneWidget);
+      expect(find.text('ckier'), findsOneWidget);
       expect(find.text(l10n.text('mainIngredient')), findsNothing);
       expect(find.byIcon(Icons.cancel_outlined), findsNothing);
       expect(tester.takeException(), isNull);
@@ -276,7 +277,13 @@ void main() {
       );
       unawaited(app.router.push('/result', extra: result));
       await tester.pumpAndSettle();
-      expect(find.text('• m1eko'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('match-en:milk')),
+          matching: find.text('m1eko'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text(const AppLocalizations(Locale('en')).text('possibleTrace')),
         findsOneWidget,

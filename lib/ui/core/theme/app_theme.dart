@@ -159,11 +159,17 @@ abstract final class AppTheme {
           side: BorderSide(color: colors.outline),
         ),
       ),
+      // Secondary actions sit on a soft green fill instead of bare text, so
+      // they read as buttons next to filled and outlined ones.
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           shape: shape,
           textStyle: type.labelLarge,
+          backgroundColor: colors.primaryContainer,
+          foregroundColor: colors.primary,
+          disabledBackgroundColor: colors.onSurface.withValues(alpha: 0.06),
         ),
       ),
       listTileTheme: ListTileThemeData(
