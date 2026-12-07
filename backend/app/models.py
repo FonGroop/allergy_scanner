@@ -40,6 +40,13 @@ class ScanSource(StrEnum):
     MANUAL = "manual"
 
 
+class ScanOrigin(StrEnum):
+    """Where a result was evaluated. Kept for the app and the server, never shown."""
+
+    SERVER = "server"
+    DEVICE = "device"
+
+
 class ResultStatus(StrEnum):
     DANGER = "danger"
     CAUTION = "caution"
@@ -163,6 +170,16 @@ class ScanResult(ApiModel):
     taxonomy_version: str = "off-daily"
     disclaimer_version: str = "2026-08"
     checked_for: list[CheckedPerson] = Field(default_factory=list)
+    origin: ScanOrigin = ScanOrigin.SERVER
+
+
+# A phone uploads its own results in batches; the client keeps each request small.
+MAX_DEVICE_UPLOAD = 25
+DEVICE_UPLOAD_BYTES = 512_000
+
+
+class DeviceScanUpload(ApiModel):
+    results: list[ScanResult] = Field(min_length=1, max_length=MAX_DEVICE_UPLOAD)
 
 
 class BarcodeScanRequest(ApiModel):

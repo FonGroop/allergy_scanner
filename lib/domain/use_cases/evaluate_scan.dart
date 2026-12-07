@@ -76,6 +76,7 @@ class EvaluateScan {
       quality: quality,
       createdAt: timestamp,
       expiresAt: timestamp.add(const Duration(days: 365)),
+      origin: ScanOrigin.device,
     );
   }
 

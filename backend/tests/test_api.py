@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -475,3 +476,105 @@ def test_resolver_suggests_typo_fix_and_keeps_unrecognized_text_as_last_choice()
         assert exact["canonical"] is False
         assert exact["restriction"]["id"] == f"custom:{query}"
         assert exact["restriction"]["exactMatchOnly"] is True
+
+
+def device_result(scan_id: str = "11111111-2222-4333-8444-555555555555") -> dict[str, Any]:
+    created = datetime.now(UTC).replace(microsecond=0)
+    return {
+        "id": scan_id,
+        "source": "labelOcr",
+        "status": "danger",
+        "product": {"source": "Local rules"},
+        "evidence": [{"text": "mleko", "location": "mainIngredient", "canonicalId": "en:milk"}],
+        "matches": [],
+        "quality": {"isComplete": True, "reasons": [], "userConfirmedCompleteLabel": True},
+        "createdAt": created.isoformat(),
+        "expiresAt": (created + timedelta(days=900)).isoformat(),
+        # The client cannot choose how its upload is marked.
+        "origin": "server",
+    }
+
+
+def sync_headers() -> dict[str, str]:
+    return {"X-Client-Request-Id": "client-request-1", "Accept-Language": "pl"}
+
+
+def test_device_scans_sync_to_history_with_hidden_origin_and_capped_retention() -> None:
+    client, storage = configured_client()
+    empty = client.get("/v1/scans", headers=sync_headers())
+    etag = empty.headers["ETag"]
+    assert empty.json() == []
+    assert (
+        client.get(
+            "/v1/scans", headers={**sync_headers(), "If-None-Match": f"W/{etag}"}
+        ).status_code
+        == 304
+    )
+
+    uploaded = client.post(
+        "/v1/scans/device", json={"results": [device_result()]}, headers=sync_headers()
+    )
+    assert uploaded.status_code == 204
+    changed = client.get("/v1/scans", headers={**sync_headers(), "If-None-Match": etag})
+    assert changed.status_code == 200
+    assert changed.headers["ETag"] != etag
+    [scan] = changed.json()
+    assert scan["origin"] == "device"
+    created = datetime.fromisoformat(scan["createdAt"])
+    assert datetime.fromisoformat(scan["expiresAt"]) == created + timedelta(days=365)
+
+    # Uploading again replaces the phone's own copy, for example after an AI check.
+    replaced = {**device_result(), "status": "caution"}
+    client.post("/v1/scans/device", json={"results": [replaced]}, headers=sync_headers())
+    assert client.get("/v1/scans", headers=sync_headers()).json()[0]["status"] == "caution"
+
+    deleted = client.delete(f"/v1/scans/{scan['id']}", headers=sync_headers())
+    assert deleted.status_code == 204
+    assert client.get("/v1/scans", headers=sync_headers()).json() == []
+    assert len(storage.scans) == 0
+
+
+def test_device_upload_cannot_replace_server_results_or_send_barcode_scans() -> None:
+    client, _ = configured_client()
+    server = client.post(
+        "/v1/scans/ingredients",
+        json={
+            "text": "Składniki: woda, kazeina.",
+            "source": "manual",
+            "profileId": "primary",
+            "userConfirmedCompleteLabel": True,
+        },
+        headers=post_headers(),
+    ).json()
+    forged = {**device_result(server["id"]), "status": "noConflictDetected"}
+    assert (
+        client.post(
+            "/v1/scans/device", json={"results": [forged]}, headers=sync_headers()
+        ).status_code
+        == 204
+    )
+    [kept] = client.get("/v1/scans", headers=sync_headers()).json()
+    assert kept["status"] == "danger"
+    assert kept["origin"] == "server"
+
+    barcode = {**device_result(), "source": "barcode"}
+    assert (
+        client.post(
+            "/v1/scans/device", json={"results": [barcode]}, headers=sync_headers()
+        ).status_code
+        == 422
+    )
+    bad_id = device_result("../other")
+    assert (
+        client.post(
+            "/v1/scans/device", json={"results": [bad_id]}, headers=sync_headers()
+        ).status_code
+        == 422
+    )
+    expired = {
+        **device_result(),
+        "createdAt": "2020-01-01T00:00:00Z",
+        "expiresAt": "2020-06-01T00:00:00Z",
+    }
+    client.post("/v1/scans/device", json={"results": [expired]}, headers=sync_headers())
+    assert len(client.get("/v1/scans", headers=sync_headers()).json()) == 1

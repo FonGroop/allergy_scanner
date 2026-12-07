@@ -43,8 +43,14 @@ class _AllergyScannerAppState extends State<AllergyScannerApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _viewModel.hasDeviceHistory) {
-      unawaited(_viewModel.refreshOnline());
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _viewModel.setForeground(true);
+        if (_viewModel.hasDeviceHistory) unawaited(_viewModel.refreshOnline());
+      case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _viewModel.setForeground(false);
+      case AppLifecycleState.inactive || AppLifecycleState.detached:
+        break;
     }
   }
 

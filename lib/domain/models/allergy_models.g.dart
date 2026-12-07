@@ -225,6 +225,9 @@ _ScanResult _$ScanResultFromJson(Map<String, dynamic> json) => _ScanResult(
           ?.map((e) => CheckedPerson.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <CheckedPerson>[],
+  origin:
+      $enumDecodeNullable(_$ScanOriginEnumMap, json['origin']) ??
+      ScanOrigin.server,
 );
 
 Map<String, dynamic> _$ScanResultToJson(_ScanResult instance) =>
@@ -242,6 +245,7 @@ Map<String, dynamic> _$ScanResultToJson(_ScanResult instance) =>
       'taxonomyVersion': instance.taxonomyVersion,
       'disclaimerVersion': instance.disclaimerVersion,
       'checkedFor': instance.checkedFor,
+      'origin': _$ScanOriginEnumMap[instance.origin]!,
     };
 
 const _$ScanSourceEnumMap = {
@@ -255,6 +259,11 @@ const _$ResultStatusEnumMap = {
   ResultStatus.caution: 'caution',
   ResultStatus.noConflictDetected: 'noConflictDetected',
   ResultStatus.inconclusive: 'inconclusive',
+};
+
+const _$ScanOriginEnumMap = {
+  ScanOrigin.server: 'server',
+  ScanOrigin.device: 'device',
 };
 
 _OcrDocument _$OcrDocumentFromJson(Map<String, dynamic> json) => _OcrDocument(

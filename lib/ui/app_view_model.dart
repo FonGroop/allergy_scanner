@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../app/app_dependencies.dart';
 import '../data/repositories/device_scan_store.dart';
+import '../data/repositories/history_sync.dart';
 import '../data/services/scan_failure_mapper.dart';
 import '../domain/models/allergy_models.dart';
 import '../domain/models/scan_failure.dart';
@@ -20,12 +21,24 @@ class AppViewModel extends ChangeNotifier {
   AppViewModel(
     this.dependencies, {
     this.historyTimeout = const Duration(seconds: 5),
+    this.syncInterval = const Duration(seconds: 15),
   }) {
     _identitySubscription = _identity?.uidChanges.listen(_onUidChanged);
   }
 
   final AppDependencies dependencies;
   final Duration historyTimeout;
+
+  /// How often an open app looks for scans made on the account's other
+  /// devices and retries uploads that failed.
+  final Duration syncInterval;
+  Timer? _syncTimer;
+  bool _foreground = true;
+  String? _historyEtag;
+  Set<String> _pendingUploads = const {};
+  Set<String> _pendingDeletes = const {};
+  Future<void> _historyTail = Future.value();
+  Future<void>? _queuedSync;
   late final StreamSubscription<String?>? _identitySubscription;
   final Map<String, ScanResult> _recentResults = {};
   final _evaluator = EvaluateScan();
@@ -45,6 +58,7 @@ class AppViewModel extends ChangeNotifier {
   _LabelDraft? _labelDraft;
 
   DeviceScanStore? get _device => dependencies.deviceData;
+  HistorySync? get _sync => _device == null ? null : dependencies.historySync;
   bool get hasDeviceHistory => _device != null;
   AccountIdentity? get _identity => switch (dependencies.authRepository) {
     final AccountIdentity identity => identity,
@@ -66,9 +80,24 @@ class AppViewModel extends ChangeNotifier {
   List<ScanResult> get onlineHistory => _onlineHistory;
   List<ScanResult> _deviceHistory = const [];
   List<ScanResult> get deviceHistory => _deviceHistory;
-  List<ScanResult> get history =>
-      [..._deviceHistory, ..._onlineHistory]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  /// Every scan of the account: the server's list, this phone's scans it
+  /// does not have yet, and none whose deletion is still on its way.
+  List<ScanResult> get history {
+    final byId = {for (final scan in _onlineHistory) scan.id: scan};
+    for (final scan in _deviceHistory) {
+      if (_pendingUploads.contains(scan.id) || !byId.containsKey(scan.id)) {
+        byId[scan.id] = scan;
+      }
+    }
+    return [
+      for (final scan in byId.values)
+        if (!_pendingDeletes.contains(scan.id)) scan,
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  /// A scan saved on this phone that has not reached the server yet.
+  bool isPendingUpload(String id) => _pendingUploads.contains(id);
 
   Locale _locale = const Locale('pl');
   Locale get locale => _locale;
@@ -119,6 +148,7 @@ class AppViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _session++;
+    _syncTimer?.cancel();
     unawaited(_identitySubscription?.cancel());
     super.dispose();
   }
@@ -162,6 +192,10 @@ class AppViewModel extends ChangeNotifier {
     _recentResults.clear();
     _onlineHistory = const [];
     _deviceHistory = const [];
+    _historyEtag = null;
+    _pendingUploads = const {};
+    _pendingDeletes = const {};
+    _updateSyncTimer();
     historyWarning = false;
     deviceHistoryWarning = false;
     _labelDraft = null;
@@ -221,7 +255,11 @@ class AppViewModel extends ChangeNotifier {
         if (!_current(session)) return;
         await _loadSelection();
         if (!_current(session)) return;
-        if (hasConsent && hasProfile) await _loadDeviceHistory(session);
+        if (hasConsent && hasProfile) {
+          await _loadDeviceHistory(session);
+          if (!_current(session)) return;
+          await _loadCachedHistory(session, uid);
+        }
         if (!_current(session)) return;
         _loadState = AppLoadState.ready;
         if (saved != null) {
@@ -232,6 +270,7 @@ class AppViewModel extends ChangeNotifier {
         }
       }
       _loadState = AppLoadState.ready;
+      _updateSyncTimer();
     } catch (error) {
       if (_disposed || session != _session) return;
       _error = scanFailureKind(error);
@@ -326,13 +365,118 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> _loadDeviceHistory(int session) async {
     try {
-      final results = await _device!.loadHistory();
+      final device = _device!;
+      final results = await device.loadHistory();
+      final outbox = await device.loadOutbox(device.requireUid());
       if (!_current(session)) return;
       _deviceHistory = results;
+      _pendingUploads = outbox.uploads;
+      _pendingDeletes = outbox.deletes;
       deviceHistoryWarning = false;
     } catch (_) {
       if (!_current(session)) return;
       deviceHistoryWarning = true;
+    }
+  }
+
+  /// The server's list as last seen, so a launch without internet shows it.
+  Future<void> _loadCachedHistory(int session, String uid) async {
+    try {
+      final cached = await _device!.loadServerHistory(uid);
+      if (!_current(session) || cached == null) return;
+      _onlineHistory = cached.scans;
+      _historyEtag = cached.etag;
+    } catch (_) {
+      // The next sync replaces an unreadable copy.
+    }
+  }
+
+  /// Called with the app's lifecycle: an app in the background stops
+  /// polling, and coming back syncs at once.
+  void setForeground(bool foreground) {
+    if (_foreground == foreground) return;
+    _foreground = foreground;
+    _updateSyncTimer();
+  }
+
+  void _updateSyncTimer() {
+    final wanted =
+        !_disposed &&
+        _foreground &&
+        _sync != null &&
+        _loadState == AppLoadState.ready &&
+        _owner != null;
+    if (!wanted) {
+      _syncTimer?.cancel();
+      _syncTimer = null;
+    } else {
+      _syncTimer ??= Timer.periodic(syncInterval, (_) {
+        if (_loadState == AppLoadState.ready) unawaited(refreshHistory());
+      });
+    }
+  }
+
+  // Uploads, downloads and delete-all run one at a time, so a list fetched
+  // before a change can never undo it.
+  Future<T> _exclusive<T>(Future<T> Function() work) {
+    final run = _historyTail.then((_) => work());
+    _historyTail = run.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return run;
+  }
+
+  Future<void> _syncHistory() => _queuedSync ??= _exclusive(() {
+    _queuedSync = null;
+    return _syncOnce();
+  });
+
+  Future<void> _syncOnce() async {
+    final sync = _sync;
+    final session = _session;
+    final uid = _owner;
+    if (sync == null ||
+        uid == null ||
+        !_current(session) ||
+        !hasConsent ||
+        !hasProfile) {
+      return;
+    }
+    final before = (
+      history,
+      _pendingUploads,
+      historyWarning,
+      deviceHistoryWarning,
+    );
+    try {
+      await sync.push(uid);
+    } catch (_) {
+      // Offline or refused: everything stays queued for the next attempt.
+    }
+    if (!_current(session)) return;
+    try {
+      final fetched = await sync.pull(uid, etag: _historyEtag);
+      if (!_current(session)) return;
+      if (fetched != null) {
+        final scans = fetched.server.scans;
+        for (final scan in scans) {
+          _recentResults.remove(scan.id);
+        }
+        _onlineHistory = [..._recentResults.values, ...scans]
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        _historyEtag = fetched.server.etag;
+      }
+      historyWarning = false;
+    } catch (_) {
+      if (!_current(session)) return;
+      historyWarning = true;
+    }
+    await _loadDeviceHistory(session);
+    if (!_current(session)) return;
+    // Most polls change nothing; the app then is not rebuilt.
+    if (!listEquals(before.$1, history) ||
+        !setEquals(before.$2, _pendingUploads) ||
+        before.$3 != historyWarning ||
+        before.$4 != deviceHistoryWarning) {
+      notifyListeners();
     }
   }
 
@@ -501,6 +645,10 @@ class AppViewModel extends ChangeNotifier {
         result,
         ..._deviceHistory.where((scan) => scan.id != result.id),
       ];
+      if (_sync != null) {
+        _pendingUploads = {..._pendingUploads, result.id};
+        unawaited(_syncHistory());
+      }
       _labelDraft =
           result.source == ScanSource.labelOcr &&
               analyzedProfile != null &&
@@ -574,6 +722,10 @@ class AppViewModel extends ChangeNotifier {
           for (final item in _deviceHistory)
             if (item.id == id) updated else item,
         ];
+        if (_sync != null) {
+          _pendingUploads = {..._pendingUploads, id};
+          unawaited(_syncHistory());
+        }
       }
       if (!_current(session) || _labelDraft != draft) return false;
       _labelDraft = null;
@@ -591,6 +743,7 @@ class AppViewModel extends ChangeNotifier {
         (_device != null && (!hasConsent || !hasProfile))) {
       return;
     }
+    if (_sync != null) return _syncHistory();
     try {
       final history = await dependencies.scanRepository.loadHistory().timeout(
         historyTimeout,
@@ -611,6 +764,20 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> deleteScan(String id) async {
     final session = _session;
+    if (_device case final device? when _sync != null) {
+      // Works offline: the server deletes it when it can be reached.
+      await device.deleteScan(id);
+      if (!_current(session)) return;
+      if (_labelDraft?.id == id) _labelDraft = null;
+      _recentResults.remove(id);
+      _deviceHistory = _deviceHistory.where((scan) => scan.id != id).toList();
+      _onlineHistory = _onlineHistory.where((scan) => scan.id != id).toList();
+      _pendingUploads = {..._pendingUploads}..remove(id);
+      _pendingDeletes = {..._pendingDeletes, id};
+      notifyListeners();
+      unawaited(_syncHistory());
+      return;
+    }
     if (_device != null && isDeviceResult(id)) {
       await _device!.deleteScan(id);
       if (!_current(session)) return;
@@ -627,18 +794,25 @@ class AppViewModel extends ChangeNotifier {
     await refreshHistory();
   }
 
-  Future<void> deleteDeviceScans() async {
-    final session = _session;
-    await _device?.deleteAllScans();
-    if (!_current(session)) return;
-    _deviceHistory = const [];
-    _labelDraft = null;
-    deviceHistoryWarning = false;
-    notifyListeners();
-  }
-
   Future<void> deleteAllScans() async {
     final session = _session;
+    if (_sync case final sync?) {
+      // Needs the server; nothing is deleted when it cannot be reached.
+      await _exclusive(sync.deleteAll);
+      if (!_current(session)) return;
+      _historyRequest++;
+      _historyEtag = null;
+      _recentResults.clear();
+      _onlineHistory = const [];
+      _deviceHistory = const [];
+      _pendingUploads = const {};
+      _pendingDeletes = const {};
+      _labelDraft = null;
+      deviceHistoryWarning = false;
+      notifyListeners();
+      unawaited(_syncHistory());
+      return;
+    }
     await dependencies.scanRepository.deleteAllScans();
     if (!_current(session)) return;
     _historyRequest++;
@@ -686,6 +860,7 @@ class AppViewModel extends ChangeNotifier {
       await dependencies.authRepository.signOut();
       _resetAccountState();
       _loadState = AppLoadState.signedOut;
+      _updateSyncTimer();
       notifyListeners();
     } finally {
       _changingAccount = false;

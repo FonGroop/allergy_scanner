@@ -2260,7 +2260,7 @@ as List<String>,
 /// @nodoc
 mixin _$ScanResult {
 
- String get id; ScanSource get source; ResultStatus get status; ProductInfo get product; List<IngredientEvidence> get evidence; List<RestrictionMatch> get matches; DataQuality get quality; DateTime get createdAt; DateTime get expiresAt; String get ruleSetVersion; String get taxonomyVersion; String get disclaimerVersion; List<CheckedPerson> get checkedFor;
+ String get id; ScanSource get source; ResultStatus get status; ProductInfo get product; List<IngredientEvidence> get evidence; List<RestrictionMatch> get matches; DataQuality get quality; DateTime get createdAt; DateTime get expiresAt; String get ruleSetVersion; String get taxonomyVersion; String get disclaimerVersion; List<CheckedPerson> get checkedFor; ScanOrigin get origin;
 /// Create a copy of ScanResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2273,16 +2273,16 @@ $ScanResultCopyWith<ScanResult> get copyWith => _$ScanResultCopyWithImpl<ScanRes
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScanResult&&(identical(other.id, id) || other.id == id)&&(identical(other.source, source) || other.source == source)&&(identical(other.status, status) || other.status == status)&&(identical(other.product, product) || other.product == product)&&const DeepCollectionEquality().equals(other.evidence, evidence)&&const DeepCollectionEquality().equals(other.matches, matches)&&(identical(other.quality, quality) || other.quality == quality)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.ruleSetVersion, ruleSetVersion) || other.ruleSetVersion == ruleSetVersion)&&(identical(other.taxonomyVersion, taxonomyVersion) || other.taxonomyVersion == taxonomyVersion)&&(identical(other.disclaimerVersion, disclaimerVersion) || other.disclaimerVersion == disclaimerVersion)&&const DeepCollectionEquality().equals(other.checkedFor, checkedFor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScanResult&&(identical(other.id, id) || other.id == id)&&(identical(other.source, source) || other.source == source)&&(identical(other.status, status) || other.status == status)&&(identical(other.product, product) || other.product == product)&&const DeepCollectionEquality().equals(other.evidence, evidence)&&const DeepCollectionEquality().equals(other.matches, matches)&&(identical(other.quality, quality) || other.quality == quality)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.ruleSetVersion, ruleSetVersion) || other.ruleSetVersion == ruleSetVersion)&&(identical(other.taxonomyVersion, taxonomyVersion) || other.taxonomyVersion == taxonomyVersion)&&(identical(other.disclaimerVersion, disclaimerVersion) || other.disclaimerVersion == disclaimerVersion)&&const DeepCollectionEquality().equals(other.checkedFor, checkedFor)&&(identical(other.origin, origin) || other.origin == origin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,source,status,product,const DeepCollectionEquality().hash(evidence),const DeepCollectionEquality().hash(matches),quality,createdAt,expiresAt,ruleSetVersion,taxonomyVersion,disclaimerVersion,const DeepCollectionEquality().hash(checkedFor));
+int get hashCode => Object.hash(runtimeType,id,source,status,product,const DeepCollectionEquality().hash(evidence),const DeepCollectionEquality().hash(matches),quality,createdAt,expiresAt,ruleSetVersion,taxonomyVersion,disclaimerVersion,const DeepCollectionEquality().hash(checkedFor),origin);
 
 @override
 String toString() {
-  return 'ScanResult(id: $id, source: $source, status: $status, product: $product, evidence: $evidence, matches: $matches, quality: $quality, createdAt: $createdAt, expiresAt: $expiresAt, ruleSetVersion: $ruleSetVersion, taxonomyVersion: $taxonomyVersion, disclaimerVersion: $disclaimerVersion, checkedFor: $checkedFor)';
+  return 'ScanResult(id: $id, source: $source, status: $status, product: $product, evidence: $evidence, matches: $matches, quality: $quality, createdAt: $createdAt, expiresAt: $expiresAt, ruleSetVersion: $ruleSetVersion, taxonomyVersion: $taxonomyVersion, disclaimerVersion: $disclaimerVersion, checkedFor: $checkedFor, origin: $origin)';
 }
 
 
@@ -2293,7 +2293,7 @@ abstract mixin class $ScanResultCopyWith<$Res>  {
   factory $ScanResultCopyWith(ScanResult value, $Res Function(ScanResult) _then) = _$ScanResultCopyWithImpl;
 @useResult
 $Res call({
- String id, ScanSource source, ResultStatus status, ProductInfo product, List<IngredientEvidence> evidence, List<RestrictionMatch> matches, DataQuality quality, DateTime createdAt, DateTime expiresAt, String ruleSetVersion, String taxonomyVersion, String disclaimerVersion, List<CheckedPerson> checkedFor
+ String id, ScanSource source, ResultStatus status, ProductInfo product, List<IngredientEvidence> evidence, List<RestrictionMatch> matches, DataQuality quality, DateTime createdAt, DateTime expiresAt, String ruleSetVersion, String taxonomyVersion, String disclaimerVersion, List<CheckedPerson> checkedFor, ScanOrigin origin
 });
 
 
@@ -2310,7 +2310,7 @@ class _$ScanResultCopyWithImpl<$Res>
 
 /// Create a copy of ScanResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? source = null,Object? status = null,Object? product = null,Object? evidence = null,Object? matches = null,Object? quality = null,Object? createdAt = null,Object? expiresAt = null,Object? ruleSetVersion = null,Object? taxonomyVersion = null,Object? disclaimerVersion = null,Object? checkedFor = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? source = null,Object? status = null,Object? product = null,Object? evidence = null,Object? matches = null,Object? quality = null,Object? createdAt = null,Object? expiresAt = null,Object? ruleSetVersion = null,Object? taxonomyVersion = null,Object? disclaimerVersion = null,Object? checkedFor = null,Object? origin = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
@@ -2325,7 +2325,8 @@ as DateTime,ruleSetVersion: null == ruleSetVersion ? _self.ruleSetVersion : rule
 as String,taxonomyVersion: null == taxonomyVersion ? _self.taxonomyVersion : taxonomyVersion // ignore: cast_nullable_to_non_nullable
 as String,disclaimerVersion: null == disclaimerVersion ? _self.disclaimerVersion : disclaimerVersion // ignore: cast_nullable_to_non_nullable
 as String,checkedFor: null == checkedFor ? _self.checkedFor : checkedFor // ignore: cast_nullable_to_non_nullable
-as List<CheckedPerson>,
+as List<CheckedPerson>,origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as ScanOrigin,
   ));
 }
 /// Create a copy of ScanResult
@@ -2428,10 +2429,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScanSource source,  ResultStatus status,  ProductInfo product,  List<IngredientEvidence> evidence,  List<RestrictionMatch> matches,  DataQuality quality,  DateTime createdAt,  DateTime expiresAt,  String ruleSetVersion,  String taxonomyVersion,  String disclaimerVersion,  List<CheckedPerson> checkedFor)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScanSource source,  ResultStatus status,  ProductInfo product,  List<IngredientEvidence> evidence,  List<RestrictionMatch> matches,  DataQuality quality,  DateTime createdAt,  DateTime expiresAt,  String ruleSetVersion,  String taxonomyVersion,  String disclaimerVersion,  List<CheckedPerson> checkedFor,  ScanOrigin origin)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScanResult() when $default != null:
-return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,_that.matches,_that.quality,_that.createdAt,_that.expiresAt,_that.ruleSetVersion,_that.taxonomyVersion,_that.disclaimerVersion,_that.checkedFor);case _:
+return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,_that.matches,_that.quality,_that.createdAt,_that.expiresAt,_that.ruleSetVersion,_that.taxonomyVersion,_that.disclaimerVersion,_that.checkedFor,_that.origin);case _:
   return orElse();
 
 }
@@ -2449,10 +2450,10 @@ return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScanSource source,  ResultStatus status,  ProductInfo product,  List<IngredientEvidence> evidence,  List<RestrictionMatch> matches,  DataQuality quality,  DateTime createdAt,  DateTime expiresAt,  String ruleSetVersion,  String taxonomyVersion,  String disclaimerVersion,  List<CheckedPerson> checkedFor)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScanSource source,  ResultStatus status,  ProductInfo product,  List<IngredientEvidence> evidence,  List<RestrictionMatch> matches,  DataQuality quality,  DateTime createdAt,  DateTime expiresAt,  String ruleSetVersion,  String taxonomyVersion,  String disclaimerVersion,  List<CheckedPerson> checkedFor,  ScanOrigin origin)  $default,) {final _that = this;
 switch (_that) {
 case _ScanResult():
-return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,_that.matches,_that.quality,_that.createdAt,_that.expiresAt,_that.ruleSetVersion,_that.taxonomyVersion,_that.disclaimerVersion,_that.checkedFor);case _:
+return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,_that.matches,_that.quality,_that.createdAt,_that.expiresAt,_that.ruleSetVersion,_that.taxonomyVersion,_that.disclaimerVersion,_that.checkedFor,_that.origin);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2469,10 +2470,10 @@ return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScanSource source,  ResultStatus status,  ProductInfo product,  List<IngredientEvidence> evidence,  List<RestrictionMatch> matches,  DataQuality quality,  DateTime createdAt,  DateTime expiresAt,  String ruleSetVersion,  String taxonomyVersion,  String disclaimerVersion,  List<CheckedPerson> checkedFor)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScanSource source,  ResultStatus status,  ProductInfo product,  List<IngredientEvidence> evidence,  List<RestrictionMatch> matches,  DataQuality quality,  DateTime createdAt,  DateTime expiresAt,  String ruleSetVersion,  String taxonomyVersion,  String disclaimerVersion,  List<CheckedPerson> checkedFor,  ScanOrigin origin)?  $default,) {final _that = this;
 switch (_that) {
 case _ScanResult() when $default != null:
-return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,_that.matches,_that.quality,_that.createdAt,_that.expiresAt,_that.ruleSetVersion,_that.taxonomyVersion,_that.disclaimerVersion,_that.checkedFor);case _:
+return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,_that.matches,_that.quality,_that.createdAt,_that.expiresAt,_that.ruleSetVersion,_that.taxonomyVersion,_that.disclaimerVersion,_that.checkedFor,_that.origin);case _:
   return null;
 
 }
@@ -2484,7 +2485,7 @@ return $default(_that.id,_that.source,_that.status,_that.product,_that.evidence,
 @JsonSerializable()
 
 class _ScanResult implements ScanResult {
-  const _ScanResult({required this.id, required this.source, required this.status, required this.product, required final  List<IngredientEvidence> evidence, required final  List<RestrictionMatch> matches, required this.quality, required this.createdAt, required this.expiresAt, this.ruleSetVersion = 'eu14-1', this.taxonomyVersion = 'local-1', this.disclaimerVersion = '2026-08', final  List<CheckedPerson> checkedFor = const <CheckedPerson>[]}): _evidence = evidence,_matches = matches,_checkedFor = checkedFor;
+  const _ScanResult({required this.id, required this.source, required this.status, required this.product, required final  List<IngredientEvidence> evidence, required final  List<RestrictionMatch> matches, required this.quality, required this.createdAt, required this.expiresAt, this.ruleSetVersion = 'eu14-1', this.taxonomyVersion = 'local-1', this.disclaimerVersion = '2026-08', final  List<CheckedPerson> checkedFor = const <CheckedPerson>[], this.origin = ScanOrigin.server}): _evidence = evidence,_matches = matches,_checkedFor = checkedFor;
   factory _ScanResult.fromJson(Map<String, dynamic> json) => _$ScanResultFromJson(json);
 
 @override final  String id;
@@ -2518,6 +2519,7 @@ class _ScanResult implements ScanResult {
   return EqualUnmodifiableListView(_checkedFor);
 }
 
+@override@JsonKey() final  ScanOrigin origin;
 
 /// Create a copy of ScanResult
 /// with the given fields replaced by the non-null parameter values.
@@ -2532,16 +2534,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScanResult&&(identical(other.id, id) || other.id == id)&&(identical(other.source, source) || other.source == source)&&(identical(other.status, status) || other.status == status)&&(identical(other.product, product) || other.product == product)&&const DeepCollectionEquality().equals(other._evidence, _evidence)&&const DeepCollectionEquality().equals(other._matches, _matches)&&(identical(other.quality, quality) || other.quality == quality)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.ruleSetVersion, ruleSetVersion) || other.ruleSetVersion == ruleSetVersion)&&(identical(other.taxonomyVersion, taxonomyVersion) || other.taxonomyVersion == taxonomyVersion)&&(identical(other.disclaimerVersion, disclaimerVersion) || other.disclaimerVersion == disclaimerVersion)&&const DeepCollectionEquality().equals(other._checkedFor, _checkedFor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScanResult&&(identical(other.id, id) || other.id == id)&&(identical(other.source, source) || other.source == source)&&(identical(other.status, status) || other.status == status)&&(identical(other.product, product) || other.product == product)&&const DeepCollectionEquality().equals(other._evidence, _evidence)&&const DeepCollectionEquality().equals(other._matches, _matches)&&(identical(other.quality, quality) || other.quality == quality)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.ruleSetVersion, ruleSetVersion) || other.ruleSetVersion == ruleSetVersion)&&(identical(other.taxonomyVersion, taxonomyVersion) || other.taxonomyVersion == taxonomyVersion)&&(identical(other.disclaimerVersion, disclaimerVersion) || other.disclaimerVersion == disclaimerVersion)&&const DeepCollectionEquality().equals(other._checkedFor, _checkedFor)&&(identical(other.origin, origin) || other.origin == origin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,source,status,product,const DeepCollectionEquality().hash(_evidence),const DeepCollectionEquality().hash(_matches),quality,createdAt,expiresAt,ruleSetVersion,taxonomyVersion,disclaimerVersion,const DeepCollectionEquality().hash(_checkedFor));
+int get hashCode => Object.hash(runtimeType,id,source,status,product,const DeepCollectionEquality().hash(_evidence),const DeepCollectionEquality().hash(_matches),quality,createdAt,expiresAt,ruleSetVersion,taxonomyVersion,disclaimerVersion,const DeepCollectionEquality().hash(_checkedFor),origin);
 
 @override
 String toString() {
-  return 'ScanResult(id: $id, source: $source, status: $status, product: $product, evidence: $evidence, matches: $matches, quality: $quality, createdAt: $createdAt, expiresAt: $expiresAt, ruleSetVersion: $ruleSetVersion, taxonomyVersion: $taxonomyVersion, disclaimerVersion: $disclaimerVersion, checkedFor: $checkedFor)';
+  return 'ScanResult(id: $id, source: $source, status: $status, product: $product, evidence: $evidence, matches: $matches, quality: $quality, createdAt: $createdAt, expiresAt: $expiresAt, ruleSetVersion: $ruleSetVersion, taxonomyVersion: $taxonomyVersion, disclaimerVersion: $disclaimerVersion, checkedFor: $checkedFor, origin: $origin)';
 }
 
 
@@ -2552,7 +2554,7 @@ abstract mixin class _$ScanResultCopyWith<$Res> implements $ScanResultCopyWith<$
   factory _$ScanResultCopyWith(_ScanResult value, $Res Function(_ScanResult) _then) = __$ScanResultCopyWithImpl;
 @override @useResult
 $Res call({
- String id, ScanSource source, ResultStatus status, ProductInfo product, List<IngredientEvidence> evidence, List<RestrictionMatch> matches, DataQuality quality, DateTime createdAt, DateTime expiresAt, String ruleSetVersion, String taxonomyVersion, String disclaimerVersion, List<CheckedPerson> checkedFor
+ String id, ScanSource source, ResultStatus status, ProductInfo product, List<IngredientEvidence> evidence, List<RestrictionMatch> matches, DataQuality quality, DateTime createdAt, DateTime expiresAt, String ruleSetVersion, String taxonomyVersion, String disclaimerVersion, List<CheckedPerson> checkedFor, ScanOrigin origin
 });
 
 
@@ -2569,7 +2571,7 @@ class __$ScanResultCopyWithImpl<$Res>
 
 /// Create a copy of ScanResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? source = null,Object? status = null,Object? product = null,Object? evidence = null,Object? matches = null,Object? quality = null,Object? createdAt = null,Object? expiresAt = null,Object? ruleSetVersion = null,Object? taxonomyVersion = null,Object? disclaimerVersion = null,Object? checkedFor = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? source = null,Object? status = null,Object? product = null,Object? evidence = null,Object? matches = null,Object? quality = null,Object? createdAt = null,Object? expiresAt = null,Object? ruleSetVersion = null,Object? taxonomyVersion = null,Object? disclaimerVersion = null,Object? checkedFor = null,Object? origin = null,}) {
   return _then(_ScanResult(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
@@ -2584,7 +2586,8 @@ as DateTime,ruleSetVersion: null == ruleSetVersion ? _self.ruleSetVersion : rule
 as String,taxonomyVersion: null == taxonomyVersion ? _self.taxonomyVersion : taxonomyVersion // ignore: cast_nullable_to_non_nullable
 as String,disclaimerVersion: null == disclaimerVersion ? _self.disclaimerVersion : disclaimerVersion // ignore: cast_nullable_to_non_nullable
 as String,checkedFor: null == checkedFor ? _self._checkedFor : checkedFor // ignore: cast_nullable_to_non_nullable
-as List<CheckedPerson>,
+as List<CheckedPerson>,origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
+as ScanOrigin,
   ));
 }
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:allergy_scanner/domain/models/allergy_models.dart';
 import 'package:allergy_scanner/domain/repositories/repositories.dart';
 
@@ -81,4 +83,17 @@ class FakeOcrService implements OcrService {
     averageConfidence: 0.98,
     engine: 'Test OCR',
   );
+}
+
+/// Background syncs can still be writing when a test ends.
+Future<void> deleteWhenIdle(Directory directory) async {
+  for (var attempt = 0; ; attempt++) {
+    try {
+      if (await directory.exists()) await directory.delete(recursive: true);
+      return;
+    } on FileSystemException {
+      if (attempt == 20) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
+  }
 }

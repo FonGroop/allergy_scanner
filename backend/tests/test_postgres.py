@@ -17,6 +17,7 @@ from app.models import (
     ProfileSubjectType,
     ResultStatus,
     SafetyProfile,
+    ScanOrigin,
     ScanResult,
     ScanSource,
 )
@@ -109,6 +110,34 @@ async def test_queries_and_deletes_cannot_cross_users(store: PostgresStorage) ->
         await store.save_feedback("alice", "bob-only", FeedbackRequest(category="wrong-result"))
     with pytest.raises(LookupError):
         await store.load_profile("alice' OR '1'='1", "primary")
+
+
+async def test_device_uploads_replace_only_device_results_and_bump_the_version(
+    store: PostgresStorage,
+) -> None:
+    empty = await store.history_version("alice")
+    await store.save_scan("alice", scan("server-scan"))
+    after_server = await store.history_version("alice")
+    assert after_server != empty
+    phone = scan("phone-scan").model_copy(update={"origin": ScanOrigin.DEVICE})
+    forged = scan("server-scan").model_copy(
+        update={"origin": ScanOrigin.DEVICE, "status": ResultStatus.DANGER}
+    )
+    await store.save_device_scans("alice", [phone, forged])
+    after_upload = await store.history_version("alice")
+    assert after_upload != after_server
+    history = {item.id: item for item in await store.load_history("alice")}
+    assert history["server-scan"].status == ResultStatus.INCONCLUSIVE
+    assert history["phone-scan"].origin == ScanOrigin.DEVICE
+    await store.save_device_scans(
+        "alice", [phone.model_copy(update={"status": ResultStatus.CAUTION})]
+    )
+    assert await store.history_version("alice") != after_upload
+    history = {item.id: item for item in await store.load_history("alice")}
+    assert history["phone-scan"].status == ResultStatus.CAUTION
+    assert await store.history_version("bob") == empty
+    await store.delete_scan("alice", "phone-scan")
+    assert await store.history_version("alice") == after_server
 
 
 async def test_consent_is_immutable_and_retryable(store: PostgresStorage) -> None:

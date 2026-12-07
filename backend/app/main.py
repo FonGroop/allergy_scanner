@@ -3,7 +3,7 @@ import logging
 import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
@@ -22,6 +22,7 @@ from .label_ocr import (
     recognize_label,
 )
 from .models import (
+    DEVICE_UPLOAD_BYTES,
     MAX_HOUSEHOLD_PROFILES,
     PRIMARY_PROFILE_ID,
     PROFILE_ID_PATTERN,
@@ -30,6 +31,7 @@ from .models import (
     ConsentRecord,
     DataQuality,
     DataQualityReason,
+    DeviceScanUpload,
     FeedbackRequest,
     IngredientScanRequest,
     LabelCorrectionAvailability,
@@ -40,6 +42,7 @@ from .models import (
     RestrictionKind,
     RestrictionResolveRequest,
     SafetyProfile,
+    ScanOrigin,
     ScanResult,
     ScanSource,
 )
@@ -127,7 +130,14 @@ def create_app(
         except ValueError:
             return Response(status_code=400)
         is_ocr = request.method == "POST" and request.url.path == "/v1/ocr"
-        limit = MAX_IMAGE_BYTES if is_ocr else resolved_settings.maximum_request_bytes
+        is_upload = request.method == "POST" and request.url.path == "/v1/scans/device"
+        limit = (
+            MAX_IMAGE_BYTES
+            if is_ocr
+            else DEVICE_UPLOAD_BYTES
+            if is_upload
+            else resolved_settings.maximum_request_bytes
+        )
         if content_length < 0:
             return Response(status_code=400)
         if content_length > limit:
@@ -276,11 +286,52 @@ def create_app(
 
     @app.get("/v1/scans", response_model=list[ScanResult])
     async def get_history(
+        response: Response,
         principal: Principal = Depends(authenticated_principal),
         _: ClientRequestContext = Depends(client_request_context),
-    ) -> list[ScanResult]:
+        if_none_match: str | None = Header(default=None, alias="If-None-Match"),
+    ) -> list[ScanResult] | Response:
         rate_limiter.check(principal.uid)
-        return await resolved_storage.load_history(principal.uid)
+        # Phones poll for scans made on the account's other devices; an unchanged
+        # history answers 304 without reading or sending the scans.
+        version = await resolved_storage.history_version(principal.uid)
+        headers = {"ETag": version, "Cache-Control": "private, no-cache"}
+        if if_none_match and version in _etags(if_none_match):
+            return Response(status_code=304, headers=headers)
+        history = await resolved_storage.load_history(principal.uid)
+        response.headers.update(headers)
+        return history
+
+    @app.post("/v1/scans/device", status_code=204)
+    async def upload_device_scans(
+        request: DeviceScanUpload,
+        principal: Principal = Depends(authenticated_principal),
+        _: ClientRequestContext = Depends(client_request_context),
+    ) -> Response:
+        """Keeps results a phone evaluated on its own, so the account's other devices see them.
+
+        The server stores them as the phone sent them and marks them as evaluated on a
+        device. They cannot replace a result the server evaluated.
+        """
+        rate_limiter.check(principal.uid)
+        now = datetime.now(UTC)
+        results: list[ScanResult] = []
+        for result in request.results:
+            if not re.fullmatch(PROFILE_ID_PATTERN, result.id):
+                raise HTTPException(status_code=422, detail="Invalid scan id")
+            if result.source == ScanSource.BARCODE:
+                raise HTTPException(status_code=422, detail="Barcode scans are evaluated here")
+            if result.created_at > now + timedelta(minutes=10):
+                raise HTTPException(status_code=422, detail="Scan time is in the future")
+            expires_at = min(result.expires_at, result.created_at + timedelta(days=365))
+            if expires_at <= now:
+                continue
+            results.append(
+                result.model_copy(update={"expires_at": expires_at, "origin": ScanOrigin.DEVICE})
+            )
+        if results:
+            await resolved_storage.save_device_scans(principal.uid, results)
+        return Response(status_code=204)
 
     @app.delete("/v1/scans", status_code=204)
     async def delete_history(
@@ -568,6 +619,11 @@ async def _household(
         for person in people
     ]
     return combined, checked_for
+
+
+def _etags(header: str) -> set[str]:
+    # Proxies that compress a response may weaken its ETag; the version still matches.
+    return {tag.strip().removeprefix("W/") for tag in header.split(",")}
 
 
 def valid_barcode(value: str) -> bool:

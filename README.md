@@ -21,8 +21,10 @@ On Android and iOS, open the server-connected app once with internet access and
 finish consent and profile setup. The app saves a copy of the profile on the
 phone, then photos and manually entered labels can be analyzed in airplane mode.
 Label photos are always read on the phone (Apple Vision on iOS, ML Kit on Android); the crop is never uploaded.
-History shows **On this device** and **Online history**. Device results stay on
-that phone. The Profile export downloads the account data held by the server. Barcode lookup and profile edits
+History is one list for the whole account. A result made on the phone is saved
+there first and uploaded when the phone is online, so every phone signed in to
+the account shows it; an open app checks for changes every 15 seconds and on
+return to the foreground. The Profile export downloads the account data held by the server. Barcode lookup and profile edits
 need the backend. The optional AI action only sends the reviewed label text
 after you confirm, and appears only when the server enables it.
 

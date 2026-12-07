@@ -35,7 +35,8 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppViewModel>();
-    final isDevice = app.isDeviceResult(widget.result.id);
+    // A report needs the scan on the server; one made offline gets there soon.
+    final canReport = !app.isPendingUpload(widget.result.id);
     final result = app.deviceResult(widget.result.id) ?? widget.result;
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -230,7 +231,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   l10n.text(_checkingAi ? 'processing' : 'checkWithAi'),
                 ),
               ),
-            if (!isDevice && app.dependencies.accountService != null)
+            if (canReport && app.dependencies.accountService != null)
               OutlinedButton.icon(
                 onPressed: () => _report(context, result),
                 icon: const Icon(Icons.flag_outlined),

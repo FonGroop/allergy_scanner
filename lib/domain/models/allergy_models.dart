@@ -9,6 +9,10 @@ enum ProfileSubjectType { self, child, partner, other }
 
 enum ScanSource { barcode, labelOcr, manual }
 
+/// Where a result was evaluated: by the server or on a phone. The app and the
+/// server use it; it is never shown to the user.
+enum ScanOrigin { server, device }
+
 enum ResultStatus { danger, caution, noConflictDetected, inconclusive }
 
 enum EvidenceLocation { mainIngredient, traceStatement }
@@ -166,6 +170,7 @@ abstract class ScanResult with _$ScanResult {
     @Default('local-1') String taxonomyVersion,
     @Default('2026-08') String disclaimerVersion,
     @Default(<CheckedPerson>[]) List<CheckedPerson> checkedFor,
+    @Default(ScanOrigin.server) ScanOrigin origin,
   }) = _ScanResult;
 
   factory ScanResult.fromJson(Map<String, Object?> json) =>

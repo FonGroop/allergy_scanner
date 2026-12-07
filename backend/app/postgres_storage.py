@@ -8,7 +8,8 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
 from .migrate import migrations
-from .models import ConsentRecord, FeedbackRequest, SafetyProfile, ScanResult
+from .models import ConsentRecord, FeedbackRequest, SafetyProfile, ScanOrigin, ScanResult
+from .storage import history_etag
 
 
 class PostgresStorage:
@@ -108,16 +109,51 @@ class PostgresStorage:
     async def save_scan(self, uid: str, result: ScanResult) -> None:
         async with self.pool.connection() as connection:
             await connection.execute(
-                "INSERT INTO scans (user_id, scan_id, created_at, expires_at, data) "
-                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (user_id, scan_id) DO NOTHING",
+                "INSERT INTO scans (user_id, scan_id, created_at, expires_at, origin, data) "
+                "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (user_id, scan_id) DO NOTHING",
                 (
                     uid,
                     result.id,
                     result.created_at,
                     result.expires_at,
+                    result.origin.value,
                     Jsonb(result.model_dump(by_alias=True, mode="json")),
                 ),
             )
+
+    async def save_device_scans(self, uid: str, results: list[ScanResult]) -> None:
+        # One transaction; a phone may replace its own results, never one the server evaluated.
+        async with self.pool.connection() as connection:
+            for result in results:
+                await connection.execute(
+                    "INSERT INTO scans "
+                    "(user_id, scan_id, created_at, expires_at, origin, data, updated_at) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, clock_timestamp()) "
+                    "ON CONFLICT (user_id, scan_id) DO UPDATE SET "
+                    "created_at = EXCLUDED.created_at, expires_at = EXCLUDED.expires_at, "
+                    "data = EXCLUDED.data, updated_at = EXCLUDED.updated_at "
+                    "WHERE scans.origin = %s",
+                    (
+                        uid,
+                        result.id,
+                        result.created_at,
+                        result.expires_at,
+                        ScanOrigin.DEVICE.value,
+                        Jsonb(result.model_dump(by_alias=True, mode="json")),
+                        ScanOrigin.DEVICE.value,
+                    ),
+                )
+
+    async def history_version(self, uid: str) -> str:
+        async with self.pool.connection() as connection:
+            cursor = await connection.execute(
+                "SELECT count(*) AS total, max(updated_at) AS updated FROM scans "
+                "WHERE user_id = %s AND expires_at > now()",
+                (uid,),
+            )
+            row = await cursor.fetchone()
+        assert row is not None
+        return history_etag(row["total"], row["updated"])
 
     async def load_history(self, uid: str, limit: int = 200) -> list[ScanResult]:
         async with self.pool.connection() as connection:

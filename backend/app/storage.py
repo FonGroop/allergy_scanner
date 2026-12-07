@@ -3,7 +3,13 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Protocol
 
-from .models import ConsentRecord, FeedbackRequest, SafetyProfile, ScanResult
+from .models import ConsentRecord, FeedbackRequest, SafetyProfile, ScanOrigin, ScanResult
+
+
+def history_etag(count: int, updated: datetime | None) -> str:
+    """Changes whenever a scan is added, replaced, deleted, or expires."""
+    stamp = round(updated.timestamp() * 1_000_000) if updated else 0
+    return f'"{count}-{stamp}"'
 
 
 class Storage(Protocol):
@@ -18,7 +24,9 @@ class Storage(Protocol):
     async def load_consent(self, uid: str, version: str) -> ConsentRecord | None: ...
     async def save_consent(self, uid: str, consent: ConsentRecord) -> ConsentRecord: ...
     async def save_scan(self, uid: str, result: ScanResult) -> None: ...
+    async def save_device_scans(self, uid: str, results: list[ScanResult]) -> None: ...
     async def load_history(self, uid: str, limit: int = 200) -> list[ScanResult]: ...
+    async def history_version(self, uid: str) -> str: ...
     async def delete_scan(self, uid: str, scan_id: str) -> None: ...
     async def delete_all_scans(self, uid: str) -> None: ...
     async def save_feedback(self, uid: str, scan_id: str, feedback: FeedbackRequest) -> None: ...
@@ -33,6 +41,7 @@ class InMemoryStorage:
         self.profiles: dict[tuple[str, str], SafetyProfile] = {}
         self.consents: dict[tuple[str, str], ConsentRecord] = {}
         self.scans: dict[tuple[str, str], ScanResult] = {}
+        self.updated: dict[tuple[str, str], datetime] = {}
         self.feedback: list[tuple[str, str, FeedbackRequest]] = []
 
     async def open(self) -> None:
@@ -72,7 +81,26 @@ class InMemoryStorage:
         return self.consents.setdefault((uid, consent.version), consent)
 
     async def save_scan(self, uid: str, result: ScanResult) -> None:
-        self.scans[(uid, result.id)] = result
+        if (uid, result.id) not in self.scans:
+            self.scans[(uid, result.id)] = result
+            self.updated[(uid, result.id)] = datetime.now(UTC)
+
+    async def save_device_scans(self, uid: str, results: list[ScanResult]) -> None:
+        for result in results:
+            existing = self.scans.get((uid, result.id))
+            # A phone may replace its own results, never one the server evaluated.
+            if existing is None or existing.origin == ScanOrigin.DEVICE:
+                self.scans[(uid, result.id)] = result
+                self.updated[(uid, result.id)] = datetime.now(UTC)
+
+    async def history_version(self, uid: str) -> str:
+        now = datetime.now(UTC)
+        stamps = [
+            self.updated[key]
+            for key, scan in self.scans.items()
+            if key[0] == uid and scan.expires_at > now
+        ]
+        return history_etag(len(stamps), max(stamps, default=None))
 
     async def load_history(self, uid: str, limit: int = 200) -> list[ScanResult]:
         now = datetime.now(UTC)
@@ -81,10 +109,12 @@ class InMemoryStorage:
 
     async def delete_scan(self, uid: str, scan_id: str) -> None:
         self.scans.pop((uid, scan_id), None)
+        self.updated.pop((uid, scan_id), None)
         self.feedback = [f for f in self.feedback if f[:2] != (uid, scan_id)]
 
     async def delete_all_scans(self, uid: str) -> None:
         self.scans = {key: value for key, value in self.scans.items() if key[0] != uid}
+        self.updated = {key: value for key, value in self.updated.items() if key[0] != uid}
         self.feedback = [f for f in self.feedback if f[0] != uid]
 
     async def save_feedback(self, uid: str, scan_id: str, feedback: FeedbackRequest) -> None:

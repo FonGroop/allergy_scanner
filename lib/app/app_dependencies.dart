@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositories/auth_repositories.dart';
 import '../data/repositories/device_scan_store.dart';
+import '../data/repositories/history_sync.dart';
 import '../data/repositories/profile_repositories.dart';
 import '../data/repositories/scan_repositories.dart';
 import '../data/services/app_environment.dart';
@@ -23,6 +24,7 @@ class AppDependencies {
     this.accountService,
     this.restrictionResolver,
     this.deviceData,
+    this.historySync,
     this.localLabelRepository,
     this.labelCorrections,
   });
@@ -35,6 +37,10 @@ class AppDependencies {
   final AccountService? accountService;
   final RestrictionResolver? restrictionResolver;
   final DeviceScanStore? deviceData;
+
+  /// Keeps [deviceData]'s scans in step with the account's other devices.
+  /// Present whenever [deviceData] is.
+  final HistorySync? historySync;
   final ScanRepository? localLabelRepository;
   final LabelCorrectionService? labelCorrections;
 
@@ -95,6 +101,9 @@ class AppDependencies {
       profileRepository: profileRepository,
       scanRepository: scanRepository,
       deviceData: deviceData,
+      historySync: deviceData == null
+          ? null
+          : HistorySync(device: deviceData, client: backendClient),
       localLabelRepository: deviceData == null
           ? null
           : LocalScanRepository(historyStore: deviceData),

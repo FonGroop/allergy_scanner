@@ -77,8 +77,6 @@ class AppLocalizations {
       'captureLabel': 'Photograph the ingredients',
       'historyDeviceDelete':
           'Permanently remove all scans saved on this device?',
-      'historyOnlineDelete':
-          'Permanently remove all scans from online history?',
       'feedbackFailed': 'Could not send the report. Please try again.',
       'noHistoryHint': 'Your results will appear here after your first scan.',
       'ingredients': 'Ingredients',
@@ -94,13 +92,10 @@ class AppLocalizations {
       'productDataAttribution': 'Product data from Open Food Facts',
       'connectForSetup':
           'Connect to the internet once to set up label scanning.',
-      'onThisDevice': 'On this device',
-      'historyAll': 'All',
-      'historyDevice': 'Device',
-      'historyOnline': 'Online',
       'historyAllDelete':
-          'Permanently remove all scans, both on this device and online?',
-      'onlineHistory': 'Online history',
+          'Permanently remove all scans of this account, on all your devices?',
+      'waitingToUpload':
+          'Saved on this phone. It will sync when you are online.',
       'signOut': 'Sign out',
       'signOutFailed': 'Could not sign out. Try again.',
       'signIn': 'Sign in',
@@ -383,7 +378,6 @@ class AppLocalizations {
       'captureLabel': 'Zrób zdjęcie składu',
       'historyDeviceDelete':
           'Trwale usunąć wszystkie skany zapisane na tym urządzeniu?',
-      'historyOnlineDelete': 'Trwale usunąć wszystkie skany z historii online?',
       'feedbackFailed': 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.',
       'noHistoryHint': 'Po pierwszym skanowaniu zobaczysz tutaj swoje wyniki.',
       'ingredients': 'Składniki',
@@ -398,13 +392,10 @@ class AppLocalizations {
       'productDataAttribution': 'Dane produktu z Open Food Facts',
       'connectForSetup':
           'Połącz się raz z internetem, aby skonfigurować skanowanie etykiet.',
-      'onThisDevice': 'Na tym urządzeniu',
-      'historyAll': 'Wszystko',
-      'historyDevice': 'Telefon',
-      'historyOnline': 'Online',
       'historyAllDelete':
-          'Trwale usunąć wszystkie skany, zarówno z tego urządzenia, jak i online?',
-      'onlineHistory': 'Historia online',
+          'Trwale usunąć wszystkie skany tego konta na wszystkich Twoich urządzeniach?',
+      'waitingToUpload':
+          'Zapisano na tym telefonie. Zsynchronizuje się po połączeniu z internetem.',
       'signOut': 'Wyloguj się',
       'signOutFailed': 'Nie udało się wylogować. Spróbuj ponownie.',
       'signIn': 'Zaloguj się',

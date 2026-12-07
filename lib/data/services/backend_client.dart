@@ -31,6 +31,29 @@ class BackendClient {
     Duration? deadline,
     Future<void>? cancelled,
     String contentType = 'application/json',
+  }) async => decode(
+    await exchange(
+      method,
+      path,
+      body: body,
+      locale: locale,
+      deadline: deadline,
+      cancelled: cancelled,
+      contentType: contentType,
+    ),
+  );
+
+  /// Sends a request and returns the response whatever its status, for
+  /// callers that handle statuses such as 304 Not Modified themselves.
+  Future<http.Response> exchange(
+    String method,
+    String path, {
+    Object? body,
+    String locale = 'pl',
+    Duration? deadline,
+    Future<void>? cancelled,
+    String contentType = 'application/json',
+    Map<String, String> headers = const {},
   }) async {
     final abort = Completer<void>();
     cancelled?.then((_) {
@@ -39,7 +62,7 @@ class BackendClient {
     final auth = authRepository;
     final identity = auth is AccountIdentity ? auth as AccountIdentity : null;
     final owner = identity?.currentUid;
-    Future<Object?> send() async {
+    Future<http.Response> send() async {
       final token = await auth.idToken();
       final appCheck = await auth.appCheckToken();
       if (abort.isCompleted) throw TimeoutException('Backend request deadline');
@@ -58,25 +81,14 @@ class BackendClient {
         'X-Client-Request-Id': const Uuid().v4(),
         'Authorization': ?(token == null ? null : 'Bearer $token'),
         'X-Firebase-AppCheck': ?appCheck,
+        ...headers,
       });
       if (body is Uint8List) {
         request.bodyBytes = body;
       } else if (body != null) {
         request.body = jsonEncode(body);
       }
-      final response = await http.Response.fromStream(
-        await _client.send(request),
-      );
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw ScanFailure(
-          response.statusCode == 401 || response.statusCode == 403
-              ? ScanFailureKind.authenticationFailed
-              : response.statusCode >= 500
-              ? ScanFailureKind.networkUnavailable
-              : ScanFailureKind.unexpectedFailure,
-        );
-      }
-      return response.body.isEmpty ? null : jsonDecode(response.body);
+      return http.Response.fromStream(await _client.send(request));
     }
 
     try {
@@ -84,5 +96,19 @@ class BackendClient {
     } finally {
       if (!abort.isCompleted) abort.complete();
     }
+  }
+
+  /// The decoded body of a successful response.
+  static Object? decode(http.Response response) {
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ScanFailure(
+        response.statusCode == 401 || response.statusCode == 403
+            ? ScanFailureKind.authenticationFailed
+            : response.statusCode >= 500
+            ? ScanFailureKind.networkUnavailable
+            : ScanFailureKind.unexpectedFailure,
+      );
+    }
+    return response.body.isEmpty ? null : jsonDecode(response.body);
   }
 }

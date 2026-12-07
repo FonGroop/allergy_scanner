@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:allergy_scanner/app/app_dependencies.dart';
 import 'package:allergy_scanner/data/repositories/device_scan_store.dart';
+import 'package:allergy_scanner/data/repositories/history_sync.dart';
 import 'package:allergy_scanner/data/repositories/profile_repositories.dart';
 import 'package:allergy_scanner/data/repositories/scan_repositories.dart';
 import 'package:allergy_scanner/data/services/account_service.dart';
@@ -59,7 +60,7 @@ void main() {
 
   tearDown(() async {
     await identity.changes.close();
-    await directory.delete(recursive: true);
+    await deleteWhenIdle(directory);
   });
 
   AppDependencies dependencies(http.Client transport) {
@@ -89,6 +90,7 @@ void main() {
       ),
       ocrService: FakeOcrService(),
       deviceData: store,
+      historySync: HistorySync(device: store, client: client),
       localLabelRepository: LocalScanRepository(historyStore: store),
       labelCorrections: LabelCorrectionService(client),
     );
@@ -183,13 +185,26 @@ void main() {
         reopened.exportData(),
         throwsA(isA<AccountApiException>()),
       );
-      expect(requests.last.url.path, '/v1/account/export');
+      expect(
+        requests.map((request) => request.url.path),
+        contains('/v1/account/export'),
+      );
       await reopened.refreshOnline();
       expect(reopened.profile, profile);
       expect(reopened.deviceHistory.single.id, result.id);
-      expect(requests.every((request) => request.method == 'GET'), isTrue);
+      // The only write is the structured result going to the account's
+      // history; it stays queued while the server cannot take it.
+      expect(
+        {
+          for (final request in requests)
+            if (request.method != 'GET') request.url.path,
+        },
+        {'/v1/scans/device'},
+      );
+      expect(reopened.isPendingUpload(result.id), isTrue);
       await reopened.deleteScan(result.id);
       expect(await store.loadHistory(), isEmpty);
+      expect(reopened.history, isEmpty);
     },
   );
 
@@ -276,6 +291,9 @@ void main() {
       const text = 'Składniki: mąka pszenna. Może zawierać m1eko.';
       final deps = dependencies(
         MockClient((request) async {
+          if (request.url.path == '/v1/scans/device') {
+            return http.Response('', 204);
+          }
           if (request.method == 'POST') {
             expect(request.url.path, '/v1/label-corrections');
             expect(jsonDecode(request.body), {'text': text});
